@@ -174,13 +174,13 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 161403484}
   serializedVersion: 2
-  m_LocalRotation: {x: -0, y: -0, z: -0.86379606, w: 0.5038416}
-  m_LocalPosition: {x: -2.09, y: -0.07, z: 0}
+  m_LocalRotation: {x: -0, y: -0, z: -0.97196513, w: -0.23512508}
+  m_LocalPosition: {x: -1.02, y: 0.029999971, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 190900538}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: -119.491}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: -207.198}
 --- !u!1 &190900536
 GameObject:
   m_ObjectHideFlags: 0
@@ -212,8 +212,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::TestBezierScript
   Begin: {fileID: 87802750}
   End: {fileID: 161403484}
-  ControlPoint1: {x: -2.2290974, y: -0.01872015, z: 0}
-  ControlPoint2: {x: -2.4236429, y: 1.2756798, z: 0}
+  ControlPoint1: {x: -1.9676112, y: -0.01872015, z: 0}
+  ControlPoint2: {x: -0.07243627, y: 1.5698804, z: 0}
   InputAction:
     m_Name: Input
     m_Type: 0
@@ -231,6 +231,11 @@ MonoBehaviour:
       m_Action: Input
       m_Flags: 0
     m_Flags: 0
+  minHandleLength: 0.3
+  maxHandleLength: 0.5
+  snapToAngles: 1
+  angleSnapIncrement: 45
+  customRotation: 1
 --- !u!4 &190900538
 Transform:
   m_ObjectHideFlags: 0

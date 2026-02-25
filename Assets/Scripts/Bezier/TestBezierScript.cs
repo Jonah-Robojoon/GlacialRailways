@@ -10,6 +10,14 @@ public class TestBezierScript : MonoBehaviour
     [SerializeField] private Vector3 ControlPoint2;
 
     [SerializeField] private InputAction InputAction;
+    
+    [Header("Curve Settings")]
+    [SerializeField] private float minHandleLength = 0.3f;
+    [SerializeField] private float maxHandleLength = 0.5f;
+    [SerializeField] private bool snapToAngles = true;
+    [SerializeField] private float angleSnapIncrement = 45f;
+
+    [SerializeField] private bool customRotation = false;
 
     void OnEnable()
     {
@@ -29,17 +37,12 @@ public class TestBezierScript : MonoBehaviour
 
     private void OnDrawGizmos() 
     {
-
         DrawPoints();
 
-        float distance = Vector2.Distance(Begin.transform.position, End.transform.position);
-        float handleLength = distance * 0.35f;
-
-        ControlPoint1 = Begin.transform.position + Begin.transform.right * handleLength;
-        ControlPoint2 = End.transform.position + End.transform.right * handleLength;
-
-        if (Begin != null && End != null && ControlPoint1 != null && ControlPoint2 != null)
+        if (Begin != null && End != null)
         {
+            CalculateControlPoints();
+
             Vector3 p0 = Begin.transform.position;
             Vector3 p1 = ControlPoint1;
             Vector3 p2 = ControlPoint2;
@@ -53,6 +56,70 @@ public class TestBezierScript : MonoBehaviour
                 prevPoint = pointOnCurve;
             }
         }
+    }
+
+    private void CalculateControlPoints()
+    {
+        Vector3 startPos = Begin.transform.position;
+        Vector3 endPos = End.transform.position;
+        Vector3 direction = (endPos - startPos);
+        float distance = direction.magnitude;
+        
+        if (distance < 0.01f)
+        {
+            ControlPoint1 = startPos;
+            ControlPoint2 = endPos;
+            return;
+        }
+
+        direction.Normalize();
+
+        // Get the forward directions of both objects
+        Vector3 startForward = Begin.transform.right;
+        Vector3 endForward = End.transform.right;
+
+        // Calculate the angle between the start direction and the line connecting points
+        float startAngle = Vector3.Angle(startForward, direction);
+        float handleLength;
+
+        if (!customRotation)
+        {
+            endForward = Quaternion.Euler(0, 0, startAngle) * direction;
+            handleLength = distance * 0.35f * (startAngle / 45);
+        }
+        //else
+        //{
+        //    float endAngle = Vector3.Angle(-endForward, direction);
+
+        //    float startAngleFactor = Mathf.Clamp01(1f - (startAngle / 180f));
+        //    float endAngleFactor = Mathf.Clamp01(1f - (endAngle / 180f));
+
+        //    handleLength = Mathf.Lerp(minHandleLength, maxHandleLength, startAngleFactor + endAngleFactor) * distance;
+        //}
+
+        handleLength = distance * 0.35f * (startAngle / 45);
+
+
+
+
+
+        // Calculate control points along the tangent directions
+        ControlPoint1 = startPos + startForward * handleLength;
+        ControlPoint2 = endPos - endForward * handleLength;
+
+        Debug.Log(startAngle + " = ");
+
+        // Snapping Might be removed later
+        //if (snapToAngles && distance < 5f) // Only snap when close
+        //{
+        //    Vector3 finalDirection = (endPos - ControlPoint2).normalized;
+        //    float angle = Mathf.Atan2(finalDirection.y, finalDirection.x) * Mathf.Rad2Deg;
+        //    float snappedAngle = Mathf.Round(angle / angleSnapIncrement) * angleSnapIncrement;
+        //    float snappedRad = snappedAngle * Mathf.Deg2Rad;
+            
+        //    Vector3 snappedDirection = new Vector3(Mathf.Cos(snappedRad), Mathf.Sin(snappedRad), finalDirection.z);
+        //    ControlPoint2 = endPos - snappedDirection * handleLength;
+        //}
     }
 
     private Vector3 GetCubicBezierPoint(Vector3 p0, Vector3 p1, Vector3 p2, Vector3 p3, float t)
