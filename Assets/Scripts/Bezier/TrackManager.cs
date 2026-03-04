@@ -14,6 +14,7 @@ public class TrackManager : MonoBehaviour
 
 
     public Dictionary<Vector2, TrackPointData> trackPoints = new Dictionary<Vector2, TrackPointData>();
+    public Dictionary<Vector2, StationPointData> stationPoints = new Dictionary<Vector2, StationPointData>();
 
     void Awake()
     {
@@ -32,12 +33,13 @@ public class TrackManager : MonoBehaviour
         // Add the end point to the Dictionary if it doesn't exist
         if (!trackPoints.ContainsKey(end))
         {
-            TrackPointData data = new TrackPointData();
-            data.connections = new List<Vector2>();
-            data.connections.Add(start);
-            data.Position = end;
-            data.angle = angle;
-            trackPoints.Add(end, data);
+                TrackPointData data = new TrackPointData();
+                data.connections = new List<Vector2>();
+                data.connections.Add(start);
+                data.Position = end;
+                data.angle = angle;
+                data.isStation = false;
+                trackPoints.Add(end, data);
         }
         else
         {
@@ -52,6 +54,7 @@ public class TrackManager : MonoBehaviour
             data.connections.Add(end);
             data.Position = start;
             data.angle = 0f;
+            data.isStation = false;
             trackPoints.Add(start, data);
         }
         else
@@ -60,6 +63,16 @@ public class TrackManager : MonoBehaviour
         }
         UpdateTrackLines();
 
+    }
+
+    private void AddStation(Vector2 position, string stationName)
+    {
+        if (!stationPoints.ContainsKey(position))
+        {
+            StationPointData data = new StationPointData();
+            data.Position = position;
+            stationPoints.Add(position, data);
+        }
     }
 
     private void UpdateTrackLines()
