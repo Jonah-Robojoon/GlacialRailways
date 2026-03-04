@@ -12,12 +12,13 @@ public class BezierCalculator : MonoBehaviour
         instance = this;
     }
 
-    public List<Vector2> GetBezierPathPoints(TrackPointData startData, TrackPointData endData)
+    public List<Vector2> GetBezierPathPoints(TrackPointData startData, TrackPointData endData, bool CustomRotation, bool flippedTrack, out float endAngle)
     {
         Vector2 p1;
         Vector2 p2;
+        float endCalculatedAngle;
 
-        CalculateControlPoints(startData, endData, endData.CustomRotation, endData.flippedTrack, out p1, out p2);
+        CalculateControlPoints(startData, endData, CustomRotation, flippedTrack, out p1, out p2, out endCalculatedAngle);
 
         drawControlPoint1 = p1;
         drawControlPoint2 = p2;
@@ -34,10 +35,11 @@ public class BezierCalculator : MonoBehaviour
             bezierPoints.Add(pointOnCurve);
             prevPoint = pointOnCurve;
         }
+        endAngle = endCalculatedAngle;
         return bezierPoints;
     }
 
-    private void CalculateControlPoints(TrackPointData startData, TrackPointData endData, bool customRotation, bool flippedTrack, out Vector2 returnControlPoint1, out Vector2 returnControlPoint2)
+    private void CalculateControlPoints(TrackPointData startData, TrackPointData endData, bool CustomRotation, bool flippedTrack, out Vector2 returnControlPoint1, out Vector2 returnControlPoint2, out float endCalculatedAngle)
     {
         Vector2 startPos = startData.Position;
         Vector2 endPos = endData.Position;
@@ -67,7 +69,7 @@ public class BezierCalculator : MonoBehaviour
         if (startAngle < 0) startAngle += 360f;
         float handleLength;
 
-        if (!customRotation)
+        if (!CustomRotation)
         {
             endForward = Quaternion.Euler(0, 0, startAngle) * direction;
         }
@@ -80,6 +82,7 @@ public class BezierCalculator : MonoBehaviour
 
         returnControlPoint1 = ControlPoint1;
         returnControlPoint2 = ControlPoint2;
+        endCalculatedAngle = Mathf.Atan2(endForward.y, endForward.x) * Mathf.Rad2Deg;
         return;
     }
 
