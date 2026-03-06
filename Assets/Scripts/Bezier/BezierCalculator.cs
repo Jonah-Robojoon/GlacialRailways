@@ -112,4 +112,5 @@ public class BezierCalculator : MonoBehaviour
             Gizmos.DrawSphere(drawControlPoint2, 0.2f);
         }
     }
+
 }
