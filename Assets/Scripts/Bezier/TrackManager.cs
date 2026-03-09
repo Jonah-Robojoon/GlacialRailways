@@ -24,45 +24,58 @@ public class TrackManager : MonoBehaviour
     private void Start()
     {
         bezierCalculator = BezierCalculator.instance;
-        AddTrack(new Vector2(0, 0), new Vector2(5, 0), 0f);
+
+        TrackPointData testStart = new TrackPointData
+        {
+            Position = new Vector2(0, 0),
+            Connections = new List<TrackConnectionData>(),
+            IsStation = false,
+        };
+        testStart.Connections.Add(new TrackConnectionData
+        {
+            ConnectedPoint = new Vector2(2, 0),
+            Angle = 0f,
+        });
+
+        TrackPointData testEnd = new TrackPointData
+        {
+            Position = new Vector2(2, 0),
+            Connections = new List<TrackConnectionData>(),
+            IsStation = false,
+        };
+        testEnd.Connections.Add(new TrackConnectionData
+        {
+            ConnectedPoint = new Vector2(0, 0),
+            Angle = 0f,
+        });
+
+
+        AddTrack(testStart, testEnd);
     }
 
-    public void AddTrack(Vector2 start, Vector2 end, float angle)
+    public void AddTrack(TrackPointData start, TrackPointData end)
     {
-
         // Add the end point to the Dictionary if it doesn't exist
-        if (!trackPoints.ContainsKey(end))
+        if (!trackPoints.ContainsKey(end.Position))
         {
-                TrackPointData data = new TrackPointData();
-                data.connections = new List<Vector2>();
-                data.connections.Add(start);
-                data.Position = end;
-                data.angle = angle;
-                data.isStation = false;
-                trackPoints.Add(end, data);
+            trackPoints.Add(end.Position, end);
         }
         else
         {
-            trackPoints[end].connections.Add(start);
+            trackPoints[end.Position].Connections.Add(new TrackConnectionData { ConnectedPoint = start.Position, Angle = 0f});
         }
 
         // Add the start point to the Dictionary if it doesn't exist
-        if (!trackPoints.ContainsKey(start))
+        if (!trackPoints.ContainsKey(start.Position))
         {
-            TrackPointData data = new TrackPointData();
-            data.connections = new List<Vector2>();
-            data.connections.Add(end);
-            data.Position = start;
-            data.angle = 0f;
-            data.isStation = false;
-            trackPoints.Add(start, data);
+            Debug.LogWarning("Start point does not exist in trackPoints dictionary. Will spawn start for now");
+            trackPoints.Add(start.Position, start);
         }
         else
         {
-            trackPoints[start].connections.Add(end);
+            trackPoints[start.Position].Connections.Add(new TrackConnectionData { ConnectedPoint = end.Position, Angle = 0f});
         }
         UpdateTrackLines();
-
     }
 
     private void AddStation(Vector2 position, string stationName)
@@ -88,13 +101,13 @@ public class TrackManager : MonoBehaviour
         foreach (var trackPoint in trackPoints)
         {
             Vector2 position = trackPoint.Key;
-            foreach (var connection in trackPoint.Value.connections)
+            foreach (var connection in trackPoint.Value.Connections)
             {
                 // Instantiate a new LineRenderer for each connection
                 LineRenderer lr = Instantiate(lineRendererPrefab, transform);
                 lr.positionCount = 2;
                 lr.SetPosition(0, new Vector3(position.x, position.y, 0));
-                lr.SetPosition(1, new Vector3(connection.x, connection.y, 0));
+                lr.SetPosition(1, new Vector3(connection.ConnectedPoint.x, connection.ConnectedPoint.y, 0));
                 lineRenderers.Add(lr);
             }
         }
@@ -107,9 +120,9 @@ public class TrackManager : MonoBehaviour
         {
             Vector2 position = trackPoint.Key;
             Gizmos.DrawSphere(position, 0.1f);
-            foreach (var connection in trackPoint.Value.connections)
+            foreach (var connection in trackPoint.Value.Connections)
             {
-                Gizmos.DrawLine(position, connection);
+                Gizmos.DrawLine(position, connection.ConnectedPoint);
             }
         }
     }

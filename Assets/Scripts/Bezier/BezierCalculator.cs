@@ -54,8 +54,8 @@ public class BezierCalculator : MonoBehaviour
         direction.Normalize();
 
         // Get the forward directions of both objects
-        Vector2 startForward = Quaternion.Euler(0, 0, startData.angle) * transform.right;
-        Vector2 endForward = Quaternion.Euler(0, 0, endData.angle) * transform.right;
+        Vector2 startForward = Quaternion.Euler(0, 0, 0) * transform.right;
+        Vector2 endForward = Quaternion.Euler(0, 0, 0) * transform.right;
 
 
         if (flippedTrack)
