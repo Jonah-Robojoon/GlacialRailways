@@ -619,8 +619,8 @@ MonoBehaviour:
       m_Action: Shift
       m_Flags: 0
     m_Flags: 0
-  circleRadius: 2
-  segmentLength: 0.5
+  lineSize: 1
+  maxAngleChange: 20
   flippedTrack: 0
 --- !u!4 &515972023
 Transform:
