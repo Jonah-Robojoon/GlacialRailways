@@ -470,6 +470,17 @@ public class TrackBuildManager : MonoBehaviour
     private float CalculateClosestAngle(TrackPointData PointData, bool flipped)
     {
         Vector2 closestPointAngle = Vector2.zero;
+
+        if (PointData.Connections.Count == 1)
+        {
+            closestPointAngle = PointData.Connections[0].ConnectedPoint;
+            if (flipped)
+            {
+                return (GetAngleBetweenPoints(closestPointAngle, PointData.Position));
+            }
+            return (GetAngleBetweenPoints(closestPointAngle, PointData.Position) + 180f) % 360f;
+        }
+
         foreach (var trackPointAngle in trackManager.trackPoints[PointData.Position].Connections)
         {
             if (closestPointAngle == Vector2.zero)
