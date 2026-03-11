@@ -619,7 +619,7 @@ MonoBehaviour:
       m_Action: Shift
       m_Flags: 0
     m_Flags: 0
-  lineSize: 0.2
+  lineSize: 0.3
   maxAngleChange: 20
   flippedTrack: 0
 --- !u!4 &515972023
