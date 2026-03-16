@@ -229,6 +229,8 @@ public class TrackBuildManager : MonoBehaviour
 
     private List<TrackPointData> GenerateLinePathMouse(TrackPointData beginPoint,Vector2 endPoint)
     {
+        _allowedTrack = true;
+
         bool pathCompleted = false;
         float trackPointAngle = _selectedTrackpointAngle;
         List<TrackPointData> pathPoints = new List<TrackPointData>();
@@ -372,7 +374,11 @@ public class TrackBuildManager : MonoBehaviour
             {
                 pathCompleted = true;
 
-                if (angle > maxAngleChange)
+                directionEnd = endPointData.Position - startPointData.Position;
+                float angleStart = Mathf.Atan2(directionEnd.y, directionEnd.x) * Mathf.Rad2Deg;
+                angleStart = Mathf.DeltaAngle(trackPointAngleStart, angleStart);
+
+                if (angle > maxAngleChange || angleStart > maxAngleChange)
                 {
                     _allowedTrack = false;
                 }
