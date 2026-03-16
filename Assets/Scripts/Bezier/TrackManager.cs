@@ -1,12 +1,15 @@
-using Unity.VisualScripting;
+using NUnit;
 using System.Collections.Generic;
-using UnityEngine;
 using TMPro;
+using Unity.VisualScripting;
+using UnityEditor.MemoryProfiler;
+using UnityEngine;
 
 public class TrackManager : MonoBehaviour
 {
     [SerializeField] private LineRenderer lineRendererPrefab;
     private List<LineRenderer> lineRenderers = new List<LineRenderer>();
+    private int stationCounter = 0;
 
     static public TrackManager instance;
 
@@ -27,30 +30,20 @@ public class TrackManager : MonoBehaviour
 
         TrackPointData testStart = new TrackPointData
         {
-            Position = new Vector2(0, 0),
+            Position = new Vector2(-1.9f, -2),
             Connections = new List<TrackConnectionData>(),
-            IsStation = false,
+            IsStation = true,
         };
-        testStart.Connections.Add(new TrackConnectionData
-        {
-            ConnectedPoint = new Vector2(2, 0),
-            Angle = 0f,
-        });
 
         TrackPointData testEnd = new TrackPointData
         {
-            Position = new Vector2(2, 0),
+            Position = new Vector2(0.3f, 0),
             Connections = new List<TrackConnectionData>(),
-            IsStation = false,
+            IsStation = true,
         };
-        testEnd.Connections.Add(new TrackConnectionData
-        {
-            ConnectedPoint = new Vector2(0, 0),
-            Angle = 0f,
-        });
 
-
-        AddTrack(testStart, testEnd);
+        AddStation(testStart.Position, "Station A");
+        AddStation(testEnd.Position, "Station B");
     }
 
     public void AddTrack(TrackPointData start, TrackPointData end)
@@ -78,13 +71,22 @@ public class TrackManager : MonoBehaviour
         UpdateTrackLines();
     }
 
-    private void AddStation(Vector2 position, string stationName)
+    public void AddStation(Vector2 position, string stationName)
     {
         if (!stationPoints.ContainsKey(position))
         {
+            stationCounter++;
             StationPointData data = new StationPointData();
             data.Position = position;
+            data.StationID = stationCounter;
             stationPoints.Add(position, data);
+
+
+            TrackPointData trackData = new TrackPointData();
+            trackData.Position = position;
+            trackData.Connections = new List<TrackConnectionData>();
+            trackData.IsStation = true;
+            trackPoints.Add(position, trackData);
         }
     }
 
@@ -118,6 +120,16 @@ public class TrackManager : MonoBehaviour
         Gizmos.color = Color.red;
         foreach (var trackPoint in trackPoints)
         {
+            if (trackPoint.Value.IsStation)
+            {
+                Gizmos.color = Color.blue;
+            }
+            else
+            {
+                Gizmos.color = Color.red;
+            }
+
+
             Vector2 position = trackPoint.Key;
             Gizmos.DrawSphere(position, 0.1f);
             foreach (var connection in trackPoint.Value.Connections)
