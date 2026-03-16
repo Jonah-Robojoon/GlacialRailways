@@ -16,6 +16,10 @@ public class StationManager : MonoBehaviour
 
 
 
+
+
+
+
     private Station _selectedStation;
     
     void Awake()
@@ -61,4 +65,10 @@ public class StationManager : MonoBehaviour
             _selectedStation = null;
         }
     }
+    public void addStation(Station station)
+    {
+        Stations.Add(station);
+        //TrackManager.instance.AddStation(station.transform.position, station.StationName);
+    }
+
 }
