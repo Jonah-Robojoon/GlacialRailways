@@ -1,24 +1,78 @@
 using UnityEngine;
 using System.Collections;
 
-public abstract class BaseBuildig : MonoBehaviour
+public class BaseBuildig : MonoBehaviour
 {
-    [SerializeField]private Storage storage;
+    [SerializeField] private Storage _buildingStorage;
+    [SerializeField] private Recipe _buildingRecipe;
 
+    float _productionProgress = 0f;
+    float _productionTime = 0f;
+    bool _isProducing = false;
 
+    int UpgradeLevel = 0;
+    float ProductionSpeedMultiplier = 0.25f;
 
-
-    public virtual void Start()
+    void Start()
     {
-        // Initialization code for the building can go here
+        _productionTime = _buildingRecipe.productionTime;
     }
-    public virtual void Update()
+
+    void Update()
     {
-        
+        if (_productionProgress < _productionTime)
+        {
+            _productionProgress += Time.deltaTime * ProductionSpeedMultiplier;
+        }
+        else if (_productionProgress >= _productionTime && !_isProducing)
+        {
+            _isProducing = true;
+            CalculateProduction();
+        }
     }
+
     private void CalculateProduction()
     {
+        if (CheckResources())
+        {
+            // First: Deduct all needed inputs
+            foreach (var input in _buildingRecipe.inputs)
+            {
+                _buildingStorage.Removeresource(input.Name, input.Amount, out _);
+            }
+            
+            // Second: Produce outputs
+            foreach (var output in _buildingRecipe.outputs)
+            {
+                _buildingStorage.Addresource(output.Name, output.Amount, out _);
+            }
+            
+            _productionProgress = 0f;
+            _isProducing = false;
+        }
+        else
+        {
+            _isProducing = false;
+        }
+    }
 
+    bool CheckResources()
+    {
+        foreach (var input in _buildingRecipe.inputs)
+        {
+            if (!_buildingStorage.HasEnoughResource(input.Name, input.Amount))
+            {
+                return false;
+            }
+        }
+        foreach (var output in _buildingRecipe.outputs)
+        {
+            if (!_buildingStorage.HasSpaceFor(output.Name, output.Amount))
+            {
+                return false;
+            }
+        }
 
+        return true;
     }
 }

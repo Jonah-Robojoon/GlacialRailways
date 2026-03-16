@@ -3,9 +3,19 @@ using UnityEngine;
 public class Station : MonoBehaviour
 {
     [SerializeField] private GameObject _outLine;
+    [SerializeField] private Storage _storage;
     public string StationName;
     void Start()
     {
-        StationManager.Instance.Stations.Add(this);
+        StationManager.Instance.addStation(this);
+
+    }
+    public void swichoutline()
+    {
+      _outLine.SetActive(!_outLine.activeSelf);
+    }
+    public Storage GetStorage()
+    {
+        return _storage;
     }
 }

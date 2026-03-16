@@ -1,56 +1,84 @@
-using UnityEngine;
 using System.Collections.Generic;
+using UnityEngine;
 using System;
+
 public class Storage : MonoBehaviour
 {
     Dictionary<ResourceName, ResourceAmount> storage = new Dictionary<ResourceName, ResourceAmount>();
 
-
     public void AddResourcetostorage(ResourceAmount resource)
     {
-       if (!storage.ContainsKey(resource.Name))
+        if (!storage.ContainsKey(resource.Name))
         {
             storage.Add(resource.Name, resource);
         }
     }
-    public void Addresource(ResourceName resourceName, int amounttoadd, out int value)
+
+    public void Addresource(ResourceName resourceName, int amounttoadd, out int leftOver)
     {
         if (storage.ContainsKey(resourceName))
         {
-            if ((storage[resourceName].Amount += amounttoadd) > storage[resourceName].StorageMax)
+            int proposedAmount = storage[resourceName].Amount + amounttoadd;
+
+            if (proposedAmount > storage[resourceName].StorageMax)
             {
-                int ret = storage[resourceName].Amount - storage[resourceName].StorageMax;
-                value = ret;
-                return;
+                leftOver = proposedAmount - storage[resourceName].StorageMax;
+                storage[resourceName].Amount = storage[resourceName].StorageMax;
             }
-            if ((storage[resourceName].Amount += amounttoadd) <= storage[resourceName].StorageMax)
+            else
             {
-                storage[resourceName].Amount += amounttoadd;
-                value = 0;
-                return;
+                storage[resourceName].Amount = proposedAmount;
+                leftOver = 0;
+                Debug.Log("Added " + amounttoadd + " " + resourceName + " to storage. Current amount: " + storage[resourceName].Amount);
             }
-            value = amounttoadd; return;
         }
-        value = amounttoadd; return;
+        else
+        {
+            AddResourcetostorage(new ResourceAmount(resourceName, amounttoadd, 1000));
+            leftOver = 0;
+        }
     }
-    public void Removeresource(ResourceName resourceName, int amounttoremove, out int value)
+
+    public void Removeresource(ResourceName resourceName, int amounttoremove, out int missing)
     {
         if (storage.ContainsKey(resourceName))
         {
-            if ((storage[resourceName].Amount -= amounttoremove) < 0)
+            int proposedAmount = storage[resourceName].Amount - amounttoremove;
+
+            if (proposedAmount < 0)
             {
-                int ret = amounttoremove - storage[resourceName].Amount;
-                value = ret;
-                return;
+                missing = amounttoremove - storage[resourceName].Amount;
+                storage[resourceName].Amount = 0;
             }
-            if ((storage[resourceName].Amount -= amounttoremove) >= 0)
+            else
             {
-                storage[resourceName].Amount -= amounttoremove;
-                value = 0;
-                return;
+                storage[resourceName].Amount = proposedAmount;
+                missing = 0;
             }
-            value = amounttoremove; return;
         }
-        value = amounttoremove; return;
+        else
+        {
+            missing = amounttoremove; 
+        }
+    }
+
+
+    public bool HasEnoughResource(ResourceName resourceName, int requiredAmount)
+    {
+        if (storage.TryGetValue(resourceName, out ResourceAmount resource))
+        {
+            return resource.Amount >= requiredAmount;
+        }
+        return requiredAmount == 0;
+    }
+
+    public bool HasSpaceFor(ResourceName resourceName, int amountToAdd)
+    {
+        if (storage.TryGetValue(resourceName, out ResourceAmount resource))
+        {
+            return (resource.Amount + amountToAdd) <= resource.StorageMax;
+        }
+        return true;
     }
 }
+

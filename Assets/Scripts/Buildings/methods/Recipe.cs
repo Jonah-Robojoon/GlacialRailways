@@ -1,9 +1,9 @@
 using UnityEngine;
 
 [CreateAssetMenu(fileName = "recipe", menuName = "Production/recipe")]
-public class recipe : ScriptableObject
+public class Recipe : ScriptableObject
 {
-    public ResourceAmount[] input;
-    public ResourceAmount[] output;
+    public ResourceAmount[] inputs;
+    public ResourceAmount[] outputs;
     public float productionTime = 1f;
 }
