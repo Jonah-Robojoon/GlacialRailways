@@ -1,20 +1,33 @@
 using UnityEngine;
 using System.Collections;
+using System.Collections.Generic;
+using NUnit.Framework;
+using UnityEditor.Build.Reporting;
+using UnityEngine.Events;
 
 public class BaseBuildig : MonoBehaviour
 {
     [SerializeField] private Storage _buildingStorage;
     [SerializeField] private Recipe _buildingRecipe;
 
+    public UnityEvent UpdateUI = new UnityEvent();
+
+    private List<IProductionSpeedBuff> speedbuffs = new List<IProductionSpeedBuff>();
+
     float _productionProgress = 0f;
     float _productionTime = 0f;
     bool _isProducing = false;
 
-    int UpgradeLevel = 0;
-    float ProductionSpeedMultiplier = 0.25f;
+
+    public int UpgradeLevel   {  get; private set; }
+    private float BuildingBasePRoductionSpeed = 0.25f;
+    private float Productionspeed;
+    
 
     void Start()
     {
+        UpgradeLevel = 1;
+        CalculateProduction();
         _productionTime = _buildingRecipe.productionTime;
     }
 
@@ -22,7 +35,7 @@ public class BaseBuildig : MonoBehaviour
     {
         if (_productionProgress < _productionTime)
         {
-            _productionProgress += Time.deltaTime * ProductionSpeedMultiplier;
+            _productionProgress += Time.deltaTime * Productionspeed;
         }
         else if (_productionProgress >= _productionTime && !_isProducing)
         {
@@ -74,5 +87,44 @@ public class BaseBuildig : MonoBehaviour
         }
 
         return true;
+    }
+    public void AddProductionSpeedBuff(IProductionSpeedBuff buff)
+    {
+        speedbuffs.Add(buff);
+        CalculateProductionSpeed();
+        subsribeToUpgrade();
+    }
+    private void CalculateProductionSpeed()
+    {
+        Productionspeed = BuildingBasePRoductionSpeed;
+        float speedbuff = 0f;
+        foreach (var buff in speedbuffs)
+        {
+            buff.ProductionSpeedBuff(ref speedbuff);
+        }
+        Productionspeed += speedbuff;
+    }
+    private void Validate()
+    {
+        UpgradeLevel++;
+        CalculateProductionSpeed();
+        UpdateUI.Invoke();
+    }
+    public void subsribeToUpgrade()
+    {
+        foreach (var remove in speedbuffs)
+        {
+            if (remove is IUpgrade upgradeBuff)
+            {
+                upgradeBuff.OnUpgradeButtonClicked -= Validate;
+            }
+        }
+        foreach (var buff in speedbuffs)
+        {
+            if (buff is IUpgrade upgradeBuff)
+            {
+                upgradeBuff.OnUpgradeButtonClicked += Validate;
+            }
+        }
     }
 }
