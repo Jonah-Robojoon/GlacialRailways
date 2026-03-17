@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 
 
@@ -21,5 +22,6 @@ public interface IInputNerf
 public interface IUpgrade 
 {
     void Upgrade();
+    event Action OnUpgradeButtonClicked;
 }
 

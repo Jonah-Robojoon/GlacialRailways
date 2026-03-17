@@ -14,6 +14,8 @@ public class StationManager : MonoBehaviour
     private bool _selectingStation = true;
     [SerializeField]private LayerMask _layerMask;
 
+    [SerializeField]private SelectedStationUI _selectedStationUI;
+
 
 
 
@@ -61,7 +63,7 @@ public class StationManager : MonoBehaviour
         if (Mouse.current.leftButton.wasPressedThisFrame && _selectedStation != null)
         {
             _selectingStation = false;
-            Debug.Log($"Selected station: {_selectedStation.StationName}");
+            _selectedStationUI.SetSelectedStation(_selectedStation.Object);
             _selectedStation = null;
         }
     }

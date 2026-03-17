@@ -2,6 +2,7 @@ using UnityEngine;
 
 public class Station : MonoBehaviour
 {
+    [SerializeField] public GameObject Object;
     [SerializeField] private GameObject _outLine;
     [SerializeField] private Storage _storage;
     public string StationName;
@@ -12,7 +13,7 @@ public class Station : MonoBehaviour
     }
     public void swichoutline()
     {
-      _outLine.SetActive(!_outLine.activeSelf);
+      //_outLine.SetActive(!_outLine.activeSelf);
     }
     public Storage GetStorage()
     {

@@ -4,7 +4,8 @@ using UnityEngine.InputSystem;
 
 public class AddonSelect : MonoBehaviour
 {
-    
+    [SerializeField]private BaseBuildig _AddoBuilding;
+
     private Dictionary<int, AddonAddDataUI> Addons = new Dictionary<int, AddonAddDataUI>();
     private Queue<Vector2> position = new Queue<Vector2>();
     [SerializeField] private GameObject AddonAddDataUIPrefab;
@@ -22,7 +23,15 @@ public class AddonSelect : MonoBehaviour
         {
             GameObject uiElement = Instantiate(AddonAddDataUIPrefab, AddonAddDataUIParent);
             uiElement.GetComponent<RectTransform>().anchoredPosition = position.Dequeue();
+            ProductionSpeedAddon war = uiElement.GetComponentInChildren<ProductionSpeedAddon>();
+            Debug.Log("AddonSelect: " + war);
+            _AddoBuilding.AddProductionSpeedBuff(war);
+
         }
+    }
+    public void AddBuilding(BaseBuildig d)
+    {
+       _AddoBuilding = d;
     }
 
 
