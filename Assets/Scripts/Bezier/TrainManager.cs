@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.UIElements;
 
 public class TrainManager : MonoBehaviour
 {
@@ -36,7 +37,7 @@ public class TrainManager : MonoBehaviour
         }
 
 
-            if (Keyboard.current.spaceKey.wasPressedThisFrame)
+        if (Keyboard.current.spaceKey.wasPressedThisFrame)
         {
             AddRoute(new List<Vector2>
             {
@@ -103,37 +104,53 @@ public class TrainManager : MonoBehaviour
         RouteData[routeID].Trains.Add(train);
     }
 
+    // Helper node class to track previous angles and the exact path sequence
+    private class PathNode
+    {
+        public Vector2 Position;
+        public float EntryAngle;
+        public PathNode Parent;
+    }
+
     private List<Vector2> CalculateTrainPath(Vector2 startPoint, Vector2 endPoint)
     {
         List<Vector2> path = new List<Vector2>();
+        float maxTurnAngle = 90f; // Max turn angle allowed (e.g., prevents sharp 180s or 90+ degree corners)
 
         if (trackManager.trackPoints.TryGetValue(startPoint, out TrackPointData startTrackPoint) &&
-            trackManager.trackPoints.TryGetValue(endPoint, out TrackPointData endTrackPoint))
+            trackManager.trackPoints.TryGetValue(endPoint, out TrackPointData endTrackPoint) &&
+            trackManager.stationPoints.TryGetValue(endPoint, out StationPointData endStationPoint))
         {
+            Queue<PathNode> queue = new Queue<PathNode>();
+            
+            // HashSet using directed-edges to allow re-visiting simple points from safely different directions
+            HashSet<(Vector2, Vector2)> visitedEdges = new HashSet<(Vector2, Vector2)>();
 
-            Queue<Vector2> queue = new Queue<Vector2>();
-            HashSet<Vector2> visited = new HashSet<Vector2>();
-            Dictionary<Vector2, Vector2> cameFrom = new Dictionary<Vector2, Vector2>();
+            // Initialize the start with NaN to symbolize the first exit. The *first* turn becomes the reference.
+            PathNode startNode = new PathNode { Position = startPoint, EntryAngle = float.NaN, Parent = null };
+            queue.Enqueue(startNode);
 
-            queue.Enqueue(startPoint);
-            visited.Add(startPoint);
-
-            bool found = false;
+            PathNode endNode = null;
 
             while (queue.Count > 0)
             {
-                Vector2 current = queue.Dequeue();
+                PathNode current = queue.Dequeue();
 
-                if (current == endPoint)
+                if (current.Position == startPoint)
                 {
-                    found = true;
+                    current.EntryAngle = endStationPoint.Angle; // Use the station's exit angle as the initial reference for turns
+                }
+
+                if (current.Position == endPoint)
+                {
+                    endNode = current;
                     break;
                 }
 
-                if (trackManager.trackPoints.TryGetValue(current, out TrackPointData currentData))
+                if (trackManager.trackPoints.TryGetValue(current.Position, out TrackPointData currentData))
                 {
                     // To replicate the original intent: bypass through nodes that are other stations
-                    if (currentData.IsStation && current != startPoint && current != endPoint)
+                    if (currentData.IsStation && current.Position != startPoint && current.Position != endPoint)
                     {
                         continue;
                     }
@@ -144,36 +161,57 @@ public class TrainManager : MonoBehaviour
                         {
                             Vector2 neighbor = connection.ConnectedPoint;
 
-                            if (visited.Contains(neighbor))
+                            var edge = (current.Position, neighbor);
+                            if (visitedEdges.Contains(edge))
                                 continue;
 
-                            queue.Enqueue(neighbor);
-                            visited.Add(neighbor);
-                            cameFrom[neighbor] = current;
+                            
+                            // Calculate the absolute direction angle to the neighbor
+                            float nextAngle = Mathf.Atan2(neighbor.y - current.Position.y, neighbor.x - current.Position.x) * Mathf.Rad2Deg;
+
+                            // If we have an entering angle (meaning we aren't taking the very first move from the station)
+                            if (!float.IsNaN(current.EntryAngle))
+                            {
+                                float angleDiff = Mathf.Abs(Mathf.DeltaAngle(current.EntryAngle, nextAngle));
+                                if (angleDiff > maxTurnAngle)
+                                {
+                                    continue; // This turn is too sharp, skip this path route branch
+                                }
+                            }
+
+                            visitedEdges.Add(edge);
+
+                            PathNode neighborNode = new PathNode
+                            {
+                                Position = neighbor,
+                                EntryAngle = nextAngle, // Pass this move's angle down as the next requirement
+                                Parent = current
+                            };
+
+                            queue.Enqueue(neighborNode);
                         }
                     }
                     else
                     {
-                        Debug.LogWarning($"Track point {current} has no connection data.");
+                        Debug.LogWarning($"Track point {current.Position} has no connection data.");
                     }
                 }
             }
 
-            if (found)
+            if (endNode != null)
             {
                 // Reconstruct the path from end to start, then reverse it for the correct forward order
-                Vector2 step = endPoint;
-                while (step != startPoint)
+                PathNode step = endNode;
+                while (step != null)
                 {
-                    path.Add(step);
-                    step = cameFrom[step];
+                    path.Add(step.Position);
+                    step = step.Parent;
                 }
-                path.Add(startPoint);
                 path.Reverse();
             }
             else
             {
-                Debug.LogWarning($"No route found from {startPoint} to {endPoint}.");
+                Debug.LogWarning($"No route found from {startPoint} to {endPoint} considering a max turn angle of {maxTurnAngle}.");
             }
         }
         else
@@ -188,7 +226,15 @@ public class TrainManager : MonoBehaviour
     {
         if (RouteData.Count == 0)
         {
-            Debug.LogWarning("No routes available for trains to move along.");
+            Debug.LogWarning("No routes available for routes to move along.");
+        }
+        if (trackManager.trackPoints.Count == 0)
+        {
+            Debug.LogWarning("No track points available in the track manager. Trains cannot move.");
+        }
+        if (trackManager.stationPoints.Count == 0)
+        {
+            Debug.LogWarning("No station points available in the track manager. Trains cannot move.");
         }
 
 

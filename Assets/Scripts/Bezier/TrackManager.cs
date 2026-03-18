@@ -79,6 +79,7 @@ public class TrackManager : MonoBehaviour
             StationPointData data = new StationPointData();
             data.Position = position;
             data.StationID = stationCounter;
+            data.Angle = 0f; // Default angle, can be set based on track direction later
             stationPoints.Add(position, data);
 
 
