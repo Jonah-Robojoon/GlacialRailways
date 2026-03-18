@@ -41,5 +41,8 @@ TagManager:
   - name: Default
     uniqueID: 0
     locked: 0
+  - name: background 1
+    uniqueID: 4278886043
+    locked: 0
   m_RenderingLayers:
   - Default
