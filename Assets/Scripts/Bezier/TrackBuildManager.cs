@@ -1,6 +1,8 @@
 using NUnit;
 using System.Collections.Generic;
+using System.Linq;
 using System.Net;
+using System.Security.Cryptography;
 using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -26,6 +28,8 @@ public class TrackBuildManager : MonoBehaviour
     private float _selectedTrackpointAngle;
     private bool _selectedTrackpointSet = false;
     private float _endSelectedTrackpointAngle;
+    private bool _allowedTrack = false;
+    private bool _mouseIsAllowed = false;
 
     private float angle = 0f;
     private bool CustomRotation = false;
@@ -85,6 +89,11 @@ public class TrackBuildManager : MonoBehaviour
         }
         if (rightClickAction.WasPressedThisFrame())
         {
+            if (!_selectedTrackpointSet)
+            {
+                return;
+            }
+
             List<TrackPointData> pathPoints = BuildTrack();
             for (int i = 0; i < pathPoints.Count; i++)
             {
@@ -95,11 +104,18 @@ public class TrackBuildManager : MonoBehaviour
                 else
                 {
                     trackManager.AddTrack(pathPoints[i - 1], pathPoints[i]);
+                    _mouseIsAllowed = false;
                 }
             }
             
             _selectedTrackpoint = mouseWorldPos;
-            _selectedTrackpointAngle = GetAngleBetweenPoints(pathPoints[pathPoints.Count - 2].Position, pathPoints[pathPoints.Count - 1].Position);
+            if (trackManager.trackPoints[_selectedTrackpoint].IsStation)
+            {
+                _selectedTrackpointAngle = trackManager.stationPoints[_selectedTrackpoint].Angle;
+            }else
+            {
+                _selectedTrackpointAngle = GetAngleBetweenPoints(pathPoints[pathPoints.Count - 2].Position, pathPoints[pathPoints.Count - 1].Position);
+            }
             flippedTrack = false;
         }
 
@@ -142,6 +158,17 @@ public class TrackBuildManager : MonoBehaviour
     {
         List<TrackPointData> bezierPoints = BuildTrack();
 
+        if (_allowedTrack)
+        {
+            lineRenderer.startColor = Color.green;
+            lineRenderer.endColor = Color.green;
+        }
+        else
+        {
+            lineRenderer.startColor = Color.red;
+            lineRenderer.endColor = Color.red;
+        }
+
         lineRenderer.positionCount = bezierPoints.Count;
         for (int i = 0; i < bezierPoints.Count; i++)
         {
@@ -155,7 +182,12 @@ public class TrackBuildManager : MonoBehaviour
         List<TrackPointData> pathPoints;
         if (isConnected)
         {
-            pathPoints = GenerateLinePathConnected(trackManager.trackPoints[_selectedTrackpoint], mouseWorldPos);
+            pathPoints = GenerateLinePathMouse(trackManager.trackPoints[_selectedTrackpoint], mouseWorldPos);
+            Debug.Log(_mouseIsAllowed);
+            if (!_mouseIsAllowed)
+            {
+                pathPoints = GenerateLinePathConnected(trackManager.trackPoints[_selectedTrackpoint], mouseWorldPos);
+            }
         }
         else
         {
@@ -173,27 +205,6 @@ public class TrackBuildManager : MonoBehaviour
 
     private void MouseSnapping()
     {
-        if (snappingEnabled && _selectedTrackpointSet)
-        {
-            // Calculate vector from selected point to mouse
-            Vector2 from = _selectedTrackpoint;
-            Vector2 to = mouseWorldPos;
-            Vector2 direction = (to - from);
-            float distance = direction.magnitude;
-
-            if (distance > 0.0001f)
-            {
-                float rawAngle = Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg;
-                float snappedAngle = SnapAngleToIncrement(rawAngle, 15f);
-
-                // Convert snapped angle back to direction
-                float rad = snappedAngle * Mathf.Deg2Rad;
-                Vector2 snappedDirection = new Vector2(Mathf.Cos(rad), Mathf.Sin(rad));
-
-                // Set mouseWorldPos to snapped position
-                mouseWorldPos = from + snappedDirection * distance;
-            }
-        }
 
         Vector2 closestPoint = Vector2.zero;
 
@@ -232,8 +243,11 @@ public class TrackBuildManager : MonoBehaviour
 
     private List<TrackPointData> GenerateLinePathMouse(TrackPointData beginPoint,Vector2 endPoint)
     {
+        _allowedTrack = true;
+
         bool pathCompleted = false;
         float trackPointAngle = _selectedTrackpointAngle;
+        float trackPointAngleEnd = _endSelectedTrackpointAngle;
         List<TrackPointData> pathPoints = new List<TrackPointData>();
         TrackPointData startPointData = new TrackPointData
         {
@@ -256,11 +270,23 @@ public class TrackBuildManager : MonoBehaviour
             float cappedAngle = Mathf.Clamp(angle, -maxAngleChange, maxAngleChange);
 
             float distance = direction.magnitude;
-            //Debug.Log("Angle: " + angle + " Capped Angle: " + cappedAngle + " Distance: " + distance);
 
             if (distance < lineSize)
             {
                 pathCompleted = true;
+
+                Vector2 endDirection = startPointData.Position - endPoint;
+                float endAngle = Mathf.Atan2(endDirection.y, endDirection.x) * Mathf.Rad2Deg;
+                angle = Mathf.DeltaAngle(trackPointAngleEnd, endAngle);
+
+                if (endAngle > maxAngleChange || endAngle < -maxAngleChange)
+                {
+                    _mouseIsAllowed = false;
+                }
+                else
+                {
+                    _mouseIsAllowed = true;
+                }
 
                 TrackPointData trackPoint = new TrackPointData
                 {
@@ -315,7 +341,14 @@ public class TrackBuildManager : MonoBehaviour
 
     private List<TrackPointData> GenerateLinePathConnected(TrackPointData beginPoint, Vector2 endPoint)
     {
-        _endSelectedTrackpointAngle = CalculateClosestAngle(trackManager.trackPoints[endPoint], true);
+        if (trackManager.trackPoints[endPoint].IsStation)
+        {
+            _endSelectedTrackpointAngle = trackManager.stationPoints[endPoint].Angle;
+        }
+        else
+        {
+            _endSelectedTrackpointAngle = CalculateClosestAngle(trackManager.trackPoints[endPoint], true);
+        }
 
         bool pathCompleted = false;
         float trackPointAngleStart = _selectedTrackpointAngle;
@@ -346,13 +379,8 @@ public class TrackBuildManager : MonoBehaviour
             Connections = new List<TrackConnectionData>(),
             IsStation = false,
         };
-        //endPointData.Connections.Add(new TrackConnectionData
-        //{
-        //    ConnectedPoint = startPointData.Position,
-        //    Angle = cappedAngleEnd,
-        //});
 
-        startPathPoints.Add(endPointData);
+        endPathPoints.Add(endPointData);
 
         startPathPoints.Add(startPointData);
 
@@ -372,9 +400,24 @@ public class TrackBuildManager : MonoBehaviour
 
             float distance = directionEnd.magnitude;
 
-            if (distance < lineSize)
+            if (distance < lineSize * 2)
             {
                 pathCompleted = true;
+
+                directionEnd = endPointData.Position - startPointData.Position;
+                float angleStart = Mathf.Atan2(directionEnd.y, directionEnd.x) * Mathf.Rad2Deg;
+                angleStart = Mathf.DeltaAngle(trackPointAngleStart, angleStart);
+
+                //Debug.Log("Final angle start: " + angleStart + " Final angle end: " + angle);
+
+                if (angle > maxAngleChange || angle < -maxAngleChange || angleStart > maxAngleChange || angleStart < -maxAngleChange)
+                {
+                    _allowedTrack = false;
+                }
+                else
+                {
+                    _allowedTrack = true;
+                }
 
                 endPointData.Connections.Add(new TrackConnectionData
                 {
@@ -418,30 +461,33 @@ public class TrackBuildManager : MonoBehaviour
                     IsStation = false,
                 };
 
-                // from end calculate next point
-                Vector2 newPositionEnd = endPointData.Position - new Vector2(Mathf.Cos((trackPointAngleEnd + cappedAngleEnd) * Mathf.Deg2Rad), Mathf.Sin((trackPointAngleEnd + cappedAngleEnd) * Mathf.Deg2Rad)) * lineSize;
-
-                TrackPointData trackPointEnd = new TrackPointData
+                if (iterationCount > -1)
                 {
-                    Position = newPositionEnd,
-                    Connections = new List<TrackConnectionData>(),
-                    IsStation = false,
-                };
-                trackPointEnd.Connections.Add(new TrackConnectionData
-                {
-                    ConnectedPoint = endPoint,
-                    Angle = cappedAngleEnd,
-                });
+                    // from end calculate next point
+                    Vector2 newPositionEnd = endPointData.Position - new Vector2(Mathf.Cos((trackPointAngleEnd + cappedAngleEnd) * Mathf.Deg2Rad), Mathf.Sin((trackPointAngleEnd + cappedAngleEnd) * Mathf.Deg2Rad)) * lineSize;
 
-                endPathPoints.Add(trackPointEnd);
-                trackPointAngleEnd += cappedAngleEnd;
+                    TrackPointData trackPointEnd = new TrackPointData
+                    {
+                        Position = newPositionEnd,
+                        Connections = new List<TrackConnectionData>(),
+                        IsStation = false,
+                    };
+                    trackPointEnd.Connections.Add(new TrackConnectionData
+                    {
+                        ConnectedPoint = endPointData.Position,
+                        Angle = cappedAngleEnd,
+                    });
 
-                endPointData = new TrackPointData
-                {
-                    Position = newPositionEnd,
-                    Connections = new List<TrackConnectionData>(),
-                    IsStation = false,
-                };
+                    endPathPoints.Add(trackPointEnd);
+                    trackPointAngleEnd += cappedAngleEnd;
+
+                    endPointData = new TrackPointData
+                    {
+                        Position = newPositionEnd,
+                        Connections = new List<TrackConnectionData>(),
+                        IsStation = false,
+                    };
+                }
 
             }
             iterationCount++;
@@ -451,16 +497,6 @@ public class TrackBuildManager : MonoBehaviour
                 break;
             }
         }
-        endPointData.Connections.Add(new TrackConnectionData
-        {
-            ConnectedPoint = startPointData.Position,
-            Angle = cappedAngleEnd,
-        });
-        startPointData.Connections.Add(new TrackConnectionData
-        {
-            ConnectedPoint = endPointData.Position,
-            Angle = 0f,
-        });
         pathPoints.AddRange(startPathPoints);
         endPathPoints.Reverse();
         pathPoints.AddRange(endPathPoints);
@@ -470,6 +506,17 @@ public class TrackBuildManager : MonoBehaviour
     private float CalculateClosestAngle(TrackPointData PointData, bool flipped)
     {
         Vector2 closestPointAngle = Vector2.zero;
+
+        if (PointData.Connections.Count == 1)
+        {
+            closestPointAngle = PointData.Connections[0].ConnectedPoint;
+            if (flipped)
+            {
+                return (GetAngleBetweenPoints(closestPointAngle, PointData.Position));
+            }
+            return (GetAngleBetweenPoints(closestPointAngle, PointData.Position) + 180f) % 360f;
+        }
+
         foreach (var trackPointAngle in trackManager.trackPoints[PointData.Position].Connections)
         {
             if (closestPointAngle == Vector2.zero)

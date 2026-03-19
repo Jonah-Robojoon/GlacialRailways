@@ -168,8 +168,8 @@ ScriptedImporter:
       additiveSortOrder: 0
       cellRect:
         x: 15
-        y: 14
-        width: 66
+        y: 15
+        width: 65
         height: 67
       spriteId: 5c7fe637b903cd64db3947ea42a71c05
     linkedCells: []
