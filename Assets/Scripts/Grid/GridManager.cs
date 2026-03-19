@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 public class GridManager : MonoBehaviour
 {
@@ -7,6 +8,8 @@ public class GridManager : MonoBehaviour
     public Grid grid;
     public Collider2D Collider2D;
     public Dictionary<Vector3Int, TileData> GridDataMap = new Dictionary<Vector3Int, TileData>();
+    private int tiles;
+    public GameObject GameObject;
 
     void Awake()
     {
@@ -38,8 +41,6 @@ public class GridManager : MonoBehaviour
         float error = 0.02f;
         Vector3 topLeft = new Vector3(bounds.min.x + error, bounds.max.y - error, bounds.center.z);
         Vector3Int gridPos = grid.WorldToCell(topLeft);
-
-        Debug.Log($"Calculated Grid - Width: {width}, Height: {height}");
         
         for (int y = 0; y < height; y++)
         {
@@ -54,6 +55,7 @@ public class GridManager : MonoBehaviour
                     pos,
                     false
                 );
+                tiles++;
             }
         }
     }
@@ -72,4 +74,5 @@ void OnDrawGizmos()
             Gizmos.DrawCube(tile.worldPosition, grid.cellSize * 0.3f);
         }
     }
+
 }
