@@ -7,6 +7,7 @@ public class GridManager : MonoBehaviour
     static public GridManager instance;
     public Grid grid;
     public Collider2D Collider2D;
+    public Collider2D OccupiedCollider;
     public Dictionary<Vector3Int, TileData> GridDataMap = new Dictionary<Vector3Int, TileData>();
     private int tiles;
     public GameObject GameObject;
@@ -58,6 +59,25 @@ public class GridManager : MonoBehaviour
                 tiles++;
             }
         }
+
+        var Occupiedbounds = OccupiedCollider.bounds;
+
+        float Occupiedwidth = (Occupiedbounds.size.x / grid.cellSize.x);
+        float Occupiedheight = (Occupiedbounds.size.y / grid.cellSize.y);
+
+        float Occupiederror = 0.02f;
+        Vector3 OccupiedtopLeft = new Vector3(Occupiedbounds.min.x + Occupiederror, Occupiedbounds.max.y - Occupiederror, Occupiedbounds.center.z);
+        Vector3Int OccupiedgridPos = grid.WorldToCell(OccupiedtopLeft);
+
+        for (int y = 0; y < Occupiedheight; y++)
+        {
+            for (int x = 0; x < Occupiedwidth; x++)
+            {
+                Vector3Int pos = (new Vector3Int(OccupiedgridPos.x + x, OccupiedgridPos.y - y, OccupiedgridPos.z));
+                GridDataMap[pos].occupied = true;
+                GridDataMap[pos].walkable = false;
+            }
+        }
     }
 
     public TileData GetTileData(Vector3Int pos)
@@ -65,7 +85,8 @@ public class GridManager : MonoBehaviour
         GridDataMap.TryGetValue(pos, out TileData data);
         return data;
     }
-void OnDrawGizmos()
+
+    void OnDrawGizmos()
     {
         if (GridDataMap == null) return;
         foreach (var tile in GridDataMap.Values)
