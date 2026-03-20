@@ -18,9 +18,9 @@ public class PathRequestManager : MonoBehaviour
         pathfinding = GetComponent<Pathfinding>();
     }
 
-    public static void RequestPath(Vector3 pathStart, Vector3 pathEnd, Action<Vector3[], bool> callback)
+    public static void RequestPath(Vector3 pathStart, float startExitAngle, Vector3 pathEnd, float endEntryAngle, Action<Vector3[], bool> callback)
     {
-        PathRequest newRequest = new PathRequest(pathStart, pathEnd, callback);
+        PathRequest newRequest = new PathRequest(pathStart, startExitAngle, pathEnd, endEntryAngle, callback);
         instance.pathRequestQueue.Enqueue(newRequest);
         instance.TryProcessNext();
     }
@@ -33,7 +33,7 @@ public class PathRequestManager : MonoBehaviour
             currentPathRequest = pathRequestQueue.Dequeue();
             isProcessingPath = true;
 
-            pathfinding.StartFindPath(currentPathRequest.pathStart, currentPathRequest.pathEnd);
+            pathfinding.StartFindPath(currentPathRequest.pathStart, currentPathRequest.startExitAngle, currentPathRequest.pathEnd, currentPathRequest.endEntryAngle);
         }
     }
 
@@ -48,12 +48,16 @@ public class PathRequestManager : MonoBehaviour
     struct PathRequest
     {
         public Vector3 pathStart;
+        public float startExitAngle;
         public Vector3 pathEnd;
+        public float endEntryAngle;
         public Action<Vector3[], bool> callback;
-        public PathRequest(Vector3 _start, Vector3 _end, Action<Vector3[], bool> _callback)
+        public PathRequest(Vector3 _start, float _startExitAngle, Vector3 _end, float _endEntryAngle, Action<Vector3[], bool> _callback)
         {
             pathStart = _start;
+            startExitAngle = _startExitAngle;
             pathEnd = _end;
+            endEntryAngle = _endEntryAngle;
             callback = _callback;
         }
     }
