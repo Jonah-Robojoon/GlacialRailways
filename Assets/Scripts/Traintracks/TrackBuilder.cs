@@ -1,17 +1,30 @@
 using System.Collections;
+using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.Rendering;
+using UnityEngine.Tilemaps;
 
 public class TrackBuilder : MonoBehaviour
 {
-    [SerializeField] private float speed = 1.25f;
     [SerializeField] private GameObject targetPosition;
+    [SerializeField] private Vector2 MousePos;
     Vector3[] path;
 
     void Update()
     {
-        PathRequestManager.RequestPath(transform.position,targetPosition.transform.position, OnPathFound);
+        Vector3 MouseScreenPos = Mouse.current.position.ReadValue();
+        MousePos = Camera.main.ScreenToWorldPoint(MouseScreenPos);
+        Debug.Log("Mouse Position: " + MousePos);
+        TileData tileData = GridManager.instance.GetTileData(GridManager.instance.grid.WorldToCell(MousePos));
+        if (tileData == null)
+        {
+            return;
+        }
+        if (!tileData.occupied)
+        {
+            PathRequestManager.RequestPath(transform.position, MousePos, OnPathFound);
+        }
     }
 
     public void OnPathFound(Vector3[] newPath, bool pathSuccessful)
