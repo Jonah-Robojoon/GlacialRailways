@@ -7,6 +7,9 @@ public class AddonManager : MonoBehaviour
 
     public List<AddonSearchData> Addons = new List<AddonSearchData>();
 
+    public Dictionary<int, AddonSearchData> AddonUIData = new Dictionary<int, AddonSearchData>();
+
+
     void Awake()
     {
         if (Instance == null)
@@ -19,25 +22,31 @@ public class AddonManager : MonoBehaviour
             Destroy(gameObject);
         }
     }
-    public void AddAddon(AddonSearchData addon)
+    private void convertAddonListtoDictionary()
     {
-        if (!Addons.Contains(addon))
+        AddonUIData.Clear();
+        foreach (AddonSearchData data in Addons)
         {
-            Addons.Add(addon);
+            AddonUIData.Add(data.ID, data);
         }
     }
-    public List<AddonSearchData>SearchAddon(AddonSearchData input)
+    void Start()
+    {
+        convertAddonListtoDictionary();
+    }
+
+    public List<AddonSearchData>SearchAddon(bool generic,AddonSpecificBuilding building, AddonSpecificIndustry industry)
     {
         List<AddonSearchData> result = new List<AddonSearchData>();
         foreach (AddonSearchData data in Addons)
         {
             if (data.genericAddon == false)
             {
-                if (data.buildingType != input.buildingType)
+                if (data.buildingType != building)
                 {
                     continue;
                 }
-                if (data.buildingType == input.buildingType)
+                if (data.buildingType == building)
                 {
                     result.Add(data);
                     continue;
@@ -45,16 +54,16 @@ public class AddonManager : MonoBehaviour
             }
             if (data.genericAddon == true)
             {
-                if (data.industryType != input.industryType)
+                if (data.industryType != industry)
                 {
                     continue;
                 }
-                if (data.industryType == input.industryType)
+                if (data.industryType == industry)
                 {
                     result.Add(data);
                     continue;
                 }
-                if (data.industryType == SpecificAddonIndustry.None)
+                if (data.industryType == AddonSpecificIndustry.None)
                 {
                     result.Add(data);
                     continue;

@@ -5,11 +5,11 @@ public class AddonAddDataUI
 {
     public Vector2 position;
     public bool occupied;
-    public GameObject prefab;
-    public string name;
+    public AddonSearchData addonData;
+
 }
 
-public enum SpecificAddonIndustry
+public enum AddonSpecificIndustry
 {
     Extraction,
     HeavyIndustry,
