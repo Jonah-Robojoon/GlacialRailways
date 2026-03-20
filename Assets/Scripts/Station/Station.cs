@@ -8,8 +8,12 @@ public class Station : MonoBehaviour
     public string StationName;
     void Start()
     {
-        StationManager.Instance.addStation(this);
-
+        StationManager.Instance.addStationScript(this);
+        StationData stationData = new StationData
+        {
+            angle = transform.rotation.eulerAngles.z
+        };
+        StationManager.Instance.AddStation(transform.position, stationData);
     }
     public void swichoutline()
     {

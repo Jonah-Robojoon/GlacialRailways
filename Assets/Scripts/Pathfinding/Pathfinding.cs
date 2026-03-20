@@ -19,24 +19,36 @@ public class Pathfinding : MonoBehaviour
     [SerializeField] private GridManager gridManager;
     [SerializeField] private Grid tilemap;
 
+    private Vector3Int startCell;
+    private Vector3Int endCell;
+
+    private float startExitAngle;
+    private float endEntryAngle;
+
     private void Awake()
     {
         RequestManager = GetComponent<PathRequestManager>();
     }
 
-    public void StartFindPath(Vector3 startPos, Vector3 endPos)
+    public void StartFindPath(Vector3 startPos, float startExitAngle, Vector3 endPos, float endEntryAngle)
     {
 
         if (gridManager != null && gridManager.GridDataMap != null)
         {
             Vector3Int startCell = tilemap.WorldToCell(startPos);
             Vector3Int endCell = tilemap.WorldToCell(endPos);
+            
+            this.startCell = startCell;
+            this.endCell = endCell;
+
+            this.startExitAngle = startExitAngle;
+            this.endEntryAngle = endEntryAngle;
         }
         else
         {
             Debug.LogError("GridManager or tileDataMap is null in StartFindPath!");
         }
-        StartCoroutine(FindPath(startPos, endPos));
+        StartCoroutine(FindPath(startPos, startExitAngle, endPos, endEntryAngle));
     }
 
 
@@ -61,7 +73,7 @@ public class Pathfinding : MonoBehaviour
     // List to store neighbor debug info for the current pathfinding step
     private List<NeighborDebugInfo> neighborDebugInfos = new List<NeighborDebugInfo>();
 
-    IEnumerator FindPath(Vector3 startWorldPos, Vector3 targetWorldPos)
+    IEnumerator FindPath(Vector3 startWorldPos, float startExitAngle, Vector3 targetWorldPos, float endEntryAngle)
     {
         // Reset all TileData costs and parent before pathfinding
         foreach (var tileData in gridManager.GridDataMap.Values)
@@ -181,13 +193,16 @@ public class Pathfinding : MonoBehaviour
         TileData currentNode = endNode;
         while (currentNode != startNode)
         {
+            if (currentNode == null)
+            {
+                Debug.LogError("RetracePath failed: parent chain broken or no path found.");
+                return new Vector3[0];
+            }
             path.Add(currentNode);
             currentNode = currentNode.parent;
         }
 
-
         Vector3[] waypoints = SimplifyPath(path);
-
         Array.Reverse(waypoints);
         return waypoints;
     }
@@ -208,35 +223,16 @@ public class Pathfinding : MonoBehaviour
         List<TileData> neighbours = new List<TileData>();
         Vector3Int pos = tileData.cellPosition;
 
-        // If this is the start node (no parent), allow all 8 directions
         if (tileData.parent == null)
         {
-            for (int x = -1; x <= 1; x++)
+            Vector3Int angleToNextNeigbor = AngleToDirection(startExitAngle);
+            Vector3Int neighborPos = new Vector3Int(pos.x + angleToNextNeigbor.x, pos.y + angleToNextNeigbor.y, pos.z);
+            TileData neighborNode = gridManager.GetTileData(neighborPos);
+            if (neighborNode != null)
             {
-                for (int y = -1; y <= 1; y++)
-                {
-                    if (x == 0 && y == 0) continue;
-                    Vector3Int neighborPos = new Vector3Int(pos.x + x, pos.y + y, pos.z);
-                    TileData neighborNode = gridManager.GetTileData(neighborPos);
-                    if (neighborNode == null) continue;
-
-                    if (Mathf.Abs(x) == 1 && Mathf.Abs(y) == 1)
-                    {
-                        TileData node1 = gridManager.GetTileData(new Vector3Int(pos.x + x, pos.y, pos.z));
-                        TileData node2 = gridManager.GetTileData(new Vector3Int(pos.x, pos.y + y, pos.z));
-
-                        if (node1 != null && node2 != null && !node1.occupied && !node2.occupied)
-                        {
-                            neighbours.Add(neighborNode);
-                        }
-                    }
-                    else
-                    {
-                        neighbours.Add(neighborNode);
-                    }
-                }
+                neighbours.Add(neighborNode);
+                return neighbours;
             }
-            return neighbours;
         }
 
         // Calculate direction from parent to current position
@@ -266,14 +262,31 @@ public class Pathfinding : MonoBehaviour
                 TileData node1 = gridManager.GetTileData(new Vector3Int(pos.x + direction.x, pos.y, pos.z));
                 TileData node2 = gridManager.GetTileData(new Vector3Int(pos.x, pos.y + direction.y, pos.z));
 
-                if (node1 != null && node2 != null && !node1.occupied && !node2.occupied)
+                if (node1 != null && node2 != null && !node1.occupied && !node2.occupied && neighborNode.cellPosition != endCell)
                 {
                     neighbours.Add(neighborNode);
                 }
             }
             else
             {
-                neighbours.Add(neighborNode);
+                //if (neighborNode.cellPosition == endCell)
+                //{
+                //    Vector3Int endEntryAngleInt = AngleToDirection(endEntryAngle);
+                //    Vector3Int neighborDirection = new Vector3Int(
+                //        neighborNode.cellPosition.x - pos.x,
+                //        neighborNode.cellPosition.y - pos.y,
+                //        0
+                //    );
+                //    Debug.Log($"Checking end entry angle: {endEntryAngleInt} against neighbor direction: {neighborDirection}");
+                //    if (endEntryAngleInt == neighborDirection)
+                //    {
+                //        neighbours.Add(neighborNode);
+                //    }
+                //}
+                //else
+                //{
+                    neighbours.Add(neighborNode);
+                //}
             }
         }
 
@@ -347,6 +360,17 @@ public class Pathfinding : MonoBehaviour
             return 14 * dstY + 10 * (dstX - dstY);
         return 14 * dstX + 10 * (dstY - dstX);
     }
+
+    private Vector3Int AngleToDirection(float angle)
+{
+    // Convert angle to radians
+    float rad = angle * Mathf.Deg2Rad;
+    // Get direction as a unit vector
+    float dx = Mathf.Round(Mathf.Cos(rad));
+    float dy = Mathf.Round(Mathf.Sin(rad));
+    // Clamp to -1, 0, 1 for grid movement
+    return new Vector3Int((int)dx, (int)dy, 0);
+}
 
     void OnDrawGizmos()
     {

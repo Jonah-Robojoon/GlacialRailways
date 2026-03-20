@@ -8,19 +8,12 @@ public class StationManager : MonoBehaviour
     public static StationManager Instance;
 
     public List<Station> Stations = new List<Station>();
-
+    public Dictionary<Vector2, StationData> StationDataMap = new Dictionary<Vector2, StationData>();
 
     private float _selectionRadius = 1f;
     private bool _selectingStation = true;
     [SerializeField]private LayerMask _layerMask;
-
     [SerializeField]private SelectedStationUI _selectedStationUI;
-
-
-
-
-
-
 
     private Station _selectedStation;
     
@@ -32,12 +25,6 @@ public class StationManager : MonoBehaviour
             Destroy(gameObject);
         }
     }
-
-    void Start()
-    {
-
-    }
-
     void Update()
     {
         if (_selectingStation)
@@ -67,10 +54,28 @@ public class StationManager : MonoBehaviour
             _selectedStation = null;
         }
     }
-    public void addStation(Station station)
+    public void addStationScript(Station station)
     {
         Stations.Add(station);
         //TrackManager.instance.AddStation(station.transform.position, station.StationName);
     }
 
+
+
+    public void AddStation(Vector2 position, StationData stationData)
+    {
+        StationDataMap.Add(position, stationData);
+    }
+    public void RemoveStation(Vector2 position)
+    {
+        StationDataMap.Remove(position);
+    }
+    public void ChangeStationData(Vector2 position, StationData stationData)
+    {
+        StationDataMap[position] = stationData;
+    }
+    public StationData GetStationinfo(Vector2 position)
+    {
+        return StationDataMap[position];
+    }
 }
