@@ -16,6 +16,7 @@ public class TrackBuilder : MonoBehaviour
     private SelectedPoint endSelecedPoint;
 
     private Vector2 oldEndPoint;
+    private float oldEnRotation;
 
     void Update()
     {
@@ -27,7 +28,8 @@ public class TrackBuilder : MonoBehaviour
 
         if (selectedPoint.position != Vector2.zero && endSelecedPoint.position != Vector2.zero)
         {
-            BuildTrack(selectedPoint.position, selectedPoint.rotation, endSelecedPoint.position, endSelecedPoint.rotation);
+            float endRotation = GetEndRotationBasedOnMouseCurser(MousePos);
+            BuildTrack(selectedPoint.position, selectedPoint.rotation, endSelecedPoint.position, endRotation);
         }
     }
 
@@ -61,15 +63,34 @@ public class TrackBuilder : MonoBehaviour
         }
     }
 
+    private float GetEndRotationBasedOnMouseCurser(Vector2 mousePos)
+    {
+        float endRotation = endSelecedPoint.rotation;
+
+        Vector2 forward = new Vector2(Mathf.Cos(endRotation * Mathf.Deg2Rad), Mathf.Sin(endRotation * Mathf.Deg2Rad)).normalized;
+        Vector2 toMouse = (mousePos - endSelecedPoint.position).normalized;
+
+        float dot = Vector2.Dot(forward, toMouse);
+
+        if (dot >= 0)
+        {
+            return endRotation;
+        }
+        else
+        {
+            return (endRotation + 180) % 360;
+        }
+    }
+
     private void BuildTrack(Vector2 beginPoint, float beginrotation, Vector2 endPoint, float endrotation)
     {
-        if (endPoint != oldEndPoint)
+        if (endPoint != oldEndPoint || endrotation != oldEnRotation)
         {
             oldEndPoint = endPoint;
+            oldEnRotation = endrotation;
 
-            //ResetPathFindingGridNodes();
-            //DisablePathfindingGridNodesAtInvalidAngle(beginPoint, beginrotation);
-            //DisablePathfindingGridNodesAtInvalidAngle(endPoint, endrotation);
+            ResetPathFindingGridNodes();
+            DisablePathfindingGridNodesAtInvalidAngle(endPoint, endrotation);
 
             PathRequestManager.RequestPath(beginPoint, beginrotation, endPoint, endrotation, OnPathFound);
         }
@@ -77,25 +98,116 @@ public class TrackBuilder : MonoBehaviour
 
     private void DisablePathfindingGridNodesAtInvalidAngle(Vector2 Point, float rotation)
     {
+        // To Do: at the end point we want to restrict the pathfinding to only enter the end point at a setan angle
+        // O O X
+        // X X X
+        // X . O
+        // X X X
+        // O O X
+
+        // X X O O
+        // X X O O
+        // X . X X
+        // X X X X
+
+        // O = walkable and unoccupied
+        // X = unwalkable and occupied
+        // . = end point
+
+        // this in theory will make it so the A* will have to curve into the end point.
         Vector3Int GridPoint = GridManager.instance.grid.WorldToCell(Point);
-        for (int i = -1; i <= 1; i++)
+        bool isStraight = (rotation % 90) == 0;
+
+        float RoundToNearestHalf(float value)
         {
-            for (int j = -1; j <= 1; j++)
-            {
-                Vector3Int adjacentPoint = new Vector3Int(GridPoint.x + i, GridPoint.y + j, GridPoint.z);
-                if (GridManager.instance.GridDataMap.TryGetValue(adjacentPoint, out TileData tileData))
-                {
-                    float angleToAdjacent = Mathf.Atan2(tileData.worldPosition.y - Point.y, tileData.worldPosition.x - Point.x) * Mathf.Rad2Deg;
-                    float angleDifference = Mathf.Abs(Mathf.DeltaAngle(rotation, angleToAdjacent));
-                    if (angleDifference > 45f)
-                    {
-                        tileData.walkable = false;
-                        tileData.occupied = true;
-                        GridManager.instance.GridDataMap[adjacentPoint] = tileData;
-                        storedOccupiedGrids.Add(adjacentPoint);
-                    }
-                }
-            }
+            return Mathf.Round(value * 2f) / 2f;
+        }
+
+        Vector2 direction = new Vector2(
+            RoundToNearestHalf(Mathf.Cos(rotation * Mathf.Deg2Rad)),
+            RoundToNearestHalf(Mathf.Sin(rotation * Mathf.Deg2Rad))
+        );
+        Vector2 perpendicularDirection = new Vector2(-direction.y, direction.x);
+
+        if (!isStraight)
+        {
+            direction = direction * 2;
+            perpendicularDirection = perpendicularDirection * 2;
+        }
+
+        Vector2Int directionInt = new Vector2Int(Mathf.RoundToInt(direction.x), Mathf.RoundToInt(direction.y));
+        Vector2Int perpendicularDirectionInt = new Vector2Int(Mathf.RoundToInt(perpendicularDirection.x), Mathf.RoundToInt(perpendicularDirection.y));
+
+
+        Vector3Int adjacentPoint;
+
+        Debug.Log("direction: " + directionInt + " perpendicularDirection: " + perpendicularDirectionInt);
+
+        if (!isStraight)
+        {
+            adjacentPoint = new Vector3Int(GridPoint.x - directionInt.x, GridPoint.y - directionInt.y, GridPoint.z);
+            SetTileToOccupied(adjacentPoint);
+
+            adjacentPoint = new Vector3Int(GridPoint.x + perpendicularDirectionInt.x, GridPoint.y + perpendicularDirectionInt.y, GridPoint.z);
+            SetTileToOccupied(adjacentPoint);
+            adjacentPoint = new Vector3Int(GridPoint.x - perpendicularDirectionInt.x, GridPoint.y - perpendicularDirectionInt.y, GridPoint.z);
+            SetTileToOccupied(adjacentPoint);
+
+            adjacentPoint = new Vector3Int(GridPoint.x + perpendicularDirectionInt.x, GridPoint.y, GridPoint.z);
+            SetTileToOccupied(adjacentPoint);
+            adjacentPoint = new Vector3Int(GridPoint.x, GridPoint.y - perpendicularDirectionInt.y, GridPoint.z);
+            SetTileToOccupied(adjacentPoint);
+
+            adjacentPoint = new Vector3Int(GridPoint.x - perpendicularDirectionInt.x, GridPoint.y, GridPoint.z);
+            SetTileToOccupied(adjacentPoint);
+            adjacentPoint = new Vector3Int(GridPoint.x, GridPoint.y + perpendicularDirectionInt.y, GridPoint.z);
+            SetTileToOccupied(adjacentPoint);
+
+
+            adjacentPoint = new Vector3Int(GridPoint.x + perpendicularDirectionInt.x + directionInt.x, GridPoint.y + perpendicularDirectionInt.y + directionInt.y, GridPoint.z);
+            SetTileToOccupied(adjacentPoint);
+            adjacentPoint = new Vector3Int(GridPoint.x - perpendicularDirectionInt.x + directionInt.x, GridPoint.y - perpendicularDirectionInt.y + directionInt.y, GridPoint.z);
+            SetTileToOccupied(adjacentPoint);
+
+            adjacentPoint = new Vector3Int(GridPoint.x + perpendicularDirectionInt.x + (directionInt.x / 2) + (perpendicularDirectionInt.x / 2), GridPoint.y + perpendicularDirectionInt.y + (directionInt.y / 2) + (perpendicularDirectionInt.y / 2), GridPoint.z);
+            SetTileToOccupied(adjacentPoint);
+            adjacentPoint = new Vector3Int(GridPoint.x - perpendicularDirectionInt.x + (directionInt.x / 2) - (perpendicularDirectionInt.x / 2), GridPoint.y - perpendicularDirectionInt.y + (directionInt.y / 2) -  (perpendicularDirectionInt.y / 2), GridPoint.z);
+            SetTileToOccupied(adjacentPoint);
+        }
+        else
+        {
+            adjacentPoint = new Vector3Int(GridPoint.x - directionInt.x, GridPoint.y - directionInt.y, GridPoint.z);
+            SetTileToOccupied(adjacentPoint);
+            adjacentPoint = new Vector3Int(GridPoint.x + perpendicularDirectionInt.x, GridPoint.y + perpendicularDirectionInt.y, GridPoint.z);
+            SetTileToOccupied(adjacentPoint);
+            adjacentPoint = new Vector3Int(GridPoint.x - perpendicularDirectionInt.x, GridPoint.y - perpendicularDirectionInt.y, GridPoint.z);
+            SetTileToOccupied(adjacentPoint);
+
+            adjacentPoint = new Vector3Int(GridPoint.x - directionInt.x + perpendicularDirectionInt.x, GridPoint.y + perpendicularDirectionInt.y - directionInt.y, GridPoint.z);
+            SetTileToOccupied(adjacentPoint);
+            adjacentPoint = new Vector3Int(GridPoint.x - directionInt.x - perpendicularDirectionInt.x, GridPoint.y - perpendicularDirectionInt.y - directionInt.y, GridPoint.z);
+            SetTileToOccupied(adjacentPoint);
+
+            adjacentPoint = new Vector3Int(GridPoint.x + perpendicularDirectionInt.x + directionInt.x, GridPoint.y + perpendicularDirectionInt.y + directionInt.y, GridPoint.z);
+            SetTileToOccupied(adjacentPoint);
+            adjacentPoint = new Vector3Int(GridPoint.x - perpendicularDirectionInt.x + directionInt.x, GridPoint.y - perpendicularDirectionInt.y + directionInt.y, GridPoint.z);
+            SetTileToOccupied(adjacentPoint);
+
+            adjacentPoint = new Vector3Int(GridPoint.x + (perpendicularDirectionInt.x * 2) + directionInt.x, GridPoint.y + (perpendicularDirectionInt.y * 2) + directionInt.y, GridPoint.z);
+            SetTileToOccupied(adjacentPoint);
+            adjacentPoint = new Vector3Int(GridPoint.x - (perpendicularDirectionInt.x * 2) + directionInt.x, GridPoint.y - (perpendicularDirectionInt.y * 2) + directionInt.y, GridPoint.z);
+            SetTileToOccupied(adjacentPoint);
+        }
+    }
+
+    private void SetTileToOccupied(Vector3Int adjacentPoint)
+    {
+        if (GridManager.instance.GridDataMap.TryGetValue(adjacentPoint, out TileData tileData))
+        {
+            tileData.walkable = false;
+            tileData.occupied = true;
+            GridManager.instance.GridDataMap[adjacentPoint] = tileData;
+            storedOccupiedGrids.Add(adjacentPoint);
         }
     }
 

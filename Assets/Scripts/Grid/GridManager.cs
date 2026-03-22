@@ -7,7 +7,9 @@ public class GridManager : MonoBehaviour
     static public GridManager instance;
     public Grid grid;
     public Collider2D Collider2D;
-    public Collider2D OccupiedCollider;
+    public Collider2D OccupiedColliderA;
+    public Collider2D OccupiedColliderB;
+    public Collider2D OccupiedColliderC;
     public Dictionary<Vector3Int, TileData> GridDataMap = new Dictionary<Vector3Int, TileData>();
     private int tiles;
     public GameObject GameObject;
@@ -60,6 +62,19 @@ public class GridManager : MonoBehaviour
             }
         }
 
+        OccupyGrids(OccupiedColliderA);
+        OccupyGrids(OccupiedColliderB);
+        OccupyGrids(OccupiedColliderC);
+    }
+
+    public TileData GetTileData(Vector3Int pos)
+    {
+        GridDataMap.TryGetValue(pos, out TileData data);
+        return data;
+    }
+
+    private void OccupyGrids(Collider2D OccupiedCollider)
+    {
         var Occupiedbounds = OccupiedCollider.bounds;
 
         float Occupiedwidth = (Occupiedbounds.size.x / grid.cellSize.x);
@@ -78,12 +93,6 @@ public class GridManager : MonoBehaviour
                 GridDataMap[pos].walkable = false;
             }
         }
-    }
-
-    public TileData GetTileData(Vector3Int pos)
-    {
-        GridDataMap.TryGetValue(pos, out TileData data);
-        return data;
     }
 
     void OnDrawGizmos()

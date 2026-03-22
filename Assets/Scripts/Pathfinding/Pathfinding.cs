@@ -60,13 +60,15 @@ public class Pathfinding : MonoBehaviour
         public int Gcost;
         public int Hcost;
         public int Tcost; // Turn cost
-        public NeighborDebugInfo(Vector3 pos, int Fc, int Gc, int Hc, int Tc)
+        public TileData DebugParent;
+        public NeighborDebugInfo(Vector3 pos, int Fc, int Gc, int Hc, int Tc, TileData Pr)
         {
             position = pos;
             Fcost = Fc;
             Gcost = Gc;
             Hcost = Hc;
             Tcost = Tc;
+            DebugParent = Pr;
         }
     }
 
@@ -135,6 +137,7 @@ public class Pathfinding : MonoBehaviour
                     {
                         neighbor.gCost = newCostToNeighbor;
                         neighbor.hCost = GetDistance(neighbor, endNode);
+                        neighbor.Tcost = turnCost;
                         neighbor.parent = currentNode;
                         if (!OpenSet.Contains(neighbor))
                             OpenSet.Add(neighbor);
@@ -146,7 +149,8 @@ public class Pathfinding : MonoBehaviour
                         neighbor.fCost,
                         neighbor.gCost,
                         neighbor.hCost,
-                        turnCost
+                        turnCost,
+                        neighbor.parent
                     ));
                 }
             }
@@ -195,7 +199,7 @@ public class Pathfinding : MonoBehaviour
         {
             if (currentNode == null)
             {
-                Debug.LogError("RetracePath failed: parent chain broken or no path found.");
+                Debug.LogError("RetracePath failed: parent chain broken or no path found. at:");
                 return new Vector3[0];
             }
             path.Add(currentNode);
@@ -255,39 +259,8 @@ public class Pathfinding : MonoBehaviour
             Vector3Int neighborPos = new Vector3Int(pos.x + direction.x, pos.y + direction.y, pos.z);
             TileData neighborNode = gridManager.GetTileData(neighborPos);
             if (neighborNode == null) continue;
-
-            // Check for diagonal movement constraints (same as original)
-            if (Mathf.Abs(direction.x) == 1 && Mathf.Abs(direction.y) == 1)
-            {
-                TileData node1 = gridManager.GetTileData(new Vector3Int(pos.x + direction.x, pos.y, pos.z));
-                TileData node2 = gridManager.GetTileData(new Vector3Int(pos.x, pos.y + direction.y, pos.z));
-
-                if (node1 != null && node2 != null && !node1.occupied && !node2.occupied && neighborNode.cellPosition != endCell)
-                {
-                    neighbours.Add(neighborNode);
-                }
-            }
-            else
-            {
-                //if (neighborNode.cellPosition == endCell)
-                //{
-                //    Vector3Int endEntryAngleInt = AngleToDirection(endEntryAngle);
-                //    Vector3Int neighborDirection = new Vector3Int(
-                //        neighborNode.cellPosition.x - pos.x,
-                //        neighborNode.cellPosition.y - pos.y,
-                //        0
-                //    );
-                //    Debug.Log($"Checking end entry angle: {endEntryAngleInt} against neighbor direction: {neighborDirection}");
-                //    if (endEntryAngleInt == neighborDirection)
-                //    {
-                //        neighbours.Add(neighborNode);
-                //    }
-                //}
-                //else
-                //{
-                    neighbours.Add(neighborNode);
-                //}
-            }
+            
+            neighbours.Add(neighborNode);
         }
 
         return neighbours;
@@ -383,9 +356,9 @@ public class Pathfinding : MonoBehaviour
                 foreach (var info in neighborDebugInfos)
                 {
                     // Compose the cost string
-                    string costText = $"F:{info.Fcost}\nG:{info.Gcost}\nH:{info.Hcost}\nT:{info.Tcost}";
+                    string costText = $"F:{info.Fcost}\nG:{info.Gcost}\nH:{info.Hcost}\nT:{info.Tcost}\nP:{info.DebugParent.cellPosition}";
                     // Draw the label at the neighbor's position
-                    Handles.Label(info.position + new Vector3(0, 0, 0), costText, EditorStyles.boldLabel);
+                    Handles.Label(info.position, costText, EditorStyles.boldLabel);
                 }
             }
 #endif
