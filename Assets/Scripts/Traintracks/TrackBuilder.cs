@@ -1,13 +1,16 @@
 using System.Collections.Generic;
+using System.IO;
 using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.UIElements;
 
 public class TrackBuilder : MonoBehaviour
 {
     Vector3[] path;
 
     [SerializeField] private float selectionRadius = 1f;
+    [SerializeField] private GameObject LineRendererGameObject;
     private Vector2 debugMousePos;
 
     private List<Vector3Int> storedOccupiedGrids = new List<Vector3Int>();
@@ -17,6 +20,8 @@ public class TrackBuilder : MonoBehaviour
 
     private Vector2 oldEndPoint;
     private float oldEnRotation;
+
+    private bool makeFinalPath = false;
 
     void Update()
     {
@@ -28,8 +33,24 @@ public class TrackBuilder : MonoBehaviour
 
         if (selectedPoint.position != Vector2.zero && endSelecedPoint.position != Vector2.zero)
         {
-            float endRotation = GetEndRotationBasedOnMouseCurser(MousePos);
-            BuildTrack(selectedPoint.position, selectedPoint.rotation, endSelecedPoint.position, endRotation);
+            float endRotation = GetEndRotationBasedOnMouseCurser(endSelecedPoint.rotation, MousePos);
+            BuildTrack(selectedPoint.position, selectedPoint.rotation, endSelecedPoint.position, endRotation, true, false);
+        }
+        else
+        {
+            BuildTrack(selectedPoint.position, selectedPoint.rotation, MousePos, 0f, false, false);
+        }
+
+        if (Mouse.current.rightButton.wasPressedThisFrame)
+        {
+            if (selectedPoint.position != Vector2.zero && endSelecedPoint.position != Vector2.zero)
+            {
+                float endRotation = GetEndRotationBasedOnMouseCurser(endSelecedPoint.rotation, MousePos);
+                MakeFinalPath(selectedPoint.position, selectedPoint.rotation, endSelecedPoint.position, endRotation, true, true);
+            }else
+            {
+                MakeFinalPath(selectedPoint.position, selectedPoint.rotation, MousePos, 0f, false, true);
+            }
         }
     }
 
@@ -37,9 +58,40 @@ public class TrackBuilder : MonoBehaviour
     {
         if (pathSuccessful && newPath != null && newPath.Length > 0)
         {
-            Debug.Log("Path found with " + newPath.Length + " waypoints.");
             path = newPath;
             UpdatePathLine();
+            if (makeFinalPath)
+            {
+                makeFinalPath = false;
+                float angle = GetAngleBetweenPoints(selectedPoint.position, path[0]);
+                TrackData trackData = new TrackData { connections = new List<Vector2> { path[0] }, rotation = angle, position = selectedPoint.position };
+                TrackCalculator.Instance.AddTrack(selectedPoint.position, trackData);
+
+                for (int i = 0; i < newPath.Length - 1; i++)
+                {
+                    Vector2 from;
+
+                    if (i == 0)
+                    {
+                        from = selectedPoint.position;
+                    }
+                    else
+                    {
+                        from = newPath[i - 1];
+                    }
+
+
+                    Vector2 current = newPath[i];
+                    Vector2 to = newPath[i + 1];
+                    angle = GetAngleBetweenPoints(current, to);
+                    trackData = new TrackData { connections = new List<Vector2> { from, to }, rotation = angle, position = current };
+                    if (StationManager.Instance.StationDataMap.ContainsKey(current))
+                    {
+                        trackData.isStation = true;
+                    }
+                    TrackCalculator.Instance.AddTrack(current, trackData);
+                }
+            }
         }
     }
 
@@ -53,19 +105,23 @@ public class TrackBuilder : MonoBehaviour
     void TryToSelectPoints(Vector2 mousePos)
     {
         float closestPointAngle;
+
         Vector2 closestPoint = GetClosestPointToMouse(mousePos, out closestPointAngle);
         endSelecedPoint = new SelectedPoint { position = closestPoint, rotation = closestPointAngle };
+        float endRotation = GetEndRotationBasedOnMouseCurser(endSelecedPoint.rotation, mousePos);
+        DrawPrefabLine(closestPoint, endRotation);
 
         if (Mouse.current.leftButton.wasPressedThisFrame)
         {
             closestPoint = GetClosestPointToMouse(mousePos, out closestPointAngle);
-            selectedPoint = new SelectedPoint { position = closestPoint, rotation = closestPointAngle };
+            float startRotation = GetEndRotationBasedOnMouseCurser(endSelecedPoint.rotation, mousePos);
+            selectedPoint = new SelectedPoint { position = closestPoint, rotation = startRotation };
         }
     }
 
-    private float GetEndRotationBasedOnMouseCurser(Vector2 mousePos)
+    private float GetEndRotationBasedOnMouseCurser(float rotation, Vector2 mousePos)
     {
-        float endRotation = endSelecedPoint.rotation;
+        float endRotation = rotation;
 
         Vector2 forward = new Vector2(Mathf.Cos(endRotation * Mathf.Deg2Rad), Mathf.Sin(endRotation * Mathf.Deg2Rad)).normalized;
         Vector2 toMouse = (mousePos - endSelecedPoint.position).normalized;
@@ -82,17 +138,27 @@ public class TrackBuilder : MonoBehaviour
         }
     }
 
-    private void BuildTrack(Vector2 beginPoint, float beginrotation, Vector2 endPoint, float endrotation)
+    private void BuildTrack(Vector2 beginPoint, float beginrotation, Vector2 endPoint, float endrotation, bool hasRotation, bool forceBuild)
     {
-        if (endPoint != oldEndPoint || endrotation != oldEnRotation)
+        if (endPoint != oldEndPoint || endrotation != oldEnRotation || forceBuild)
         {
-            oldEndPoint = endPoint;
-            oldEnRotation = endrotation;
+            if (hasRotation)
+            {
+                oldEndPoint = endPoint;
+                oldEnRotation = endrotation;
 
-            ResetPathFindingGridNodes();
-            DisablePathfindingGridNodesAtInvalidAngle(endPoint, endrotation);
+                ResetPathFindingGridNodes();
+                DisablePathfindingGridNodesAtInvalidAngle(endPoint, endrotation);
 
-            PathRequestManager.RequestPath(beginPoint, beginrotation, endPoint, endrotation, OnPathFound);
+                PathRequestManager.RequestPath(beginPoint, beginrotation, endPoint, endrotation, OnPathFound);
+            }
+            else
+            {
+                oldEndPoint = endPoint;
+                oldEnRotation = endrotation;
+                ResetPathFindingGridNodes();
+                PathRequestManager.RequestPath(beginPoint, beginrotation, endPoint, endrotation, OnPathFound);
+            }
         }
     }
 
@@ -141,8 +207,6 @@ public class TrackBuilder : MonoBehaviour
 
         Vector3Int adjacentPoint;
 
-        Debug.Log("direction: " + directionInt + " perpendicularDirection: " + perpendicularDirectionInt);
-
         if (!isStraight)
         {
             adjacentPoint = new Vector3Int(GridPoint.x - directionInt.x, GridPoint.y - directionInt.y, GridPoint.z);
@@ -169,9 +233,22 @@ public class TrackBuilder : MonoBehaviour
             adjacentPoint = new Vector3Int(GridPoint.x - perpendicularDirectionInt.x + directionInt.x, GridPoint.y - perpendicularDirectionInt.y + directionInt.y, GridPoint.z);
             SetTileToOccupied(adjacentPoint);
 
-            adjacentPoint = new Vector3Int(GridPoint.x + perpendicularDirectionInt.x + (directionInt.x / 2) + (perpendicularDirectionInt.x / 2), GridPoint.y + perpendicularDirectionInt.y + (directionInt.y / 2) + (perpendicularDirectionInt.y / 2), GridPoint.z);
+            direction = directionInt;
+            perpendicularDirection = perpendicularDirectionInt;
+            float halfDirectionX = (direction.x / 2) + (perpendicularDirection.x / 2);
+            float halfDirectionY = (direction.y / 2) + (perpendicularDirection.y / 2);
+            int halfDirectionXInt = Mathf.RoundToInt(halfDirectionX);
+            int halfDirectionYInt = Mathf.RoundToInt(halfDirectionY);
+
+            adjacentPoint = new Vector3Int(GridPoint.x + perpendicularDirectionInt.x + halfDirectionXInt, GridPoint.y + perpendicularDirectionInt.y + halfDirectionYInt, GridPoint.z);
             SetTileToOccupied(adjacentPoint);
-            adjacentPoint = new Vector3Int(GridPoint.x - perpendicularDirectionInt.x + (directionInt.x / 2) - (perpendicularDirectionInt.x / 2), GridPoint.y - perpendicularDirectionInt.y + (directionInt.y / 2) -  (perpendicularDirectionInt.y / 2), GridPoint.z);
+
+            halfDirectionX = (direction.x / 2) - (perpendicularDirection.x / 2);
+            halfDirectionY = (direction.y / 2) - (perpendicularDirection.y / 2);
+            halfDirectionXInt = Mathf.RoundToInt(halfDirectionX);
+            halfDirectionYInt = Mathf.RoundToInt(halfDirectionY);
+
+            adjacentPoint = new Vector3Int(GridPoint.x - perpendicularDirectionInt.x + halfDirectionXInt, GridPoint.y - perpendicularDirectionInt.y + halfDirectionYInt, GridPoint.z);
             SetTileToOccupied(adjacentPoint);
         }
         else
@@ -292,6 +369,30 @@ public class TrackBuilder : MonoBehaviour
     {
         Vector2 direction = to - from;
         return Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg;
+    }
+
+    private void MakeFinalPath(Vector2 beginPoint, float beginrotation, Vector2 endPoint, float endrotation, bool hasRotation, bool forceBuild)
+    {
+        makeFinalPath = true;
+        BuildTrack(beginPoint, beginrotation, endPoint, endrotation, hasRotation, forceBuild);
+    }
+
+    private void DrawPrefabLine(Vector2 beginPoint, float direction)
+    {
+        LineRenderer LineRenderer = LineRendererGameObject.GetComponent<LineRenderer>();
+
+        Vector2 directionVector = new Vector2(Mathf.Cos(direction * Mathf.Deg2Rad), Mathf.Sin(direction * Mathf.Deg2Rad)).normalized;
+
+        Vector2 perpendicularDirection = new Vector2(-directionVector.y, directionVector.x).normalized;
+
+        Vector3[] linePositions = new Vector3[4];
+        linePositions[0] = beginPoint - (perpendicularDirection * 0.5f);
+        linePositions[1] = beginPoint + (perpendicularDirection * 0.5f);
+        linePositions[2] = beginPoint;
+        linePositions[3] = beginPoint + (directionVector * 1f);
+
+        LineRenderer.positionCount = linePositions.Length;
+        LineRenderer.SetPositions(linePositions);
     }
 
     void OnDrawGizmos()
