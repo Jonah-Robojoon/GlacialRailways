@@ -1,6 +1,5 @@
 using System.Collections.Generic;
 using System.IO;
-using UnityEditor.Experimental.GraphView;
 using UnityEngine;
 
 public class TrackManager : MonoBehaviour
@@ -114,7 +113,7 @@ public class TrackManager : MonoBehaviour
         foreach (var kvp in TrackDataMap)
         {
             Vector2 position = kvp.Key;
-            Gizmos.DrawSphere(new Vector3(position.x, position.y, 0), 0.1f);
+            Gizmos.DrawSphere(new Vector3(position.x, position.y, 0), 0.02f);
         }
 
     }

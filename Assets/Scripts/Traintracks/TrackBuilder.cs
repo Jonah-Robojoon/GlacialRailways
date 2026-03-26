@@ -65,6 +65,10 @@ public class TrackBuilder : MonoBehaviour
                 makeFinalPath = false;
                 float angle = GetAngleBetweenPoints(selectedPoint.position, path[0]);
                 TrackData trackData = new TrackData { connections = new List<Vector2> { path[0] }, rotation = angle, position = selectedPoint.position };
+                if (StationManager.Instance.StationDataMap.ContainsKey(selectedPoint.position))
+                {
+                    trackData.isStation = true;
+                }
                 TrackCalculator.Instance.AddTrack(selectedPoint.position, trackData);
 
                 for (int i = 0; i < newPath.Length - 1; i++)
@@ -104,16 +108,38 @@ public class TrackBuilder : MonoBehaviour
 
     void TryToSelectPoints(Vector2 mousePos)
     {
-        float closestPointAngle;
+        Vector2 closestPoint = GetClosestPointToMouse(mousePos);
+        TrackData trackData;
+        StationData stationData;
 
-        Vector2 closestPoint = GetClosestPointToMouse(mousePos, out closestPointAngle);
-        endSelecedPoint = new SelectedPoint { position = closestPoint, rotation = closestPointAngle };
+        float closestPointAngle = 0f;
+
+        if (TrackManager.Instance.TrackDataMap.TryGetValue(closestPoint, out trackData))
+        {
+            closestPointAngle = trackData.rotation;
+        }
+        else if (StationManager.Instance.StationDataMap.TryGetValue(closestPoint, out stationData))
+        {
+            closestPointAngle = stationData.angle;
+        }
+
+            endSelecedPoint = new SelectedPoint { position = closestPoint, rotation = closestPointAngle };
         float endRotation = GetEndRotationBasedOnMouseCurser(endSelecedPoint.rotation, mousePos);
         DrawPrefabLine(closestPoint, endRotation);
 
         if (Mouse.current.leftButton.wasPressedThisFrame)
         {
-            closestPoint = GetClosestPointToMouse(mousePos, out closestPointAngle);
+            closestPoint = GetClosestPointToMouse(mousePos);
+
+            if (TrackManager.Instance.TrackDataMap.TryGetValue(closestPoint, out trackData))
+            {
+                closestPointAngle = trackData.rotation;
+            }
+            else if (StationManager.Instance.StationDataMap.TryGetValue(closestPoint, out stationData))
+            {
+                closestPointAngle = stationData.angle;
+            }
+
             float startRotation = GetEndRotationBasedOnMouseCurser(endSelecedPoint.rotation, mousePos);
             selectedPoint = new SelectedPoint { position = closestPoint, rotation = startRotation };
         }
@@ -281,6 +307,7 @@ public class TrackBuilder : MonoBehaviour
     {
         if (GridManager.instance.GridDataMap.TryGetValue(adjacentPoint, out TileData tileData))
         {
+            if (tileData.occupied) return;
             tileData.walkable = false;
             tileData.occupied = true;
             GridManager.instance.GridDataMap[adjacentPoint] = tileData;
@@ -302,7 +329,7 @@ public class TrackBuilder : MonoBehaviour
         storedOccupiedGrids.Clear();
     }
 
-    private Vector2 GetClosestPointToMouse(Vector2 mousePos, out float closestPointAngle)
+    private Vector2 GetClosestPointToMouse(Vector2 mousePos)
     {
         // get closest Track Point OR Station Point to mouse position
         Vector2 closestPoint = Vector2.zero;
@@ -334,34 +361,6 @@ public class TrackBuilder : MonoBehaviour
                 }
             }
         }
-
-        TrackData trackdata;
-
-        if (StationManager.Instance.StationDataMap.ContainsKey(closestPoint))
-        {
-            closestPointAngle = StationManager.Instance.StationDataMap[closestPoint].angle;
-            return closestPoint;
-        } else if (TrackManager.Instance.TrackDataMap.TryGetValue(closestPoint, out trackdata))
-        {
-            Vector2 closestConnectedPoint = Vector2.zero;
-            if (trackdata.connections.Count == 1) closestConnectedPoint = trackdata.connections[0];
-
-            foreach (Vector2 connection in trackdata.connections)
-            {
-                float distance = Vector2.Distance(mousePos, connection);
-                if (distance < closestDistance)
-                {
-                    closestDistance = distance;
-                    closestConnectedPoint = connection;
-                }
-            }
-
-            float connectionAngle = GetAngleBetweenPoints(closestPoint, closestConnectedPoint);
-            closestPointAngle = (connectionAngle + 180);  // % 360 - 180 use this to reverse angle! prob not needed
-            return closestPoint;
-        }
-
-        closestPointAngle = 0f;
         return closestPoint;
     }
 

@@ -609,7 +609,7 @@ GameObject:
   - component: {fileID: 7459391310175576618}
   - component: {fileID: 8515294027005526085}
   m_Layer: 0
-  m_Name: trackPoint (1)
+  m_Name: trackPoint
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
