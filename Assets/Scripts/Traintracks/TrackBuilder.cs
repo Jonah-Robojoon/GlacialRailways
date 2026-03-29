@@ -3,6 +3,7 @@ using System.IO;
 using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.Rendering;
 using UnityEngine.UIElements;
 
 public class TrackBuilder : MonoBehaviour
@@ -30,13 +31,12 @@ public class TrackBuilder : MonoBehaviour
         debugMousePos = MousePos;
 
         TryToSelectPoints(MousePos);
-
         if (selectedPoint.position != Vector2.zero && endSelecedPoint.position != Vector2.zero)
         {
             float endRotation = GetEndRotationBasedOnMouseCurser(endSelecedPoint.rotation, MousePos);
             BuildTrack(selectedPoint.position, selectedPoint.rotation, endSelecedPoint.position, endRotation, true, false);
         }
-        else
+        else if (AllowedToBuild(selectedPoint.position, MousePos))
         {
             BuildTrack(selectedPoint.position, selectedPoint.rotation, MousePos, 0f, false, false);
         }
@@ -47,7 +47,8 @@ public class TrackBuilder : MonoBehaviour
             {
                 float endRotation = GetEndRotationBasedOnMouseCurser(endSelecedPoint.rotation, MousePos);
                 MakeFinalPath(selectedPoint.position, selectedPoint.rotation, endSelecedPoint.position, endRotation, true, true);
-            }else
+            }
+            else if (AllowedToBuild(selectedPoint.position, MousePos))
             {
                 MakeFinalPath(selectedPoint.position, selectedPoint.rotation, MousePos, 0f, false, true);
             }
@@ -94,6 +95,10 @@ public class TrackBuilder : MonoBehaviour
                         trackData.isStation = true;
                     }
                     TrackCalculator.Instance.AddTrack(current, trackData);
+                }
+                if (endSelecedPoint.position != Vector2.zero)
+                {
+                    TrackCalculator.Instance.AddTrack(endSelecedPoint.position, new TrackData { connections = new List<Vector2> { path[path.Length - 2] }, rotation = endSelecedPoint.rotation, position = endSelecedPoint.position, isStation = StationManager.Instance.StationDataMap.ContainsKey(endSelecedPoint.position) });
                 }
             }
         }
@@ -392,6 +397,22 @@ public class TrackBuilder : MonoBehaviour
 
         LineRenderer.positionCount = linePositions.Length;
         LineRenderer.SetPositions(linePositions);
+    }
+
+    private bool AllowedToBuild(Vector2 beginPoint, Vector2 endPoint)
+    {
+        // check if begin point and end point are even in gridmanager and check if they are occupied
+        if (!GridManager.instance.GridDataMap.ContainsKey(GridManager.instance.grid.WorldToCell(beginPoint)) || !GridManager.instance.GridDataMap.ContainsKey(GridManager.instance.grid.WorldToCell(endPoint)) || beginPoint == Vector2.zero || endPoint == Vector2.zero)
+        {
+            return false;
+        }else if (GridManager.instance.GridDataMap[GridManager.instance.grid.WorldToCell(endPoint)].occupied)
+        {
+            return false;
+        }
+        else
+        {
+            return true;
+        }
     }
 
     void OnDrawGizmos()

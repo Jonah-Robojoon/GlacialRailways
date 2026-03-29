@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.UIElements;
 
@@ -25,10 +26,13 @@ public class TrackCalculator : MonoBehaviour
 
     public void AddTrack(Vector2 position, TrackData trackData)
     {
+
+        Debug.Log("Adding track at " + position + " with connections: " + string.Join(", ", trackData.connections) + " and rotation: " + trackData.rotation);
+
         Type type = GetTypeOfTrack(position, trackData);
         float direction = GetDirectionOfTrack(position, trackData, type);
         trackData = GetNewTrackData(position, trackData, type, direction);
-        TrackManager.Instance.AddTrack(position, trackData, type, direction, flippedCurve);
+        TrackManager.Instance.AddTrack(position, trackData);
     }
 
     Type GetTypeOfTrack(Vector2 position, TrackData trackData)
@@ -164,6 +168,7 @@ public class TrackCalculator : MonoBehaviour
             connections = trackData.connections,
             rotation = trackData.rotation,
             isStation = trackData.isStation,
+            subTracks = new Dictionary<Vector2, SubTrackData>(),
         };
 
         if (prefabToInstantiate != null)
@@ -172,11 +177,28 @@ public class TrackCalculator : MonoBehaviour
             trackObject.transform.rotation = Quaternion.Euler(0, 0, direction);
             trackObject.transform.localScale = new Vector3(1, 1, 1) * gridSize;
 
+            Debug.Log("Instantiated track prefab at " + position + " with rotation " + direction);
+
             foreach (Transform child in trackObject.transform)
             {
-                if (child.gameObject.tag == "trackPoint" || child.gameObject.tag == "endpoint" || child.gameObject.tag == "startpoint")
+                if (child.gameObject.name == "trackPoint" || child.gameObject.name == "endpoint" || child.gameObject.name == "startpoint")
                 {
-                    trackData.connections.Add(child.position);
+                    PrefabTrainPointData prefabScript = child.GetComponent<PrefabTrainPointData>();
+                    Debug.Log("Adding subtrack at " + child.position + " with rotation " + child.rotation.eulerAngles.z);
+
+                    List<Vector2> connections = new List<Vector2>();
+
+
+                    foreach (var connection in prefabScript.connections)
+                    {
+                        connections.Add(connection.position);
+                    }
+
+                    trackData.subTracks.Add(child.position, new SubTrackData
+                    {
+                        connections = connections,
+                        rotation = child.rotation.eulerAngles.z,
+                    });
                 }
             }
             Destroy(trackObject);
