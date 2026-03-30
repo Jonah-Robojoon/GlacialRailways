@@ -4,7 +4,7 @@ using UnityEngine;
 
 public class PrefabTrainPointData : MonoBehaviour
 {
-    [SerializeField] private List<Transform> connections;
+    public List<Transform> connections;
 
     private void OnDrawGizmos()
     {

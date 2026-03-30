@@ -63,8 +63,6 @@ public class GridManager : MonoBehaviour
         }
 
         OccupyGrids(OccupiedColliderA);
-        OccupyGrids(OccupiedColliderB);
-        OccupyGrids(OccupiedColliderC);
     }
 
     public TileData GetTileData(Vector3Int pos)

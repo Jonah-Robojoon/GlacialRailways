@@ -238,9 +238,7 @@ Transform:
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children:
-  - {fileID: 5280977010990709647}
-  - {fileID: 4802802205526799601}
+  m_Children: []
   m_Father: {fileID: 5514799487381388391}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &4290743766725010374
@@ -274,7 +272,7 @@ Transform:
   m_LocalScale: {x: 0.5, y: 0.5, z: 0.5}
   m_ConstrainProportionsScale: 1
   m_Children: []
-  m_Father: {fileID: 5366460079370397512}
+  m_Father: {fileID: 5514799487381388391}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!212 &8665464268275485131
 SpriteRenderer:
@@ -382,6 +380,8 @@ Transform:
   - {fileID: 4338501781987727132}
   - {fileID: 6137676598744529942}
   - {fileID: 817304149819985899}
+  - {fileID: 5280977010990709647}
+  - {fileID: 4802802205526799601}
   - {fileID: 5366460079370397512}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
@@ -609,7 +609,7 @@ GameObject:
   - component: {fileID: 7459391310175576618}
   - component: {fileID: 8515294027005526085}
   m_Layer: 0
-  m_Name: trackPoint (1)
+  m_Name: trackPoint
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -628,7 +628,7 @@ Transform:
   m_LocalScale: {x: 0.5, y: 0.5, z: 0.5}
   m_ConstrainProportionsScale: 1
   m_Children: []
-  m_Father: {fileID: 5366460079370397512}
+  m_Father: {fileID: 5514799487381388391}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!212 &7459391310175576618
 SpriteRenderer:
