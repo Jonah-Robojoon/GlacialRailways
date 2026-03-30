@@ -10,6 +10,8 @@ public class BaseBuildig : MonoBehaviour
     [SerializeField] private Storage _buildingStorage;
     [SerializeField] private Recipe _buildingRecipe;
 
+    public List<int> AddonId = new List<int>();
+
     public UnityEvent UpdateUI = new UnityEvent();
 
     private List<IProductionSpeedBuff> speedbuffs = new List<IProductionSpeedBuff>();
@@ -128,3 +130,5 @@ public class BaseBuildig : MonoBehaviour
         }
     }
 }
+
+

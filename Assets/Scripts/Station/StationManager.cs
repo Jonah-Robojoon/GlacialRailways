@@ -53,6 +53,10 @@ public class StationManager : MonoBehaviour
             _selectedStationUI.SetSelectedStation(_selectedStation.Object);
             _selectedStation = null;
         }
+        if (Mouse.current.rightButton.wasPressedThisFrame)
+        {
+            _selectingStation = true;
+        }
     }
     public void addStationScript(Station station)
     {

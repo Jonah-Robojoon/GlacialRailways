@@ -1,0 +1,45 @@
+using UnityEngine;
+using TMPro;
+using Unity.VisualScripting;
+
+public class Money : MonoBehaviour
+{
+    [SerializeField] private TextMeshProUGUI amountOfMoneyText;
+    public static Money Instance;
+    public static int CurrentMoney { get; private set; } = 1000;
+    private void Awake()
+    {
+        Instance = this;
+        if (Instance != null && Instance != this)
+        {
+            Destroy(gameObject);
+        }
+    }
+    void Start()
+    {
+        amountOfMoneyText.text = CurrentMoney.ToString();
+    }
+    public void AddMoney(int amount)
+    {
+        CurrentMoney += amount;
+        amountOfMoneyText.text = CurrentMoney.ToString();
+    }
+    public void RemoveMoney(int amount)
+    {
+        CurrentMoney -= amount;
+        amountOfMoneyText.text = CurrentMoney.ToString();
+    }
+    public bool CanAfford(int amount)
+    {
+        if (CurrentMoney >= amount)
+        {
+            return true;
+        }
+        else
+        {
+            return false;
+        }
+    }
+    
+}
+
