@@ -4,12 +4,19 @@ using UnityEngine;
 public class AddonUISelect : MonoBehaviour
 {
 
-    [SerializeField] private Addon addonid;
-    
+    private int addonID;
+    private Vector2 Spawnpos;
+
     public event Action<int> onAddonSelected;
 
     public void AddonSelected()
     {
-        onAddonSelected?.Invoke((int)addonid.AddonID);
+
+      onAddonSelected?.Invoke(addonID);
+
+    }
+    public void AddonSpawn(int ID)
+    {
+        addonID = ID;
     }
 }
