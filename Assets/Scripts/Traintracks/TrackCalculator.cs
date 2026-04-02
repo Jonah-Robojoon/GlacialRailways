@@ -18,6 +18,7 @@ public class TrackCalculator : MonoBehaviour
     [SerializeField] float gridSize = 0.25f;
 
     private bool flippedCurve = false;
+    private TrackData fromData = default;
 
     private void Awake()
     {
@@ -89,8 +90,8 @@ public class TrackCalculator : MonoBehaviour
         {
             TrackData straightTrack = trackData;
             Vector2 diagnalTrack = position;
-            TrackData fromData;
-            if (TrackManager.Instance.TrackDataMap.TryGetValue(trackData.connections[0], out fromData))
+
+            if (fromData.connections != null)
             {
                 if (fromData.rotation == 0 || fromData.rotation == 90 || fromData.rotation == 180 || fromData.rotation == -180 || fromData.rotation == -90)
                 {
@@ -134,9 +135,11 @@ public class TrackCalculator : MonoBehaviour
                 flippedCurve = false;
             }
 
+            fromData = trackData;
             return (straightTrack.rotation + 270) % 360;
         }
 
+        fromData = trackData;
 
         return finalDirection;
     }

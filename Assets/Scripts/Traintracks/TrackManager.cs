@@ -17,6 +17,8 @@ public class TrackManager : MonoBehaviour
 
     public void AddTrack(Vector2 position, TrackData trackData)
     {
+        if (StationManager.Instance.StationDataMap.ContainsKey(position)) return;
+
         if (!TrackDataMap.ContainsKey(position))
         {
             TrackDataMap.Add(position, trackData);
