@@ -187,6 +187,13 @@ public class TrackCalculator : MonoBehaviour
             trackObject.transform.rotation = Quaternion.Euler(0, 0, direction);
             trackObject.transform.localScale = new Vector3(1, 1, 1) * gridSize;
 
+            List<PrefabTrainPointData> prefabScripts = new List<PrefabTrainPointData>();
+
+            foreach (Transform child in trackObject.transform)
+            {
+                prefabScripts.Add(child.GetComponent<PrefabTrainPointData>());
+            }
+
             foreach (Transform child in trackObject.transform)
             {
                 if (child.gameObject.name == "trackPoint" || child.gameObject.name == "endpoint" || child.gameObject.name == "startpoint" || child.gameObject.name == "startpointStation" || child.gameObject.name == "endpointStation")
