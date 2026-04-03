@@ -17,7 +17,16 @@ public class TrackManager : MonoBehaviour
 
     public void AddTrack(Vector2 position, TrackData trackData)
     {
-        if (StationManager.Instance.StationDataMap.ContainsKey(position)) return;
+        if (StationManager.Instance.StationDataMap.ContainsKey(position) || TrackDataMap.ContainsKey(position) && TrackDataMap[position].isStation)
+        {
+            TrackDataMap[position].connections.AddRange(trackData.connections);
+
+            if (trackData.connections.Count != 0)
+            {
+                AddLineSegment(position, trackData.connections[0], 0.03f);
+            }
+            return;
+        }
 
         if (!TrackDataMap.ContainsKey(position))
         {
@@ -27,7 +36,11 @@ public class TrackManager : MonoBehaviour
         {
             TrackDataMap[position] = trackData;
         }
-        AddLineSegment(position, trackData.connections[0], 0.03f);
+
+        if (trackData.connections.Count != 0)
+        {
+            AddLineSegment(position, trackData.connections[0], 0.03f);
+        }
 
         foreach (var subTrack in trackData.subTracks)
         {
