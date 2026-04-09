@@ -1,20 +1,113 @@
 using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using System.Collections.Generic;
 
 public class Building : MonoBehaviour
 {
+    public static Building instance;
+    void Awake()
+    {
+        if (instance == null)
+        {
+            instance = this;
+        }
+        else
+        {
+            Destroy(gameObject);
+        }
+    }
+
+
     [SerializeField]private GameObject _buildingPrefab;
-    public void SpawnStation(GameObject Spawning)
+
+    private GameObject BluePrint;
+    private Quaternion BluePrintRotation;
+
+    public Dictionary<Vector3Int,GameObject> Buildings = new Dictionary<Vector3Int, GameObject>();
+
+
+
+
+    private bool _buildingDone = true;
+
+    private void SpawnStation(GameObject Spawning,Quaternion Rotation,Vector3 Postion)
+    {
+        Destroy(BluePrint);
+        BluePrint = null;
+        var l = Instantiate(Spawning, Postion, Rotation);
+        Buildings[GridManager.instance.grid.WorldToCell(Postion)] = l;
+
+    }
+    private void DestroyBuilding(Vector3Int pos)
+    {
+        if (Buildings.TryGetValue(pos, out GameObject building))
+        {
+            Destroy(building);
+            Buildings.Remove(pos);
+        }
+    }
+    private void Blueprint(GameObject Prefab,Quaternion Rotation,Vector3 Position)
+    {
+        if  (BluePrint == null)
+        {
+            BluePrint = Instantiate(Prefab, Position, Rotation);
+        }
+        else
+        {
+            BluePrint.transform.position = Position;
+            BluePrint.transform.rotation = Rotation;
+        }
+    }
+    private void BuildMode(GameObject Placing)
     {
         Vector2 Mouseworldpos = Camera.main.ScreenToWorldPoint(Mouse.current.position.ReadValue());
         Vector3Int Tilepos = GridManager.instance.grid.WorldToCell(Mouseworldpos);
         Vector3 spawnpos = GridManager.instance.grid.GetCellCenterWorld(Tilepos);
+        Quaternion Rotation = BluePrintRotation;
+        Blueprint(Placing, Rotation, spawnpos);
+        if (Keyboard.current.eKey.wasPressedThisFrame)
+        {
+            BluePrintRotation = Quaternion.Euler(0, 0, BluePrintRotation.eulerAngles.z + 45);
+        }
+        if (Keyboard.current.qKey.wasPressedThisFrame)
+        {
+            BluePrintRotation = Quaternion.Euler(0, 0, BluePrintRotation.eulerAngles.z - 45);
+        }
+        if (Mouse.current.leftButton.wasPressedThisFrame)
+        {
+            if (GridManager.instance.GetTileData(Tilepos).occupied == false)
+            {
+                _buildingDone = true;
+                GridManager.instance.GetTileData(Tilepos).occupied = true;
+                SpawnStation(Placing, Rotation, spawnpos);
+            }
+            else
+            {
+                Debug.Log("Tile is already occupied!");
+            }
+        }
+        if (Mouse.current.rightButton.wasPressedThisFrame)
+        {
+            DestroyBuilding(Tilepos);
+        }
 
-        Instantiate(Spawning, spawnpos, Quaternion.identity);
+    }
+    public GameObject GetBuilding(Vector3Int pos)
+    {
+        Buildings.TryGetValue(pos, out GameObject data);
+        return data;
     }
     private void Update()
     {
+        if (Keyboard.current.bKey.isPressed)
+        {
+            _buildingDone = false;
+        }
+        if (_buildingDone == false)
+        {
+            BuildMode(_buildingPrefab);
+        }
     }
 
 

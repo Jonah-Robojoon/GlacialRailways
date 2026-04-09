@@ -80,8 +80,25 @@ public class ResourceTool : MonoBehaviour
         foreach (var kvp in OreData)
         {
             Vector3 worldPos = GridManager.instance.grid.GetCellCenterWorld(kvp.Key);
-            Gizmos.color = Color.red;
-            Gizmos.DrawSphere(worldPos, 0.2f);
+            switch (kvp.Value.AmountID)
+            {
+                case 1:
+                    Gizmos.color = Color.red;
+                    Gizmos.DrawSphere(worldPos, 0.2f);
+                    break;
+                case 2:
+                    Gizmos.color = Color.yellow;
+                    Gizmos.DrawSphere(worldPos, 0.2f);
+                    break;
+                case 3:
+                    Gizmos.color = Color.brown;
+                    Gizmos.DrawSphere(worldPos, 0.2f);
+                    break;
+                default:
+                    Gizmos.color = Color.white;
+                    Gizmos.DrawSphere(worldPos, 0.2f);
+                    break;
+            }
         }
     }
 }
