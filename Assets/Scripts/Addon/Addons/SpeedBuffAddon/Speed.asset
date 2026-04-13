@@ -1,0 +1,20 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 543893b64733d894fbff8483632044a2, type: 3}
+  m_Name: Speed
+  m_EditorClassIdentifier: Assembly-CSharp::AddonSearchData
+  ID: 1
+  industryType: 3
+  buildingType: 2
+  genericAddon: 1
+  selectingprefab: {fileID: 2297105189047439137, guid: e5fe204e323cca748aaaf2a14a5cb477, type: 3}
+  selectedPrefab: {fileID: 8216331333505166106, guid: 0918f77ddebf6274e9e10b62960d3252, type: 3}

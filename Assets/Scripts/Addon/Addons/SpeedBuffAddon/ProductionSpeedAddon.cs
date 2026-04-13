@@ -1,18 +1,24 @@
 using System;
 using UnityEngine;
 
-public class ProductionSpeedAddon : MonoBehaviour, IProductionSpeedBuff, IUpgrade
+public class ProductionSpeedAddon : Addon, IProductionSpeedBuff, IUpgrade
 {
     [SerializeField] private AddonUI addonUI;
     private string addonName = "SpeedAddon";
     private float productionSpeedBuff = 0.1f; // Example buff value, can be adjusted as needed
+    int upgradelevel = 1;
+
+
 
     public event Action OnUpgradeButtonClicked;
-
     void Start()
     {
         addonUI.SetAddonName(addonName);
         addonUI.OnUpgradeButtonClicked += Upgrade;
+    }
+    void Awake()
+    {
+        AddonID = 1;
     }
     void OnDestroy()
     {
@@ -25,7 +31,9 @@ public class ProductionSpeedAddon : MonoBehaviour, IProductionSpeedBuff, IUpgrad
     public void Upgrade()
     {
         productionSpeedBuff += 0.05f;
-       
+        upgradelevel++;
+        Debug.Log("Upgraded " + addonName + " to level " + upgradelevel + ". New production speed buff: " + productionSpeedBuff);
+
         OnUpgradeButtonClicked?.Invoke();
     }
     

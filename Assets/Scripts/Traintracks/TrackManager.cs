@@ -1,0 +1,104 @@
+using System.Collections.Generic;
+using System.IO;
+using UnityEngine;
+
+public class TrackManager : MonoBehaviour
+{
+    [SerializeField] GameObject LineRendererPrefab;
+
+    public static TrackManager Instance;
+
+    public Dictionary<Vector2, TrackData> TrackDataMap = new Dictionary<Vector2, TrackData>();
+
+    private void Awake()
+    {
+        Instance = this;
+    }
+
+    public void AddTrack(Vector2 position, TrackData trackData)
+    {
+        if (StationManager.Instance.StationDataMap.ContainsKey(position) || TrackDataMap.ContainsKey(position) && TrackDataMap[position].isStation)
+        {
+            TrackDataMap[position].connections.AddRange(trackData.connections);
+
+            if (trackData.connections.Count != 0)
+            {
+                AddLineSegment(position, trackData.connections[0], 0.03f);
+            }
+            return;
+        }
+
+        if (!TrackDataMap.ContainsKey(position))
+        {
+            TrackDataMap.Add(position, trackData);
+        }
+        else
+        {
+            TrackDataMap[position] = trackData;
+        }
+
+        if (trackData.connections.Count != 0)
+        {
+            AddLineSegment(position, trackData.connections[0], 0.03f);
+        }
+
+        foreach (var subTrack in trackData.subTracks)
+        {
+            foreach (var connection in subTrack.Value.connections)
+            {
+                AddLineSegment(subTrack.Key, connection, 0.01f);
+            }
+        }
+    }
+    public void RemoveTrack(Vector2 position)
+    {
+        if (TrackDataMap.ContainsKey(position))
+        {
+            TrackDataMap.Remove(position);
+        }
+    }
+    public void ChangeTrack(Vector2 position, TrackData trackData)
+    {
+        if (TrackDataMap.ContainsKey(position))
+        {
+            TrackDataMap[position] = trackData;
+        }
+    }
+    public TrackData GetTrackData(Vector2 position)
+    {
+        if (TrackDataMap.TryGetValue(position, out TrackData trackData))
+        {
+            return trackData;
+        }
+        return default(TrackData);
+    }
+
+    private void AddLineSegment(Vector2 start, Vector2 end, float lineThickness)
+    {
+        LineRenderer lineRenderer = Instantiate(LineRendererPrefab).GetComponent<LineRenderer>();
+        lineRenderer.startWidth = lineThickness;
+
+        lineRenderer.colorGradient = new Gradient
+        {
+            colorKeys = new GradientColorKey[]
+            {
+                new GradientColorKey(Color.blue, 0f),
+                new GradientColorKey(Color.red, 1f)
+            },
+        };
+        lineRenderer.positionCount = 2;
+        lineRenderer.SetPosition(0, new Vector3(start.x, start.y, 0));
+        lineRenderer.SetPosition(1, new Vector3(end.x, end.y, 0));
+    }
+
+    private void OnDrawGizmos()
+    {
+        Gizmos.color = Color.red;
+        foreach (var kvp in TrackDataMap)
+        {
+            Vector2 position = kvp.Key;
+            Gizmos.DrawSphere(new Vector3(position.x, position.y, 0), 0.02f);
+        }
+
+    }
+}
