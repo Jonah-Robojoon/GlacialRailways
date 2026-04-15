@@ -6,6 +6,7 @@ using System.Collections.Generic;
 public class Building : MonoBehaviour
 {
     public static Building instance;
+
     void Awake()
     {
         if (instance == null)
@@ -30,6 +31,7 @@ public class Building : MonoBehaviour
 
 
     private bool _buildingDone = true;
+    private bool _destroyDone = true;
 
     private void SpawnStation(GameObject Spawning,Quaternion Rotation,Vector3 Postion)
     {
@@ -45,6 +47,7 @@ public class Building : MonoBehaviour
         {
             Destroy(building);
             Buildings.Remove(pos);
+            GridManager.instance.GetTileData(pos).occupied = false;
         }
     }
     private void Blueprint(GameObject Prefab,Quaternion Rotation,Vector3 Position)
@@ -87,11 +90,17 @@ public class Building : MonoBehaviour
                 Debug.Log("Tile is already occupied!");
             }
         }
-        if (Mouse.current.rightButton.wasPressedThisFrame)
+    }
+    private void DestroyMode()
+    {
+        Vector2 Mouseworldpos = Camera.main.ScreenToWorldPoint(Mouse.current.position.ReadValue());
+        Vector3Int Tilepos = GridManager.instance.grid.WorldToCell(Mouseworldpos);
+
+        if (Mouse.current.leftButton.wasPressedThisFrame)
         {
+            _destroyDone = true;
             DestroyBuilding(Tilepos);
         }
-
     }
     public GameObject GetBuilding(Vector3Int pos)
     {
@@ -108,7 +117,23 @@ public class Building : MonoBehaviour
         {
             BuildMode(_buildingPrefab);
         }
+        if (Keyboard.current.xKey.isPressed)
+        {
+            StopBuilding();
+        }
+        if (Keyboard.current.dKey.isPressed)
+        {
+            _destroyDone = false;
+        }
+        if (_destroyDone == false)
+        {
+            DestroyMode();
+        }
     }
-
-
+    public void StopBuilding()
+    {
+        _buildingDone = true;
+        Destroy(BluePrint);
+        BluePrint = null;
+    }
 }
