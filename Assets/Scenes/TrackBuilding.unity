@@ -1355,6 +1355,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1854243980}
+  - component: {fileID: 1854243981}
   m_Layer: 0
   m_Name: TrainManager
   m_TagString: Untagged
@@ -1377,6 +1378,18 @@ Transform:
   m_Children: []
   m_Father: {fileID: 397543546}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1854243981
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1854243979}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 18435425c7b7431489e9e8ae2246d8f2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TrainManager
 --- !u!1001 &2082301830
 PrefabInstance:
   m_ObjectHideFlags: 0

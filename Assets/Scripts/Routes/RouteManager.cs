@@ -12,8 +12,14 @@ public class RouteManager : MonoBehaviour
     [SerializeField] private List<Transform> stationList;
 
     public Dictionary<int, RouteData> routes = new Dictionary<int, RouteData>();
+    public static RouteManager instance;
 
     private int routeIDCounter = 0;
+
+    private void Awake()
+    {
+        instance = this;
+    }
 
     private void Update()
     {
@@ -38,6 +44,7 @@ public class RouteManager : MonoBehaviour
         {
             ID = routeIDCounter,
             SubRoutes = new List<SubRouteData>(),
+            TrainIDs = new List<int>()
         };
 
         float startAngle = 0f;
@@ -75,116 +82,6 @@ public class RouteManager : MonoBehaviour
         public PathNode Parent;
     }
 
-    //private List<Vector2> CalculaateTrainPath(Vector2 startPoint, Vector2 endPoint)
-    //{
-    //    List<Vector2> path = new List<Vector2>();
-    //    float maxTurnAngle = 90f; // Max turn angle allowed (e.g., prevents sharp 180s or 90+ degree corners)
-
-    //    if (TrackManager.Instance.TrackDataMap.TryGetValue(startPoint, out TrackData startTrackPoint) &&
-    //        TrackManager.Instance.TrackDataMap.TryGetValue(endPoint, out TrackData endTrackPoint) &&
-    //        StationManager.Instance.StationDataMap.TryGetValue(endPoint, out StationData endStationPoint))
-    //    {
-    //        Queue<PathNode> queue = new Queue<PathNode>();
-
-    //        // HashSet using directed-edges to allow re-visiting simple points from safely different directions
-    //        HashSet<(Vector2, Vector2)> visitedEdges = new HashSet<(Vector2, Vector2)>();
-
-    //        // Initialize the start with NaN to symbolize the first exit. The *first* turn becomes the reference.
-    //        PathNode startNode = new PathNode { Position = startPoint, EntryAngle = float.NaN, Parent = null };
-    //        queue.Enqueue(startNode);
-
-    //        PathNode endNode = null;
-
-    //        while (queue.Count > 0)
-    //        {
-    //            PathNode current = queue.Dequeue();
-
-    //            if (current.Position == startPoint)
-    //            {
-    //                current.EntryAngle = endStationPoint.angle; // Use the station's exit angle as the initial reference for turns
-    //            }
-
-    //            if (current.Position == endPoint)
-    //            {
-    //                endNode = current;
-    //                break;
-    //            }
-
-    //            if (TrackManager.Instance.TrackDataMap.TryGetValue(current.Position, out TrackData currentData))
-    //            {
-    //                // To replicate the original intent: bypass through nodes that are other stations
-    //                if (currentData.isStation && current.Position != startPoint && current.Position != endPoint)
-    //                {
-    //                    continue;
-    //                }
-
-    //                if (currentData.connections != null)
-    //                {
-    //                    foreach (TrackConnectionData connection in currentData.Connections)
-    //                    {
-    //                        Vector2 neighbor = connection.ConnectedPoint;
-
-    //                        var edge = (current.Position, neighbor);
-    //                        if (visitedEdges.Contains(edge))
-    //                            continue;
-
-
-    //                        // Calculate the absolute direction angle to the neighbor
-    //                        float nextAngle = Mathf.Atan2(neighbor.y - current.Position.y, neighbor.x - current.Position.x) * Mathf.Rad2Deg;
-
-    //                        // If we have an entering angle (meaning we aren't taking the very first move from the station)
-    //                        if (!float.IsNaN(current.EntryAngle))
-    //                        {
-    //                            float angleDiff = Mathf.Abs(Mathf.DeltaAngle(current.EntryAngle, nextAngle));
-    //                            if (angleDiff > maxTurnAngle)
-    //                            {
-    //                                continue; // This turn is too sharp, skip this path route branch
-    //                            }
-    //                        }
-
-    //                        visitedEdges.Add(edge);
-
-    //                        PathNode neighborNode = new PathNode
-    //                        {
-    //                            Position = neighbor,
-    //                            EntryAngle = nextAngle, // Pass this move's angle down as the next requirement
-    //                            Parent = current
-    //                        };
-
-    //                        queue.Enqueue(neighborNode);
-    //                    }
-    //                }
-    //                else
-    //                {
-    //                    Debug.LogWarning($"Track point {current.Position} has no connection data.");
-    //                }
-    //            }
-    //        }
-
-    //        if (endNode != null)
-    //        {
-    //            // Reconstruct the path from end to start, then reverse it for the correct forward order
-    //            PathNode step = endNode;
-    //            while (step != null)
-    //            {
-    //                path.Add(step.Position);
-    //                step = step.Parent;
-    //            }
-    //            path.Reverse();
-    //        }
-    //        else
-    //        {
-    //            Debug.LogWarning($"No route found from {startPoint} to {endPoint} considering a max turn angle of {maxTurnAngle}.");
-    //        }
-    //    }
-    //    else
-    //    {
-    //        Debug.LogWarning($"Either the start point ({startPoint}) or end point ({endPoint}) was not found in the track network.");
-    //    }
-
-    //    return path;
-    //}
-
     private List<Vector2> CalculateTrainPath(Vector2 startPoint, Vector2 endPoint, float startAngle, out float finalEndAngle)
     {
         float endAngle;
@@ -220,7 +117,6 @@ public class RouteManager : MonoBehaviour
         return CalculateSubPath(TilePositions, startStationPoint);
         //return TilePositions;
     }
-
 
     private List<Vector2> CalculateTilePath(Vector2 startPoint, Vector2 endPoint, float startAngle, out float finalEndAngle)
     {
@@ -290,6 +186,8 @@ public class RouteManager : MonoBehaviour
                                 }
                             }
 
+
+
                             visitedEdges.Add(edge);
 
                             PathNode neighborNode = new PathNode
@@ -331,6 +229,7 @@ public class RouteManager : MonoBehaviour
             Debug.LogWarning($"Either the start point ({startPoint}) or end point ({endPoint}) was not found in the track network.");
         }
         finalEndAngle = endAngle;
+        Debug.Log($"Calculated tile path from {startPoint} to {endPoint} with end angle {finalEndAngle}: {string.Join(" -> ", path)}");
         return path;
     }
 
@@ -338,7 +237,6 @@ public class RouteManager : MonoBehaviour
     {
         Vector2 startSubTrackPoint = startStationPoint;
         List<Vector2> finalPath = new List<Vector2>();
-        Debug.Log("Calculating sub path for tile positions: " + string.Join(" -> ", TilePositions) + " starting from station point: " + startStationPoint);
 
         for (int i = 0; i < TilePositions.Count; i++)
         {
@@ -373,7 +271,6 @@ public class RouteManager : MonoBehaviour
             if (TrackManager.Instance.TrackDataMap.TryGetValue(TilePositions[i], out TrackData currentTileTrackPoint) &&
                 TrackManager.Instance.TrackDataMap.TryGetValue(TilePositions[i+1], out TrackData nextTileTrackPoint))
             {
-                Debug.Log($"Calculating sub path from {currentTileTrackPoint.position} to {nextTileTrackPoint.position} starting at {startSubTrackPoint}...");
                 Queue<PathNode> queue = new Queue<PathNode>();
 
                 // HashSet using directed-edges to allow re-visiting simple points from safely different directions
@@ -407,7 +304,6 @@ public class RouteManager : MonoBehaviour
                         {
                             foreach (Vector2 connection in currentData.connections)
                             {
-                                Debug.Log("Current: " + current.Position + " Connection: " + connection);
                                 Vector2 neighbor = connection;
 
                                 var edge = (current.Position, neighbor);
@@ -458,7 +354,32 @@ public class RouteManager : MonoBehaviour
         return finalPath;
     }
 
+    public void AddTrainToRoute(int TrainID, int RouteID)
+    {
+        Debug.Log($"Adding Train ID {TrainID} to Route ID {RouteID}");
+        if (routes.TryGetValue(RouteID, out RouteData route))
+        {
+            if (!route.TrainIDs.Contains(TrainID))
+            {
+                route.TrainIDs.Add(TrainID);
+                routes[RouteID] = route; // Update the route data in the dictionary
+                Debug.Log($"Train ID {TrainID} added to Route ID {RouteID}");
+            }
+            else
+            {
+                Debug.LogWarning($"Train ID {TrainID} is already assigned to Route ID {RouteID}");
+            }
+        }
+        else
+        {
+            Debug.LogError($"Route ID {RouteID} not found. Cannot add Train ID {TrainID}.");
+        }
+    }
 
+    public List<SubRouteData> GetRouteForTrain(int RouteID)
+    {
+        return routes[RouteID].SubRoutes;
+    }
     private void OnDrawGizmos()
     {
         if (routes != null)
