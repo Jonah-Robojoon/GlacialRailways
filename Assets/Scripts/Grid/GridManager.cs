@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using Unity.Mathematics;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using static UnityEngine.RuleTile.TilingRuleOutput;
 
 public class GridManager : MonoBehaviour
 {
@@ -12,8 +13,13 @@ public class GridManager : MonoBehaviour
     public Collider2D OccupiedColliderB;
     public Collider2D OccupiedColliderC;
     public Dictionary<Vector3Int, TileData> GridDataMap = new Dictionary<Vector3Int, TileData>();
+    public Dictionary<Vector3Int, ResourceData> oreDataMapDict = new Dictionary<Vector3Int, ResourceData>();
     private int tiles;
     public GameObject GameObject;
+
+
+
+    public OreDataMap OreDataMapdata;
 
     void Awake()
     {
@@ -33,6 +39,10 @@ public class GridManager : MonoBehaviour
         {
             instance = null;
         }
+    }
+    void Start()
+    {
+        SetOre(OreDataMapdata);
     }
 
     public void CalculateGrid()
@@ -71,6 +81,11 @@ public class GridManager : MonoBehaviour
         GridDataMap.TryGetValue(pos, out TileData data);
         return data;
     }
+    public ResourceData GetOreData(Vector3Int pos)
+    {
+        oreDataMapDict.TryGetValue(pos, out ResourceData data);
+        return data;
+    }
 
     private void OccupyGrids(Collider2D OccupiedCollider)
     {
@@ -93,22 +108,19 @@ public class GridManager : MonoBehaviour
             }
         }
     }
-    public void SetOre(Dictionary<Vector3Int, ResourceLayerData> OreData)
+    public void SetOre(OreDataMap oreDataMap)
     {
-        foreach (var kvp in OreData)
+        foreach (var kvp in oreDataMap.oreDataList)
         {
-            if (GridDataMap.TryGetValue(kvp.Key, out TileData tile))
-            {
-                tile.OreData.Clear();
-                var i = OreRange(kvp.Value.AmountID);
-                tile.OreData.Add(new ResourceData(i,kvp.Value.OreID));
-                Debug.Log($"Set ore at {kvp.Key} with OreID {kvp.Value.OreID} and Amount {i}");
-            }
+            Vector3Int tilePos = new Vector3Int(kvp.Vertor3Tilepos[0], kvp.Vertor3Tilepos[1], kvp.Vertor3Tilepos[2]);
+            ResourceData resourceData = new ResourceData(OreRange(kvp.AmountID), kvp.OreID);
+            oreDataMapDict[tilePos] = resourceData;
         }
     }
-    public int OreRange(int OreID)
+
+    public int OreRange(int AmountID)
     {
-        switch (OreID)
+        switch (AmountID)
         {
             case 1:
                 return UnityEngine.Random.Range(1000,5000);
@@ -120,6 +132,27 @@ public class GridManager : MonoBehaviour
                 return 0;
         }
 
+
+    }
+    public List<Vector3Int> ListOfOre(int OreID,Vector3Int Tilepos)
+    {
+
+        List<Vector3Int> orePositions = new List<Vector3Int>();
+
+
+        for (int x = -1; x <= 1; x++)
+        {
+            for (int y = -1; y <= 1; y++)
+            {
+                Vector3Int neighborPos = new Vector3Int(Tilepos.x + x, Tilepos.y + y, Tilepos.z);
+                oreDataMapDict.TryGetValue(neighborPos, out ResourceData neighborNode);
+                if (neighborNode != null && neighborNode.OreID == OreID)
+                {
+                    orePositions.Add(neighborPos);
+                }
+            }
+        }
+        return orePositions;
 
     }
 

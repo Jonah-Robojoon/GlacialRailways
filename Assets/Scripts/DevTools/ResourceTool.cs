@@ -7,6 +7,7 @@ public class ResourceTool : MonoBehaviour
 {
     [SerializeField] private int _resourceAmount;
     [SerializeField] private int _oreID;
+    [SerializeField] private OreDataMap _oreDataMap;    
     private Dictionary <Vector3Int,ResourceLayerData> OreData = new Dictionary<Vector3Int, ResourceLayerData>();
 
     void Start()
@@ -23,6 +24,10 @@ public class ResourceTool : MonoBehaviour
         {
             SaveOreData();
         }
+        if (Keyboard.current.bKey.wasPressedThisFrame)
+        {
+            BakeToAsset(_oreDataMap);
+        }
     }
     private void OnClick()
     {
@@ -36,8 +41,29 @@ public class ResourceTool : MonoBehaviour
                 OreID = _oreID
             };
             OreData[tilePos] = resourceLayerData;
-            Debug.Log($"Tile Position: {tilePos}, Resource Amount: {_resourceAmount}, Ore ID: {_oreID}");
         }
+    }
+    public void BakeToAsset(OreDataMap asset)
+    {
+        Debug.Log("Baking Ore Data to Asset...");
+        asset.oreDataList.Clear();
+
+        foreach (var kvp in OreData)
+        {
+            OreSavaData saveData = new OreSavaData
+            {
+                Vertor3Tilepos = new List<int> { kvp.Key.x, kvp.Key.y, kvp.Key.z },
+                AmountID = kvp.Value.AmountID,
+                OreID = kvp.Value.OreID
+            };
+
+            asset.oreDataList.Add(saveData);
+        }
+
+#if UNITY_EDITOR
+        UnityEditor.EditorUtility.SetDirty(asset);
+        UnityEditor.AssetDatabase.SaveAssets();
+#endif
     }
     private void SaveOreData()
     {
@@ -73,7 +99,6 @@ public class ResourceTool : MonoBehaviour
             OreData[tilePos] = resourceLayerData;
 
         }
-        GridManager.instance.SetOre(OreData);
     }
      void OnDrawGizmos()
     {
@@ -117,6 +142,7 @@ public class  ResourceData
         OreID = oreID;
     }
 }
+[System.Serializable]
 public class OreSavaData
 {
     public List<int> Vertor3Tilepos = new List<int>();

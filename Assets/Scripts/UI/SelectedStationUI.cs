@@ -5,7 +5,7 @@ public class SelectedStationUI : MonoBehaviour
 {
     public static SelectedStationUI Instance;
     private GameObject SelectedStation;
-    [SerializeField] AddonSelect _addonSelect;
+    [SerializeField] Upgrade upgrade;
 
     private BaseBuildig _baseBuilding;
     private Station _station;
@@ -33,7 +33,7 @@ public class SelectedStationUI : MonoBehaviour
     }
     private void NieuwSelectedStation()
     {
-        _addonSelect.AddBuilding(_baseBuilding);
+        upgrade.NewBuiling(_baseBuilding);
         _stationNameText.text = _station.StationName;
         _stationLevel.text = _baseBuilding.UpgradeLevel.ToString();
     }

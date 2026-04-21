@@ -17,7 +17,6 @@ public class TileData
     public int Tcost;
     public TileData parent;
     public bool occupied;
-    public List<ResourceData> OreData = new List<ResourceData>();
     public TileData(bool _walkable, Vector3 _worldPos, int _gridX, int _gridY, Vector3Int _cellPos, bool _occupied)
     {
         walkable = _walkable;

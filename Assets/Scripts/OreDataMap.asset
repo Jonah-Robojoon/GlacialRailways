@@ -1,0 +1,183 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 20243a71974673c4cbe4a61b589e7496, type: 3}
+  m_Name: OreDataMap
+  m_EditorClassIdentifier: Assembly-CSharp::OreDataMap
+  oreDataList:
+  - Vertor3Tilepos: f7fffffffdffffff00000000
+    AmountID: 1
+    OreID: 1
+  - Vertor3Tilepos: f8fffffffeffffff00000000
+    AmountID: 1
+    OreID: 1
+  - Vertor3Tilepos: f9ffffffffffffff00000000
+    AmountID: 1
+    OreID: 1
+  - Vertor3Tilepos: f9ffffff0000000000000000
+    AmountID: 1
+    OreID: 1
+  - Vertor3Tilepos: f9ffffff0100000000000000
+    AmountID: 1
+    OreID: 1
+  - Vertor3Tilepos: f9ffffff0200000000000000
+    AmountID: 1
+    OreID: 1
+  - Vertor3Tilepos: f9ffffff0300000000000000
+    AmountID: 1
+    OreID: 1
+  - Vertor3Tilepos: faffffff0400000000000000
+    AmountID: 1
+    OreID: 1
+  - Vertor3Tilepos: faffffff0500000000000000
+    AmountID: 1
+    OreID: 1
+  - Vertor3Tilepos: faffffff0600000000000000
+    AmountID: 1
+    OreID: 1
+  - Vertor3Tilepos: faffffff0700000000000000
+    AmountID: 1
+    OreID: 1
+  - Vertor3Tilepos: f6fffffffdffffff00000000
+    AmountID: 1
+    OreID: 1
+  - Vertor3Tilepos: f6fffffffcffffff00000000
+    AmountID: 1
+    OreID: 1
+  - Vertor3Tilepos: f7fffffffeffffff00000000
+    AmountID: 2
+    OreID: 1
+  - Vertor3Tilepos: f6fffffffeffffff00000000
+    AmountID: 1
+    OreID: 1
+  - Vertor3Tilepos: f7ffffffffffffff00000000
+    AmountID: 2
+    OreID: 1
+  - Vertor3Tilepos: f8ffffffffffffff00000000
+    AmountID: 1
+    OreID: 1
+  - Vertor3Tilepos: f8ffffff0100000000000000
+    AmountID: 3
+    OreID: 1
+  - Vertor3Tilepos: f8ffffff0000000000000000
+    AmountID: 1
+    OreID: 1
+  - Vertor3Tilepos: f8ffffff0200000000000000
+    AmountID: 1
+    OreID: 1
+  - Vertor3Tilepos: f8ffffff0300000000000000
+    AmountID: 1
+    OreID: 1
+  - Vertor3Tilepos: f8ffffff0400000000000000
+    AmountID: 2
+    OreID: 1
+  - Vertor3Tilepos: f9ffffff0500000000000000
+    AmountID: 1
+    OreID: 1
+  - Vertor3Tilepos: f9ffffff0600000000000000
+    AmountID: 1
+    OreID: 1
+  - Vertor3Tilepos: faffffff0800000000000000
+    AmountID: 1
+    OreID: 1
+  - Vertor3Tilepos: faffffff0900000000000000
+    AmountID: 1
+    OreID: 1
+  - Vertor3Tilepos: f9ffffff0900000000000000
+    AmountID: 1
+    OreID: 1
+  - Vertor3Tilepos: f9ffffff0800000000000000
+    AmountID: 1
+    OreID: 1
+  - Vertor3Tilepos: f9ffffff0700000000000000
+    AmountID: 1
+    OreID: 1
+  - Vertor3Tilepos: f9ffffff0400000000000000
+    AmountID: 1
+    OreID: 1
+  - Vertor3Tilepos: f7ffffff0000000000000000
+    AmountID: 2
+    OreID: 1
+  - Vertor3Tilepos: f7ffffff0100000000000000
+    AmountID: 2
+    OreID: 1
+  - Vertor3Tilepos: f7ffffff0200000000000000
+    AmountID: 3
+    OreID: 1
+  - Vertor3Tilepos: f7ffffff0300000000000000
+    AmountID: 2
+    OreID: 1
+  - Vertor3Tilepos: f7ffffff0400000000000000
+    AmountID: 2
+    OreID: 1
+  - Vertor3Tilepos: f8ffffff0500000000000000
+    AmountID: 2
+    OreID: 1
+  - Vertor3Tilepos: f8ffffff0700000000000000
+    AmountID: 2
+    OreID: 1
+  - Vertor3Tilepos: f8ffffff0800000000000000
+    AmountID: 2
+    OreID: 1
+  - Vertor3Tilepos: f8ffffff0600000000000000
+    AmountID: 3
+    OreID: 1
+  - Vertor3Tilepos: f7ffffff0900000000000000
+    AmountID: 2
+    OreID: 1
+  - Vertor3Tilepos: f8ffffff0900000000000000
+    AmountID: 2
+    OreID: 1
+  - Vertor3Tilepos: f7ffffff0800000000000000
+    AmountID: 3
+    OreID: 1
+  - Vertor3Tilepos: f7ffffff0700000000000000
+    AmountID: 2
+    OreID: 1
+  - Vertor3Tilepos: f7ffffff0600000000000000
+    AmountID: 3
+    OreID: 1
+  - Vertor3Tilepos: f7ffffff0500000000000000
+    AmountID: 2
+    OreID: 1
+  - Vertor3Tilepos: f6ffffff0900000000000000
+    AmountID: 2
+    OreID: 1
+  - Vertor3Tilepos: f6ffffff0800000000000000
+    AmountID: 3
+    OreID: 1
+  - Vertor3Tilepos: f6ffffff0700000000000000
+    AmountID: 3
+    OreID: 1
+  - Vertor3Tilepos: f6ffffff0600000000000000
+    AmountID: 3
+    OreID: 1
+  - Vertor3Tilepos: f6ffffff0500000000000000
+    AmountID: 3
+    OreID: 1
+  - Vertor3Tilepos: f6ffffff0400000000000000
+    AmountID: 3
+    OreID: 1
+  - Vertor3Tilepos: f6ffffff0300000000000000
+    AmountID: 3
+    OreID: 1
+  - Vertor3Tilepos: f6ffffff0200000000000000
+    AmountID: 3
+    OreID: 1
+  - Vertor3Tilepos: f6ffffff0100000000000000
+    AmountID: 3
+    OreID: 1
+  - Vertor3Tilepos: f6ffffff0000000000000000
+    AmountID: 3
+    OreID: 1
+  - Vertor3Tilepos: f6ffffffffffffff00000000
+    AmountID: 2
+    OreID: 1

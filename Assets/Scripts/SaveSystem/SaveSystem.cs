@@ -31,4 +31,5 @@ public class SaveSystem : MonoBehaviour
             return JsonConvert.DeserializeObject<T>(File.ReadAllText(path));
         return default;
     }
+
 }
