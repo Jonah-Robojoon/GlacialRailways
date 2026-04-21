@@ -14,10 +14,7 @@ public class TrainManager : MonoBehaviour
     {
         if (Keyboard.current.tKey.wasPressedThisFrame)
         {
-            for (int i = 0; i < 100; i++)
-            {
-                AddTrain();
-            }   
+            AddTrain();
         }
 
         MoveTrains();

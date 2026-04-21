@@ -1,6 +1,7 @@
 using NUnit.Framework.Interfaces;
 using System.Collections.Generic;
 using System.Drawing;
+using System.IO;
 using System.Linq;
 using System.Net;
 using UnityEngine;
@@ -80,42 +81,18 @@ public class RouteManager : MonoBehaviour
         public Vector2 EntryPoint;
         public float EntryAngle;
         public PathNode Parent;
+        public List<Vector2> subPathPoints;
+        public Vector2 subPathEntryPoint;
     }
 
     private List<Vector2> CalculateTrainPath(Vector2 startPoint, Vector2 endPoint, float startAngle, out float finalEndAngle)
     {
         float endAngle;
-        List<Vector2> TilePositions = CalculateTilePath(startPoint, endPoint, startAngle, out endAngle);
+        List<Vector2> subTrackPositions = CalculateTilePath(startPoint, endPoint, startAngle, out endAngle);
         finalEndAngle = endAngle;
 
-        float nextAngle = Mathf.Atan2(TilePositions[1].y - TilePositions[0].y, TilePositions[1].x - TilePositions[0].x) * Mathf.Rad2Deg;
-        Vector2 startStationPoint = Vector2.positiveInfinity;
-
-        Vector2 forward = new Vector2(Mathf.Cos(nextAngle * Mathf.Deg2Rad), Mathf.Sin(nextAngle * Mathf.Deg2Rad)).normalized;
-
-
-        if (TrackManager.Instance.TrackDataMap.TryGetValue(TilePositions[0], out TrackData currentData))
-        {
-            Vector2 toStationPoint1 = (TilePositions[0] - currentData.startStationpoint1).normalized;
-
-            float dot = Vector2.Dot(forward, toStationPoint1);
-
-            if (dot >= 0)
-            {
-                Debug.Log("Chose startStationpoint2");
-                startStationPoint = currentData.startStationpoint2;
-            }
-            else
-            {
-                Debug.Log("Chose startStationpoint1");
-                startStationPoint = currentData.startStationpoint1;
-            }
-        }
-
-        Debug.Log(startStationPoint);
-
-        return CalculateSubPath(TilePositions, startStationPoint);
-        //return TilePositions;
+        Debug.Log($"Calculated sub-track positions from {startPoint} to {endPoint}: {string.Join(" -> ", subTrackPositions)}");
+        return subTrackPositions;
     }
 
     private List<Vector2> CalculateTilePath(Vector2 startPoint, Vector2 endPoint, float startAngle, out float finalEndAngle)
@@ -134,7 +111,7 @@ public class RouteManager : MonoBehaviour
             HashSet<(Vector2, Vector2)> visitedEdges = new HashSet<(Vector2, Vector2)>();
 
             // Initialize the start with NaN to symbolize the first exit. The *first* turn becomes the reference.
-            PathNode startNode = new PathNode { Position = startPoint, EntryAngle = float.NaN, Parent = null };
+            PathNode startNode = new PathNode { Position = startPoint, EntryAngle = float.NaN, Parent = null};
             queue.Enqueue(startNode);
 
             PathNode endNode = null;
@@ -186,6 +163,12 @@ public class RouteManager : MonoBehaviour
                                 }
                             }
 
+                            bool isPathValid;
+                            Vector2 exitPoint;
+                            List<Vector2> subPathPoints = CalculateSubPathInTile(startPoint, currentData, current.EntryPoint, neighbor, out isPathValid, out exitPoint);
+
+                            if (!isPathValid) continue;
+                            current.subPathPoints = subPathPoints;
 
 
                             visitedEdges.Add(edge);
@@ -194,7 +177,9 @@ public class RouteManager : MonoBehaviour
                             {
                                 Position = neighbor,
                                 EntryAngle = nextAngle, // Pass this move's angle down as the next requirement
-                                Parent = current
+                                Parent = current,
+
+                                EntryPoint = exitPoint
                             };
                             endAngle = nextAngle;
 
@@ -214,7 +199,20 @@ public class RouteManager : MonoBehaviour
                 PathNode step = endNode;
                 while (step != null)
                 {
-                    path.Add(step.Position);
+                    if (step.subPathPoints != null)
+                    {
+                        foreach (var subPoint in step.subPathPoints)
+                        {
+                            if (!path.Contains(subPoint))
+                            {
+                                path.Add(subPoint);
+                            }
+                        }
+                    }
+                    else
+                    {
+                        Debug.LogWarning("step.subPathPoints is null for node at position: " + step.Position);
+                    }
                     step = step.Parent;
                 }
                 path.Reverse();
@@ -233,125 +231,135 @@ public class RouteManager : MonoBehaviour
         return path;
     }
 
-    private List<Vector2> CalculateSubPath(List<Vector2> TilePositions, Vector2 startStationPoint)
+    private List<Vector2> CalculateSubPathInTile(Vector2 startPoint, TrackData currentTileData, Vector2 beginSubPoint, Vector2 neighborPos, out bool isPathValid, out Vector2 exitPoint)
     {
-        Vector2 startSubTrackPoint = startStationPoint;
-        List<Vector2> finalPath = new List<Vector2>();
+        Vector2 startStationPoint = beginSubPoint;
+        bool isEndStation = false;
 
-        for (int i = 0; i < TilePositions.Count; i++)
+        if (currentTileData.isStation)
         {
-            List<Vector2> path = new List<Vector2>();
-
-            if (i == TilePositions.Count - 1)
+            if (currentTileData.position == startPoint)
             {
-                // Last tile, ensure we end at the exact station point
-                if (TrackManager.Instance.TrackDataMap.TryGetValue(TilePositions[i], out TrackData lastTileTrackPoint))
+                float nextAngle = Mathf.Atan2(neighborPos.y - currentTileData.position.y, neighborPos.x - currentTileData.position.x) * Mathf.Rad2Deg;
+
+                Vector2 forward = new Vector2(Mathf.Cos(nextAngle * Mathf.Deg2Rad), Mathf.Sin(nextAngle * Mathf.Deg2Rad)).normalized;
+
+
+                if (TrackManager.Instance.TrackDataMap.TryGetValue(currentTileData.position, out TrackData currentData))
                 {
-                    if (lastTileTrackPoint.isStation)
+                    Vector2 toStationPoint1 = (currentTileData.position - currentData.startStationpoint1).normalized;
+
+                    float dot = Vector2.Dot(forward, toStationPoint1);
+
+                    if (dot >= 0)
                     {
-                        if (lastTileTrackPoint.subTracks.TryGetValue(startSubTrackPoint, out SubTrackData currentData))
-                        {
-                            path.Add(currentData.connections[0]);
-                        }
+                        startStationPoint = currentData.startStationpoint2;
                     }
                     else
                     {
-                        Debug.LogWarning($"Expected last tile {TilePositions[i]} to be a station, but it is not marked as one.");
+                        startStationPoint = currentData.startStationpoint1;
                     }
-                }
-                else
-                {
-                    Debug.LogWarning($"Last tile position ({TilePositions[i]}) was not found in the track network.");
-                }
-                finalPath.AddRange(path);
-                break; // Exit loop after processing the last tile
-            }
-
-
-            if (TrackManager.Instance.TrackDataMap.TryGetValue(TilePositions[i], out TrackData currentTileTrackPoint) &&
-                TrackManager.Instance.TrackDataMap.TryGetValue(TilePositions[i+1], out TrackData nextTileTrackPoint))
-            {
-                Queue<PathNode> queue = new Queue<PathNode>();
-
-                // HashSet using directed-edges to allow re-visiting simple points from safely different directions
-                HashSet<(Vector2, Vector2)> visitedEdges = new HashSet<(Vector2, Vector2)>();
-
-                // Initialize the start with NaN to symbolize the first exit. The *first* turn becomes the reference.
-                PathNode startNode = new PathNode { Position = startSubTrackPoint, EntryAngle = float.NaN, Parent = null };
-                queue.Enqueue(startNode);
-
-                PathNode endNode = null;
-
-                while (queue.Count > 0)
-                {
-                    PathNode current = queue.Dequeue();
-
-                    foreach(SubTrackData subData in nextTileTrackPoint.subTracks.Values)
-                    {
-                        float distance = Vector2.Distance(current.Position, subData.position);
-                        if (distance < 0.05f)
-                        {
-                            Debug.Log(current.Position + " == " + subData.position);
-                            endNode = current;
-                            startSubTrackPoint = subData.position;
-                            break;
-                        }
-                    }
-
-                    if (currentTileTrackPoint.subTracks.TryGetValue(current.Position, out SubTrackData currentData))
-                    {
-                        if (currentData.connections != null)
-                        {
-                            foreach (Vector2 connection in currentData.connections)
-                            {
-                                Vector2 neighbor = connection;
-
-                                var edge = (current.Position, neighbor);
-                                if (visitedEdges.Contains(edge))
-                                    continue;
-
-                                visitedEdges.Add(edge);
-
-                                PathNode neighborNode = new PathNode
-                                {
-                                    Position = neighbor,
-                                    Parent = current
-                                };
-
-                                queue.Enqueue(neighborNode);
-                            }
-                        }
-                        else
-                        {
-                            Debug.LogWarning($"Track point {current.Position} has no connection data.");
-                        }
-                    }
-                }
-
-                if (endNode != null)
-                {
-                    // Reconstruct the path from end to start, then reverse it for the correct forward order
-                    PathNode step = endNode;
-                    while (step != null)
-                    {
-                        path.Add(step.Position);
-                        step = step.Parent;
-                    }
-                    path.Reverse();
-                }
-                else
-                {
-                    Debug.LogWarning($"No sub route found from {currentTileTrackPoint.position} to {nextTileTrackPoint.position}");
                 }
             }
             else
             {
-                Debug.LogWarning($"Either the start point ({TilePositions[i]}) or end point ({TilePositions[i+1]}) was not found in the track network.");
+                isEndStation = true;
+            }
+        }
+
+        List<Vector2> path = new List<Vector2>();
+        Vector2 goalPoint = Vector2.zero;
+
+        if (TrackManager.Instance.TrackDataMap.TryGetValue(neighborPos, out TrackData neighborTileData))
+        {
+            Queue<PathNode> queue = new Queue<PathNode>();
+
+            // HashSet using directed-edges to allow re-visiting simple points from safely different directions
+            HashSet<(Vector2, Vector2)> visitedEdges = new HashSet<(Vector2, Vector2)>();
+
+            // Initialize the start with NaN to symbolize the first exit. The *first* turn becomes the reference.
+            PathNode startNode = new PathNode { Position = startStationPoint, EntryAngle = float.NaN, Parent = null };
+            queue.Enqueue(startNode);
+
+            PathNode endNode = null;
+
+            while (queue.Count > 0)
+            {
+                PathNode current = queue.Dequeue();
+
+                foreach (SubTrackData subData in neighborTileData.subTracks.Values)
+                {
+
+                    float distance = Vector2.Distance(current.Position, subData.position);
+
+                    if (distance < 0.05f)
+                    {
+                        endNode = current;
+                        goalPoint = subData.position;
+                        break;
+                    }
+                }
+
+                if (currentTileData.subTracks.TryGetValue(current.Position, out SubTrackData currentData))
+                {
+                    if (currentData.connections != null)
+                    {
+                        foreach (Vector2 connection in currentData.connections)
+                        {
+                            Vector2 neighbor = connection;
+
+                            var edge = (current.Position, neighbor);
+                            if (visitedEdges.Contains(edge))
+                                continue;
+
+                            visitedEdges.Add(edge);
+
+                            PathNode neighborNode = new PathNode
+                            {
+                                Position = neighbor,
+                                Parent = current
+                            };
+
+                            queue.Enqueue(neighborNode);
+                        }
+                    }
+                    else
+                    {
+                        Debug.LogWarning($"Track point {current.Position} has no connection data.");
+                    }
+                }
             }
 
-            finalPath.AddRange(path);
+            if (endNode != null || isEndStation)
+            {
+                // Reconstruct the path from end to start, then reverse it for the correct forward order
+                PathNode step = endNode;
+                while (step != null)
+                {
+                    path.Add(step.Position);
+                    step = step.Parent;
+                }
+                //path.Reverse();
+            }
+            else
+            {
+                Debug.LogWarning($"No sub route found from {currentTileData.position} to {neighborTileData.position}");
+                isPathValid = false;
+                exitPoint = Vector2.zero;
+                return null;
+            }
         }
-        return finalPath;
+        else
+        {
+            Debug.LogWarning($"end point ({neighborPos}) was not found in the track network.");
+            isPathValid = false;
+            exitPoint = Vector2.zero;
+            return null;
+        }
+
+        isPathValid = true;
+        exitPoint = goalPoint;
+        return path;
     }
 
     public void AddTrainToRoute(int TrainID, int RouteID)
