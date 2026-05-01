@@ -10,7 +10,15 @@ using UnityEngine.InputSystem;
 public class RouteManager : MonoBehaviour
 {
     // testing
-    [SerializeField] private List<Transform> stationList;
+
+    [System.Serializable]
+    public struct RouteInfoData
+    {
+        public Vector2 station;
+        public float exitAngle;
+    }
+
+    [SerializeField] private List<RouteInfoData> stationList;
 
     public Dictionary<int, RouteData> routes = new Dictionary<int, RouteData>();
     public static RouteManager instance;
@@ -26,12 +34,11 @@ public class RouteManager : MonoBehaviour
     {
         if (Keyboard.current.rKey.wasPressedThisFrame)
         {
-            List<Vector2> stationPoints = stationList.Select(s => (Vector2)s.position).ToList();
-            AddRoute(stationPoints);
+            AddRoute(stationList);
         }
     }
 
-    public void AddRoute(List<Vector2> StartionPoints)
+    public void AddRoute(List<RouteInfoData> StartionPoints)
     {
         routeIDCounter++;
 
@@ -48,24 +55,26 @@ public class RouteManager : MonoBehaviour
             TrainIDs = new List<int>()
         };
 
-        float startAngle = 0f;
-
         for (int i = 0; i < StartionPoints.Count - 1; i++)
         {
-            Vector2 start = StartionPoints[i];
-            Vector2 end = StartionPoints[i + 1];
+            Vector2 start = StartionPoints[i].station;
+            Vector2 end = StartionPoints[i + 1].station;
 
-            Debug.Log($"Calculating path from {start} to {end} for route ID {routeIDCounter}...");
+            float startAngle = StartionPoints[i].exitAngle;
+            float endAngle = StartionPoints[i + 1].exitAngle;
 
-            float endAngle;
-            List<Vector2> path = CalculateTrainPath(start, end, startAngle, out endAngle);
-            startAngle = endAngle;
+            Debug.Log($"Calculating path from {start} - exitAngle: {startAngle} to {end} - entryAngle: {endAngle} for route ID {routeIDCounter}...");
+
+            List<Vector2> path = CalculateTrainPath(start, end, startAngle, endAngle);
 
             newRoute.SubRoutes.Add(new SubRouteData
             {
-                startStation = StartionPoints[i],
-                endStation = StartionPoints[i + 1],
-                waypoints = path
+                startStation = start,
+                endStation = end,
+                waypoints = path,
+
+                startExitAngle = startAngle,
+                endEntryAngle = endAngle
             });
             Debug.Log("a");
         }
@@ -85,21 +94,19 @@ public class RouteManager : MonoBehaviour
         public Vector2 subPathEntryPoint;
     }
 
-    private List<Vector2> CalculateTrainPath(Vector2 startPoint, Vector2 endPoint, float startAngle, out float finalEndAngle)
+    private List<Vector2> CalculateTrainPath(Vector2 startPoint, Vector2 endPoint, float startAngle, float endAngle)
     {
-        float endAngle;
-        List<Vector2> subTrackPositions = CalculateTilePath(startPoint, endPoint, startAngle, out endAngle);
-        finalEndAngle = endAngle;
+        List<Vector2> subTrackPositions = CalculateTilePath(startPoint, endPoint, startAngle, endAngle);
 
         Debug.Log($"Calculated sub-track positions from {startPoint} to {endPoint}: {string.Join(" -> ", subTrackPositions)}");
         return subTrackPositions;
     }
 
-    private List<Vector2> CalculateTilePath(Vector2 startPoint, Vector2 endPoint, float startAngle, out float finalEndAngle)
+    private List<Vector2> CalculateTilePath(Vector2 startPoint, Vector2 endPoint, float startAngle, float endAngle)
     {
+        Debug.Log($"Calculating tile path from {startPoint} to {endPoint} with start angle {startAngle} and end angle {endAngle}...");
         List<Vector2> path = new List<Vector2>();
         float maxTurnAngle = 90f; // Max turn angle allowed (e.g., prevents sharp 180s or 90+ degree corners)
-        float endAngle = 0f; // Default value, will be updated if a path is found
 
         if (TrackManager.Instance.TrackDataMap.TryGetValue(startPoint, out TrackData startTrackPoint) &&
             TrackManager.Instance.TrackDataMap.TryGetValue(endPoint, out TrackData endTrackPoint) &&
@@ -143,6 +150,7 @@ public class RouteManager : MonoBehaviour
                     {
                         foreach (Vector2 connection in currentData.connections)
                         {
+                            Debug.Log("end angle: " + endAngle);
                             Vector2 neighbor = connection;
 
                             var edge = (current.Position, neighbor);
@@ -153,10 +161,17 @@ public class RouteManager : MonoBehaviour
                             // Calculate the absolute direction angle to the neighbor
                             float nextAngle = Mathf.Atan2(neighbor.y - current.Position.y, neighbor.x - current.Position.x) * Mathf.Rad2Deg;
 
+                            if (neighbor == endPoint)
+                            {
+                                Debug.Log($"Reached end point {endPoint}. Using provided end angle {endAngle} for final turn evaluation.");
+                                nextAngle = endAngle;
+                            }
+
                             // If we have an entering angle (meaning we aren't taking the very first move from the station)
                             if (!float.IsNaN(current.EntryAngle))
                             {
                                 float angleDiff = Mathf.Abs(Mathf.DeltaAngle(current.EntryAngle, nextAngle));
+                                Debug.Log($"Evaluating turn from {current.Position} to {neighbor}: current entry angle = {current.EntryAngle}, next angle = {nextAngle}, angle difference = {angleDiff}");
                                 if (angleDiff > maxTurnAngle)
                                 {
                                     continue; // This turn is too sharp, skip this path route branch
@@ -167,8 +182,18 @@ public class RouteManager : MonoBehaviour
                             Vector2 exitPoint;
                             List<Vector2> subPathPoints = CalculateSubPathInTile(startPoint, currentData, current.EntryPoint, neighbor, out isPathValid, out exitPoint);
 
+                            Debug.Log($"Calculated sub-path within tile from {current.Position} to {neighbor}: {string.Join(" -> ", subPathPoints)}. Path valid: {isPathValid}, exit point: {exitPoint}");
+
                             if (!isPathValid) continue;
-                            current.subPathPoints = subPathPoints;
+
+                            PathNode Parent = new PathNode
+                            {
+                                Position = current.Position,
+                                EntryAngle = current.EntryAngle,
+                                Parent = current.Parent,
+                                subPathPoints = subPathPoints,
+                                subPathEntryPoint = current.subPathEntryPoint
+                            };
 
 
                             visitedEdges.Add(edge);
@@ -177,11 +202,10 @@ public class RouteManager : MonoBehaviour
                             {
                                 Position = neighbor,
                                 EntryAngle = nextAngle, // Pass this move's angle down as the next requirement
-                                Parent = current,
+                                Parent = Parent,
 
                                 EntryPoint = exitPoint
                             };
-                            endAngle = nextAngle;
 
                             queue.Enqueue(neighborNode);
                         }
@@ -226,8 +250,7 @@ public class RouteManager : MonoBehaviour
         {
             Debug.LogWarning($"Either the start point ({startPoint}) or end point ({endPoint}) was not found in the track network.");
         }
-        finalEndAngle = endAngle;
-        Debug.Log($"Calculated tile path from {startPoint} to {endPoint} with end angle {finalEndAngle}: {string.Join(" -> ", path)}");
+        Debug.Log($"Calculated tile path from {startPoint} to {endPoint}: {string.Join(" -> ", path)}");
         return path;
     }
 
@@ -292,7 +315,7 @@ public class RouteManager : MonoBehaviour
 
                     float distance = Vector2.Distance(current.Position, subData.position);
 
-                    if (distance < 0.05f)
+                    if (distance < 0.01f)
                     {
                         endNode = current;
                         goalPoint = subData.position;

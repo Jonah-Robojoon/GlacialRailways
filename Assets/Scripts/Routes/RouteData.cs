@@ -18,10 +18,3 @@ public struct SubRouteData
     public float startExitAngle;
     public float endEntryAngle;
 }
-
-
-public struct RouteInfoData
-{
-    public Vector2 station;
-    public float exitAngle;
-}

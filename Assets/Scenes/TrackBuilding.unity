@@ -168,11 +168,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 397543546}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!4 &310666745 stripped
-Transform:
-  m_CorrespondingSourceObject: {fileID: 8600116987375039743, guid: f8716cc1d4cdbc3489f8d887d5af1353, type: 3}
-  m_PrefabInstance: {fileID: 1530409680}
-  m_PrefabAsset: {fileID: 0}
 --- !u!1 &357439906
 GameObject:
   m_ObjectHideFlags: 0
@@ -319,9 +314,12 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::RouteManager
   stationList:
-  - {fileID: 1153560423}
-  - {fileID: 310666745}
-  - {fileID: 1153560423}
+  - station: {x: -5.75, y: -1.25}
+    exitAngle: 0
+  - station: {x: -1.75, y: -3.25}
+    exitAngle: 180
+  - station: {x: -5.75, y: -1.25}
+    exitAngle: 0
 --- !u!1001 &553884847
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -483,7 +481,7 @@ Transform:
   m_GameObject: {fileID: 623183775}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -0.87, y: -0.02, z: 0}
+  m_LocalPosition: {x: 5.64, y: -1.33, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -714,11 +712,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!4 &1153560423 stripped
-Transform:
-  m_CorrespondingSourceObject: {fileID: 8600116987375039743, guid: f8716cc1d4cdbc3489f8d887d5af1353, type: 3}
-  m_PrefabInstance: {fileID: 1287393382941070708}
-  m_PrefabAsset: {fileID: 0}
 --- !u!1 &1182938525
 GameObject:
   m_ObjectHideFlags: 0
@@ -1390,6 +1383,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 18435425c7b7431489e9e8ae2246d8f2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TrainManager
+  nextTrainId: -1
 --- !u!1001 &2082301830
 PrefabInstance:
   m_ObjectHideFlags: 0
