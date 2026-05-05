@@ -65,6 +65,10 @@ public class TrackCalculator : MonoBehaviour
                 Debug.LogError("Track has 2 connections but they are too close together, cant determine type");
             }
         }
+        else if (trackData.connections.Count == 1)
+        {
+            return Type.straight;
+        }
         else
         {
             Debug.LogError("Track has more than 2 connections, cant determine type");
