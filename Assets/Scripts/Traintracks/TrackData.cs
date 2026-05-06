@@ -10,6 +10,9 @@ public struct TrackData
     public List<SubTrackData> endSubTracks; // most of the time 4
     public float rotation;
     public bool isStation;
+
+    public Vector2 startStationpoint1;
+    public Vector2 startStationpoint2;
 }
 
 public struct SubTrackData

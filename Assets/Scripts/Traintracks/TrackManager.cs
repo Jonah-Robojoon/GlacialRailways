@@ -34,7 +34,23 @@ public class TrackManager : MonoBehaviour
         }
         else
         {
-            TrackDataMap[position] = trackData;
+            TrackData newTrackdata = TrackDataMap[position];
+            newTrackdata.connections.AddRange(trackData.connections);
+            foreach(var subtrack in trackData.subTracks)
+            {
+                if (!newTrackdata.subTracks.ContainsKey(subtrack.Key))
+                {
+                    newTrackdata.subTracks.Add(subtrack.Key, subtrack.Value);
+                }
+                else
+                {
+                    var existingSubTrack = newTrackdata.subTracks[subtrack.Key];
+                    existingSubTrack.connections.AddRange(subtrack.Value.connections);
+                    newTrackdata.subTracks[subtrack.Key] = existingSubTrack;
+                }
+            }
+
+            TrackDataMap[position] = newTrackdata;
         }
 
         if (trackData.connections.Count != 0)
@@ -98,6 +114,19 @@ public class TrackManager : MonoBehaviour
         {
             Vector2 position = kvp.Key;
             Gizmos.DrawSphere(new Vector3(position.x, position.y, 0), 0.02f);
+
+            foreach (var connection in kvp.Value.connections)
+            {
+                Gizmos.DrawLine(new Vector3(position.x, position.y, 0), new Vector3(connection.x, connection.y, 0));
+            }
+
+            foreach (var subTrack in kvp.Value.subTracks)
+            {
+                foreach (var connection in subTrack.Value.connections)
+                {
+                    Gizmos.DrawLine(new Vector3(subTrack.Key.x, subTrack.Key.y, 0), new Vector3(connection.x, connection.y, 0));
+                }
+            }
         }
 
     }
