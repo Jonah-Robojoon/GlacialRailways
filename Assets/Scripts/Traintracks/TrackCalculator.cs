@@ -6,13 +6,16 @@ using UnityEngine.UIElements;
 public class TrackCalculator : MonoBehaviour
 {
     public static TrackCalculator Instance;
-    public enum Type { straight, diagonal, curve}
+    public enum Type { straight, diagonal, curve, stationDiagnal, stationStraight}
 
     [Header("Track Prefabs")]
     [SerializeField] GameObject StraightTrackPrefab;
     [SerializeField] GameObject CurvedTrackPrefab;
     [SerializeField] GameObject diagonalTrackPrefab;
     [SerializeField] GameObject diagonalFTrackPrefab;
+
+    [SerializeField] GameObject stationStraightTrackPrefab;
+    [SerializeField] GameObject stationDiagonalTrackPrefab;
 
     [Header("Grid Size")]
     [SerializeField] float gridSize = 0.25f;
@@ -27,8 +30,6 @@ public class TrackCalculator : MonoBehaviour
 
     public void AddTrack(Vector2 position, TrackData trackData)
     {
-
-        Debug.Log("Adding track at " + position + " with connections: " + string.Join(", ", trackData.connections) + " and rotation: " + trackData.rotation);
 
         Type type = GetTypeOfTrack(position, trackData);
         float direction = GetDirectionOfTrack(position, trackData, type);
@@ -63,6 +64,10 @@ public class TrackCalculator : MonoBehaviour
             {
                 Debug.LogError("Track has 2 connections but they are too close together, cant determine type");
             }
+        }
+        else if (trackData.connections.Count == 1)
+        {
+            return Type.straight;
         }
         else
         {
@@ -144,7 +149,7 @@ public class TrackCalculator : MonoBehaviour
         return finalDirection;
     }
 
-    TrackData GetNewTrackData(Vector2 position, TrackData trackData, Type type, float direction)
+    public TrackData GetNewTrackData(Vector2 position, TrackData trackData, Type type, float direction)
     {
         GameObject prefabToInstantiate = null;
         switch (type)
@@ -157,6 +162,12 @@ public class TrackCalculator : MonoBehaviour
                 break;
             case TrackCalculator.Type.diagonal:
                 prefabToInstantiate = diagonalTrackPrefab;
+                break;
+            case TrackCalculator.Type.stationDiagnal:
+                prefabToInstantiate = stationDiagonalTrackPrefab;
+                break;
+            case TrackCalculator.Type.stationStraight:
+                prefabToInstantiate = stationStraightTrackPrefab;
                 break;
         }
 
@@ -180,14 +191,11 @@ public class TrackCalculator : MonoBehaviour
             trackObject.transform.rotation = Quaternion.Euler(0, 0, direction);
             trackObject.transform.localScale = new Vector3(1, 1, 1) * gridSize;
 
-            Debug.Log("Instantiated track prefab at " + position + " with rotation " + direction);
-
             foreach (Transform child in trackObject.transform)
             {
-                if (child.gameObject.name == "trackPoint" || child.gameObject.name == "endpoint" || child.gameObject.name == "startpoint")
+                if (child.gameObject.name == "trackPoint" || child.gameObject.name == "endpoint" || child.gameObject.name == "startpoint" || child.gameObject.name == "endpointStation" || child.gameObject.name == "startpointStation")
                 {
                     PrefabTrainPointData prefabScript = child.GetComponent<PrefabTrainPointData>();
-                    Debug.Log("Adding subtrack at " + child.position + " with rotation " + child.rotation.eulerAngles.z);
 
                     List<Vector2> connections = new List<Vector2>();
 
@@ -199,9 +207,24 @@ public class TrackCalculator : MonoBehaviour
 
                     trackData.subTracks.Add(child.position, new SubTrackData
                     {
+                        position = child.position,
                         connections = connections,
                         rotation = child.rotation.eulerAngles.z,
                     });
+                }
+
+                if (child.gameObject.name == "startpointStation")
+                {
+                    if (trackData.startStationpoint1 == Vector2.zero)
+                    {
+                        Debug.Log("setting start station point 1 to " + child.position);
+                        trackData.startStationpoint1 = child.position;
+                    }
+                    else
+                    {
+                        Debug.Log("setting start station point 2 to " + child.position);
+                        trackData.startStationpoint2 = child.position;
+                    }
                 }
             }
             Destroy(trackObject);

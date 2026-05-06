@@ -107,4 +107,6 @@ MonoBehaviour:
   Object: {fileID: 0}
   _outLine: {fileID: 0}
   _storage: {fileID: 0}
+  _straightTrack: {fileID: 5958298263518398186, guid: a92881b63bef32840928951e38a73cb7, type: 3}
+  _angledTrack: {fileID: 5958298263518398186, guid: f328a40bd86452643a494f498a0e2ccc, type: 3}
   StationName: StationA

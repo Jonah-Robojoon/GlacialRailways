@@ -156,14 +156,14 @@ public class GridManager : MonoBehaviour
 
     }
 
-    void OnDrawGizmos()
-    {
-        if (GridDataMap == null) return;
-        foreach (var tile in GridDataMap.Values)
-        {
-            Gizmos.color = tile.walkable ? Color.green : Color.red;
-            Gizmos.DrawCube(tile.worldPosition, grid.cellSize * 0.3f);
-        }
-    }
+    //void OnDrawGizmos()
+    //{
+    //    if (GridDataMap == null) return;
+    //    foreach (var tile in GridDataMap.Values)
+    //    {
+    //        Gizmos.color = tile.walkable ? Color.green : Color.red;
+    //        Gizmos.DrawCube(tile.worldPosition, grid.cellSize * 0.3f);
+    //    }
+    //}
 
 }
