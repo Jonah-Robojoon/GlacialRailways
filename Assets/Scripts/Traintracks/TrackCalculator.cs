@@ -12,10 +12,16 @@ public class TrackCalculator : MonoBehaviour
     [SerializeField] GameObject StraightTrackPrefab;
     [SerializeField] GameObject CurvedTrackPrefab;
     [SerializeField] GameObject diagonalTrackPrefab;
-    [SerializeField] GameObject diagonalFTrackPrefab;
+    [SerializeField] GameObject CurvedFTrackPrefab;
 
     [SerializeField] GameObject stationStraightTrackPrefab;
     [SerializeField] GameObject stationDiagonalTrackPrefab;
+
+    [Header("Track ART Prefabs")]
+    [SerializeField] GameObject StraightArtTrackPrefab;
+    [SerializeField] GameObject CurvedArtTrackPrefab;
+    [SerializeField] GameObject diagonaArtlTrackPrefab;
+    [SerializeField] GameObject CurvedArtFTrackPrefab;
 
     [Header("Grid Size")]
     [SerializeField] float gridSize = 0.25f;
@@ -152,28 +158,34 @@ public class TrackCalculator : MonoBehaviour
     public TrackData GetNewTrackData(Vector2 position, TrackData trackData, Type type, float direction)
     {
         GameObject prefabToInstantiate = null;
+        GameObject artPrefabToInstantiate = null;
         switch (type)
         {
             case TrackCalculator.Type.straight:
                 prefabToInstantiate = StraightTrackPrefab;
+                artPrefabToInstantiate = StraightArtTrackPrefab;
                 break;
             case TrackCalculator.Type.curve:
                 prefabToInstantiate = CurvedTrackPrefab;
+                artPrefabToInstantiate = CurvedArtTrackPrefab;
                 break;
             case TrackCalculator.Type.diagonal:
                 prefabToInstantiate = diagonalTrackPrefab;
+                artPrefabToInstantiate = diagonaArtlTrackPrefab;
                 break;
             case TrackCalculator.Type.stationDiagnal:
                 prefabToInstantiate = stationDiagonalTrackPrefab;
+                artPrefabToInstantiate = CurvedArtFTrackPrefab;
                 break;
             case TrackCalculator.Type.stationStraight:
                 prefabToInstantiate = stationStraightTrackPrefab;
+                artPrefabToInstantiate = StraightArtTrackPrefab;
                 break;
         }
 
         if (type == TrackCalculator.Type.curve && flippedCurve)
         {
-            prefabToInstantiate = diagonalFTrackPrefab;
+            prefabToInstantiate = CurvedFTrackPrefab;
         }
 
         trackData = new TrackData
@@ -188,6 +200,21 @@ public class TrackCalculator : MonoBehaviour
         if (prefabToInstantiate != null)
         {
             GameObject trackObject = Instantiate(prefabToInstantiate, new Vector3(position.x, position.y, 0), Quaternion.identity);
+            if (artPrefabToInstantiate != null)
+            {
+                GameObject artTrackobject = Instantiate(artPrefabToInstantiate, new Vector3(position.x, position.y, 0), Quaternion.identity);
+                artTrackobject.transform.rotation = Quaternion.Euler(0, 0, direction);
+                if (type == Type.curve && flippedCurve)
+                {
+                    artTrackobject.transform.localScale = new Vector3(-1, 1, 1) * gridSize * 2;
+                }
+                else
+                {
+                    artTrackobject.transform.localScale = new Vector3(1, 1, 1) * gridSize * 2;
+                }
+                trackData.trackObject = artTrackobject;
+            }
+                
             trackObject.transform.rotation = Quaternion.Euler(0, 0, direction);
             trackObject.transform.localScale = new Vector3(1, 1, 1) * gridSize;
 

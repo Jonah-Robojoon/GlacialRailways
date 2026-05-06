@@ -102,7 +102,7 @@ public class TrainManager : MonoBehaviour
         Gizmos.color = Color.red;
         foreach (var trainData in trainDataMap.Values)
         {
-            Gizmos.DrawSphere(trainData.currentPosition, 0.2f);
+            Gizmos.DrawSphere(trainData.currentPosition, 0.1f);
         }
     }
 }
