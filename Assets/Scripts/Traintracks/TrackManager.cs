@@ -4,7 +4,14 @@ using UnityEngine;
 
 public class TrackManager : MonoBehaviour
 {
+    [SerializeField] bool Debugmode = false;
+
     [SerializeField] GameObject LineRendererPrefab;
+
+    [SerializeField] GameObject StraightTrackPrefab;
+    [SerializeField] GameObject CurvedTrackPrefab;
+
+    [SerializeField] bool DebugMode = false;
 
     public static TrackManager Instance;
 
@@ -91,6 +98,7 @@ public class TrackManager : MonoBehaviour
 
     private void AddLineSegment(Vector2 start, Vector2 end, float lineThickness)
     {
+        if (!Debugmode) return;
         LineRenderer lineRenderer = Instantiate(LineRendererPrefab).GetComponent<LineRenderer>();
         lineRenderer.startWidth = lineThickness;
 
@@ -107,8 +115,14 @@ public class TrackManager : MonoBehaviour
         lineRenderer.SetPosition(1, new Vector3(end.x, end.y, 0));
     }
 
+    private void AddVisualTrack(Vector2 position, TrackData trackData)
+    {
+
+    }
+
     private void OnDrawGizmos()
     {
+        if (!DebugMode) return;
         Gizmos.color = Color.red;
         foreach (var kvp in TrackDataMap)
         {

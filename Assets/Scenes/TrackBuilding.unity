@@ -869,6 +869,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TrackManager
   LineRendererPrefab: {fileID: 4888459799821628040, guid: 61e7d6e75ab46f14c8d52b168347e99e, type: 3}
+  StraightTrackPrefab: {fileID: 0}
+  CurvedTrackPrefab: {fileID: 0}
 --- !u!114 &1182938530
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -884,9 +886,13 @@ MonoBehaviour:
   StraightTrackPrefab: {fileID: 5958298263518398186, guid: 65c60b6880af8384bac4e7f1826e49ed, type: 3}
   CurvedTrackPrefab: {fileID: 5958298263518398186, guid: 38317d6b38c439046b8666825e324b1f, type: 3}
   diagonalTrackPrefab: {fileID: 5958298263518398186, guid: f3f4b69ec312547429e9f0e2de25c300, type: 3}
-  diagonalFTrackPrefab: {fileID: 5958298263518398186, guid: 5d0974e8013a44041b00267f00aaafb6, type: 3}
+  CurvedFTrackPrefab: {fileID: 5958298263518398186, guid: 5d0974e8013a44041b00267f00aaafb6, type: 3}
   stationStraightTrackPrefab: {fileID: 5958298263518398186, guid: a92881b63bef32840928951e38a73cb7, type: 3}
   stationDiagonalTrackPrefab: {fileID: 5958298263518398186, guid: f328a40bd86452643a494f498a0e2ccc, type: 3}
+  StraightArtTrackPrefab: {fileID: 3556731070262549108, guid: 3ec6a52d1843b4f44b3ebc7d2e5f2055, type: 3}
+  CurvedArtTrackPrefab: {fileID: 2753232127671584174, guid: 8eb9b213b0f91d54dac054ebdccbb522, type: 3}
+  diagonaArtlTrackPrefab: {fileID: 5632984168020959992, guid: f34d1fd6dfa242b43b42901dd3085b48, type: 3}
+  CurvedArtFTrackPrefab: {fileID: 0}
   gridSize: 0.25
 --- !u!1 &1423391467
 GameObject:
@@ -1028,6 +1034,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b0231a6572131f240a329367342f69d3, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TrackBuilder
+  Enabled: 1
   selectionRadius: 1
   LineRendererGameObject: {fileID: 1497144881}
 --- !u!4 &1423391470

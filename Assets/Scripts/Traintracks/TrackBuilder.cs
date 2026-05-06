@@ -16,7 +16,7 @@ public class TrackBuilder : MonoBehaviour
     [SerializeField] private GameObject LineRendererGameObject;
     private Vector2 debugMousePos;
 
-    private List<Vector3Int> storedOccupiedGrids = new List<Vector3Int>();
+    private List<Vector3Int> storedOccupiedGrids =   new List<Vector3Int>();
 
     private SelectedPoint selectedPoint;
     private SelectedPoint endSelecedPoint;
@@ -28,7 +28,14 @@ public class TrackBuilder : MonoBehaviour
 
     void Update()
     {
-        if (!Enabled) return;
+        if (!Enabled)
+        {
+            LineRendererGameObject.SetActive(false);
+            return;
+        } else
+        {
+            LineRendererGameObject.SetActive(true);
+        }
         Vector3 MouseScreenPos = Mouse.current.position.ReadValue();
         Vector2 MousePos = Camera.main.ScreenToWorldPoint(MouseScreenPos);
         debugMousePos = MousePos;
@@ -420,6 +427,8 @@ public class TrackBuilder : MonoBehaviour
 
     void OnDrawGizmos()
     {
+        if (!Enabled) return;
+
         Gizmos.color = Color.red;
         Gizmos.DrawWireSphere(debugMousePos, selectionRadius);
 

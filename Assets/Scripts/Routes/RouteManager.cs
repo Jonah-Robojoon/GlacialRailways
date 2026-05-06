@@ -12,6 +12,8 @@ public class RouteManager : MonoBehaviour
     // testing
 
     [System.Serializable]
+
+    
     public struct RouteInfoData
     {
         public Vector2 station;
@@ -19,6 +21,8 @@ public class RouteManager : MonoBehaviour
     }
 
     [SerializeField] private List<RouteInfoData> stationList;
+
+    [SerializeField] bool DebugMode = false;
 
     public Dictionary<int, RouteData> routes = new Dictionary<int, RouteData>();
     public static RouteManager instance;
@@ -413,7 +417,8 @@ public class RouteManager : MonoBehaviour
     }
     private void OnDrawGizmos()
     {
-        if (routes != null)
+
+        if (routes != null && DebugMode == true)
         {
             foreach (var route in routes.Values)
             {
