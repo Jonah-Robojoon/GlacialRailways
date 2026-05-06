@@ -10,6 +10,8 @@ public class TrackBuilder : MonoBehaviour
 {
     Vector3[] path;
 
+    [SerializeField] private bool Enabled = true;
+
     [SerializeField] private float selectionRadius = 1f;
     [SerializeField] private GameObject LineRendererGameObject;
     private Vector2 debugMousePos;
@@ -26,6 +28,7 @@ public class TrackBuilder : MonoBehaviour
 
     void Update()
     {
+        if (!Enabled) return;
         Vector3 MouseScreenPos = Mouse.current.position.ReadValue();
         Vector2 MousePos = Camera.main.ScreenToWorldPoint(MouseScreenPos);
         debugMousePos = MousePos;

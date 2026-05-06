@@ -65,6 +65,10 @@ public class TrackCalculator : MonoBehaviour
                 Debug.LogError("Track has 2 connections but they are too close together, cant determine type");
             }
         }
+        else if (trackData.connections.Count == 1)
+        {
+            return Type.straight;
+        }
         else
         {
             Debug.LogError("Track has more than 2 connections, cant determine type");
@@ -189,7 +193,7 @@ public class TrackCalculator : MonoBehaviour
 
             foreach (Transform child in trackObject.transform)
             {
-                if (child.gameObject.name == "trackPoint" || child.gameObject.name == "endpoint" || child.gameObject.name == "startpoint" || child.gameObject.name == "endpointStation")
+                if (child.gameObject.name == "trackPoint" || child.gameObject.name == "endpoint" || child.gameObject.name == "startpoint" || child.gameObject.name == "endpointStation" || child.gameObject.name == "startpointStation")
                 {
                     PrefabTrainPointData prefabScript = child.GetComponent<PrefabTrainPointData>();
 
@@ -211,12 +215,14 @@ public class TrackCalculator : MonoBehaviour
 
                 if (child.gameObject.name == "startpointStation")
                 {
-                    if (trackData.startStationpoint1 == null)
+                    if (trackData.startStationpoint1 == Vector2.zero)
                     {
+                        Debug.Log("setting start station point 1 to " + child.position);
                         trackData.startStationpoint1 = child.position;
                     }
                     else
                     {
+                        Debug.Log("setting start station point 2 to " + child.position);
                         trackData.startStationpoint2 = child.position;
                     }
                 }
