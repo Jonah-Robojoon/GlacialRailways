@@ -1,8 +1,7 @@
-using UnityEngine;
 using System.Collections.Generic;
-using UnityEngine.InputSystem;
-using Unity.VisualScripting;
 using System.Linq;
+using UnityEngine;
+using UnityEngine.InputSystem;
 
 public class TrainManager : MonoBehaviour
 {
@@ -10,23 +9,149 @@ public class TrainManager : MonoBehaviour
 
     [SerializeField] private int nextTrainId = -1;
 
+    public static TrainManager instance;
+
+    void Awake()
+    {
+        if (instance == null)
+        {
+            instance = this;
+        }
+        else
+        {
+            Destroy(gameObject);
+        }
+    }
+
     private void Update()
     {
         if (Keyboard.current.tKey.wasPressedThisFrame)
         {
-            AddTrain();
+            AddTrain(1);
+        }
+
+        if (Keyboard.current.gKey.wasPressedThisFrame)
+        {
+            AddTrain(2);
         }
 
         MoveTrains();
     }
 
-    private void AddTrain()
+    private void AddTrain(int TrackID)
     {
         Debug.Log("Adding Train");
-        nextTrainId ++;
-        TrainData newTrain = new TrainData {ID = nextTrainId};
-        List<SubRouteData> SubRoutes = RouteManager.instance.GetRouteForTrain(1);
-        Debug.Log($"Retrieved {SubRoutes.Count} sub-routes for new train with ID {newTrain.ID}");
+        nextTrainId++;
+
+        TrainData newTrain = new TrainData { ID = nextTrainId };
+
+        newTrain.maxSpeed = 2f;
+        newTrain.ID = nextTrainId;
+        newTrain.routeID = TrackID;
+        newTrain.acceleration = 0.3f;
+
+        trainDataMap.Add(nextTrainId, newTrain);
+
+        UpdateTrainPath(nextTrainId, TrackID);
+
+        RouteManager.instance.AddTrainToRoute(newTrain.ID, 1);
+    }
+
+    private float GetRemainingDistanceToStation(TrainData trainData)
+    {
+        float distance = Vector2.Distance(trainData.currentPosition, trainData.currentDestination);
+
+        if (trainData.currentsubTrackQueue != null && trainData.currentsubTrackQueue.Count > 0)
+        {
+            Vector2 previousPoint = trainData.currentDestination;
+            foreach (var point in trainData.currentsubTrackQueue)
+            {
+                distance += Vector2.Distance(previousPoint, point);
+                previousPoint = point;
+            }
+        }
+        return distance;
+    }
+
+    private void MoveTrains()
+    {
+        for (int i = 0; i < trainDataMap.Count; i++)
+        {
+            if (trainDataMap.TryGetValue(i, out TrainData trainData))
+            {
+                if (trainData.waitingTimeAtStation > 0)
+                {
+                    trainData.waitingTimeAtStation -= Time.deltaTime;
+                    continue;
+                }
+
+                float brakingDistance = 3.0f;
+                float remainingDistance = GetRemainingDistanceToStation(trainDataMap[i]);
+
+                if (remainingDistance < brakingDistance)
+                {
+                    float targetSpeed = Mathf.Max(0.2f, trainDataMap[i].maxSpeed * (remainingDistance / brakingDistance));
+
+                    if (trainDataMap[i].speed > targetSpeed)
+                    {
+                        trainDataMap[i].speed -= trainDataMap[i].acceleration * Time.deltaTime;
+                        trainDataMap[i].speed = Mathf.Max(trainDataMap[i].speed, targetSpeed);
+                    }
+                }
+                else if (trainDataMap[i].speed < trainDataMap[i].maxSpeed)
+                {
+                    float speedRatio = trainDataMap[i].speed / trainDataMap[i].maxSpeed;
+                    float rampUpFactor = Mathf.Lerp(0.1f, 1.0f, speedRatio);
+                    float dynamicAcceleration = trainDataMap[i].acceleration * rampUpFactor;
+
+                    trainDataMap[i].speed += dynamicAcceleration * Time.deltaTime;
+
+                    trainDataMap[i].speed = Mathf.Min(trainDataMap[i].speed, trainDataMap[i].maxSpeed);
+                }
+                else
+                {
+                    trainDataMap[i].speed = trainDataMap[i].maxSpeed;
+                }
+
+                Debug.Log("Moving train with ID: " + trainData.ID + "  and route IF: " + trainData.routeID);
+
+                if (Vector2.Distance(trainDataMap[i].currentPosition, trainDataMap[i].currentDestination) < 0.05f)
+                {
+                    if (trainDataMap[i].currentsubTrackQueue.Count == 0)
+                    {
+                        trainDataMap[i].waitingTimeAtStation = 3f;
+                        trainDataMap[i].speed = 0f;
+
+                        if (trainDataMap[i].currentstationQueue.Count == 0)
+                        {
+                            trainDataMap[i].currentstationQueue = new Queue<stationPath>(
+                            trainDataMap[i].stationQueue.Select(sp => new stationPath
+                            {
+                                startStation = sp.startStation,
+                                endStation = sp.endStation,
+                                subTrackQueue = new Queue<Vector2>(sp.subTrackQueue)
+                            })
+                            );
+                        }
+
+                        trainDataMap[i].currentsubTrackQueue = trainDataMap[i].currentstationQueue.Dequeue().subTrackQueue;
+                    }
+                    trainDataMap[i].currentDestination = trainDataMap[i].currentsubTrackQueue.Dequeue();
+                }
+                else if (trainDataMap[i].currentDestination != null)
+                {
+                    trainDataMap[i].currentPosition = Vector2.MoveTowards(trainDataMap[i].currentPosition, trainDataMap[i].currentDestination, trainDataMap[i].speed * Time.deltaTime);
+                }
+            }
+        }
+    }
+
+    private void UpdateTrainPath(int trainID, int routeID)
+    {
+        Debug.Log("Adding Train with ID: " + trainID + "  and route IF: " + routeID);
+        TrainData existingTrain = trainDataMap[trainID];
+        TrainData newTrain = new TrainData { ID = trainID };
+        List<SubRouteData> SubRoutes = RouteManager.instance.GetRouteForTrain(routeID);
         newTrain.stationQueue = new Queue<stationPath>();
         newTrain.currentstationQueue = new Queue<stationPath>();
 
@@ -51,48 +176,28 @@ public class TrainManager : MonoBehaviour
         newTrain.currentPosition = newTrain.stationQueue.Peek().startStation;
         newTrain.currentDestination = newTrain.stationQueue.Peek().startStation;
         newTrain.currentsubTrackQueue = new Queue<Vector2>();
-        newTrain.speed = 2f;
+        newTrain.maxSpeed = existingTrain.maxSpeed;
+        newTrain.ID = existingTrain.ID;
+        newTrain.routeID = routeID;
+        newTrain.acceleration = existingTrain.acceleration;
 
-        trainDataMap.Add(nextTrainId, newTrain);
+        trainDataMap[trainID] = newTrain;
 
         if (trainDataMap.TryGetValue(nextTrainId, out TrainData traindata))
         {
             Debug.Log("made new train with stationQueueCount: " + traindata.stationQueue.Count + "  and subTrackQueue:" + traindata.stationQueue.Peek().subTrackQueue.Count);
         }
-
-        RouteManager.instance.AddTrainToRoute(newTrain.ID, 1);
     }
 
-    private void MoveTrains()
+    public void UpdateTrainsOnRoute(int routeID)
     {
-        for (int i = 0; i < trainDataMap.Count; i++)
+        // Use .ToList() to create a copy of the values to safely iterate while modifying the dictionary
+        foreach (var trainData in trainDataMap.Values.ToList())
         {
-            if (trainDataMap.TryGetValue(i, out TrainData trainData))
+            Debug.Log("Checking train with ID: " + trainData.ID + "  and route IF: " + trainData.routeID);
+            if (trainData.routeID == routeID)
             {
-                    if (Vector2.Distance(trainDataMap[i].currentPosition, trainDataMap[i].currentDestination) < 0.05f)
-                    {
-                        if (trainDataMap[i].currentsubTrackQueue.Count == 0)
-                        {
-                            if (trainDataMap[i].currentstationQueue.Count == 0)
-                            {
-                            trainDataMap[i].currentstationQueue = new Queue<stationPath>(
-                            trainDataMap[i].stationQueue.Select(sp => new stationPath
-                            {
-                                startStation = sp.startStation,
-                                endStation = sp.endStation,
-                                subTrackQueue = new Queue<Vector2>(sp.subTrackQueue)
-                            })
-                            );
-                            }
-
-                            trainDataMap[i].currentsubTrackQueue = trainDataMap[i].currentstationQueue.Dequeue().subTrackQueue;
-                        }
-                        trainDataMap[i].currentDestination = trainDataMap[i].currentsubTrackQueue.Dequeue();
-                    }
-                    else if(trainDataMap[i].currentDestination != null)
-                    {
-                        trainDataMap[i].currentPosition = Vector2.MoveTowards(trainDataMap[i].currentPosition, trainDataMap[i].currentDestination, trainDataMap[i].speed * Time.deltaTime);
-                    }
+                UpdateTrainPath(trainData.ID, routeID);
             }
         }
     }

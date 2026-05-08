@@ -10,8 +10,13 @@ public class TrainData
     public Queue<Vector2> currentsubTrackQueue;
     public Queue<stationPath> currentstationQueue;
     public Queue<stationPath> stationQueue;
+    public int routeID;
 
     public float speed;
+    public float maxSpeed;
+    public float acceleration;
+
+    public float waitingTimeAtStation;
 }
 
 public class stationPath
