@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using Unity.Mathematics;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using static UnityEngine.RuleTile.TilingRuleOutput;
 
 public class GridManager : MonoBehaviour
 {
@@ -14,6 +15,9 @@ public class GridManager : MonoBehaviour
     public Dictionary<Vector3Int, TileData> GridDataMap = new Dictionary<Vector3Int, TileData>();
     private int tiles;
     public GameObject GameObject;
+
+
+
 
     void Awake()
     {
@@ -72,6 +76,7 @@ public class GridManager : MonoBehaviour
         return data;
     }
 
+
     private void OccupyGrids(Collider2D OccupiedCollider)
     {
         var Occupiedbounds = OccupiedCollider.bounds;
@@ -93,22 +98,11 @@ public class GridManager : MonoBehaviour
             }
         }
     }
-    public void SetOre(Dictionary<Vector3Int, ResourceLayerData> OreData)
+    
+
+    public int OreRange(int AmountID)
     {
-        foreach (var kvp in OreData)
-        {
-            if (GridDataMap.TryGetValue(kvp.Key, out TileData tile))
-            {
-                tile.OreData.Clear();
-                var i = OreRange(kvp.Value.AmountID);
-                tile.OreData.Add(new ResourceData(i,kvp.Value.OreID));
-                Debug.Log($"Set ore at {kvp.Key} with OreID {kvp.Value.OreID} and Amount {i}");
-            }
-        }
-    }
-    public int OreRange(int OreID)
-    {
-        switch (OreID)
+        switch (AmountID)
         {
             case 1:
                 return UnityEngine.Random.Range(1000,5000);
@@ -122,6 +116,7 @@ public class GridManager : MonoBehaviour
 
 
     }
+
 
     //void OnDrawGizmos()
     //{
