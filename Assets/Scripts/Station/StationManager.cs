@@ -13,8 +13,6 @@ public class StationManager : MonoBehaviour
     private float _selectionRadius = 1f;
     private bool _selectingStation = true;
     [SerializeField]private LayerMask _layerMask;
-    [SerializeField]private SelectedStationUI _selectedStationUI;
-
     private Station _selectedStation;
     
     void Awake()
@@ -50,7 +48,6 @@ public class StationManager : MonoBehaviour
         if (Mouse.current.leftButton.wasPressedThisFrame && _selectedStation != null)
         {
             _selectingStation = false;
-            _selectedStationUI.SetSelectedStation(_selectedStation.Object);
             _selectedStation = null;
         }
         if (Mouse.current.rightButton.wasPressedThisFrame)
