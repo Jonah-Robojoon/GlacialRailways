@@ -6,6 +6,8 @@ using UnityEngine.InputSystem;
 public class Resourcemapmaker : MonoBehaviour
 {
 
+
+    [SerializeField]private ResourceBakingAsset ResourceBakingAsset;
     [SerializeField]private ResourceScript SelectedResource;
 
     public Dictionary<Vector3Int, Resourcemapdata> resourceMap = new Dictionary<Vector3Int, Resourcemapdata>();
@@ -41,6 +43,10 @@ public class Resourcemapmaker : MonoBehaviour
         if (Keyboard.current.sKey.wasPressedThisFrame)
         {
             SaveOreData();
+        }
+        if (Keyboard.current.bKey.wasPressedThisFrame)
+        {
+            BakeToAsset(ResourceBakingAsset);
         }
     }
     private void OnClickIncrease()
@@ -80,6 +86,31 @@ public class Resourcemapmaker : MonoBehaviour
         }
     }
 
+    public void BakeToAsset(ResourceBakingAsset asset)
+    {
+        Debug.Log("Baking Ore Data to Asset...");
+        asset.ResourceBakingMap.Clear();
+
+        foreach (var kvp in resourceMap)
+        {
+            ResourcemapsaveData saveData = new ResourcemapsaveData
+            {
+                Vertor3Tilepos = new List<int> { kvp.Key.x, kvp.Key.y, kvp.Key.z },
+                ResourceID = kvp.Value.resource.name,
+                Spawnrate = kvp.Value.Spawnrate
+            };
+
+            asset.ResourceBakingMap.Add(saveData);
+        }
+
+
+#if UNITY_EDITOR
+        UnityEditor.EditorUtility.SetDirty(asset);
+        UnityEditor.AssetDatabase.SaveAssets();
+
+#endif
+    }
+
     private void OnClicklower()
     {
         Vector2 Mouseworld = Camera.main.ScreenToWorldPoint(Mouse.current.position.ReadValue());
@@ -100,7 +131,7 @@ public class Resourcemapmaker : MonoBehaviour
                     else
                     {
                         resourceMap[tilePos] = SelectedData;
-                        Debug.Log($"Tile Position: {tilePos}, Resource Amount: {SelectedData.resource}, Ore ID: {SelectedData.Spawnrate}");
+                        Debug.Log($"Tile Position: {tilePos}, id: {SelectedData.resource}, Resource Amount: {SelectedData.Spawnrate}");
                     }
                 }
             }
@@ -123,6 +154,7 @@ public class Resourcemapmaker : MonoBehaviour
         List<ResourcemapsaveData> OreSavaDataList = new List<ResourcemapsaveData>();
         foreach (var kvp in resourceMap)
         {
+
             ResourcemapsaveData saveData = new ResourcemapsaveData
             {
                 Vertor3Tilepos = new List<int> { kvp.Key.x, kvp.Key.y, kvp.Key.z },
@@ -159,7 +191,22 @@ public class Resourcemapmaker : MonoBehaviour
         foreach (var kvp in resourceMap)
         {
             Vector3 worldPos = GridManager.instance.grid.GetCellCenterWorld(kvp.Key);
-            Gizmos.color = Color.red;
+            switch(kvp.Value.Spawnrate)
+            {
+                case 1:
+                    Gizmos.color = Color.green;
+                    break;
+                case 2:
+                    Gizmos.color = Color.yellow;
+                    break;
+                case 3:
+                    Gizmos.color = Color.red;
+                    break;
+
+                default:
+                    Gizmos.color = Color.white;
+                    break;
+            }
             Gizmos.DrawSphere(worldPos, 0.2f);
         }
     }
@@ -167,10 +214,14 @@ public class Resourcemapmaker : MonoBehaviour
 
 }
 
+
+[System.Serializable]
 public class Resourcemapdata{
     public ResourceScript resource;
     public int Spawnrate;
 }
+
+[System.Serializable]
 public class ResourcemapsaveData
 {
     public List<int> Vertor3Tilepos = new List<int>();

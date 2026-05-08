@@ -13,10 +13,11 @@ public class GridManager : MonoBehaviour
     public Collider2D OccupiedColliderB;
     public Collider2D OccupiedColliderC;
     public Dictionary<Vector3Int, TileData> GridDataMap = new Dictionary<Vector3Int, TileData>();
+    public Dictionary<Vector3Int, ResourceAmount> UnderGround = new Dictionary<Vector3Int, ResourceAmount>();
     private int tiles;
     public GameObject GameObject;
 
-
+    [SerializeField]private ResourceBakingAsset _orePreset;
 
 
     void Awake()
@@ -29,6 +30,11 @@ public class GridManager : MonoBehaviour
         
         instance = this;
         CalculateGrid();
+    }
+
+    void Start()
+    {
+        SetOre(_orePreset);
     }
 
     private void OnDestroy()
@@ -98,7 +104,48 @@ public class GridManager : MonoBehaviour
             }
         }
     }
-    
+
+    public List<Vector3Int> ListOfOre(ResourceScript ore, Vector3Int Tilepos)
+    {
+
+        List<Vector3Int> orePositions = new List<Vector3Int>();
+
+
+        for (int x = -1; x <= 1; x++)
+        {
+            for (int y = -1; y <= 1; y++)
+            {
+                Vector3Int neighborPos = new Vector3Int(Tilepos.x + x, Tilepos.y + y, Tilepos.z);
+                UnderGround.TryGetValue(neighborPos, out ResourceAmount neighborNode);
+                if (neighborNode != null && neighborNode.resource == ore)
+                {
+                    orePositions.Add(neighborPos);
+                }
+            }
+        }
+        return orePositions;
+
+    }
+
+
+    public void SetOre(ResourceBakingAsset resourceBakingAsset)
+    {
+        foreach (var kvp in resourceBakingAsset.ResourceBakingMap)
+        {
+            Vector3Int tilePos = new Vector3Int(kvp.Vertor3Tilepos[0], kvp.Vertor3Tilepos[1], kvp.Vertor3Tilepos[2]);
+            ResourceAmount resourceData = new ResourceAmount { resource = ResourceManager.Instance.GetResourceByName(kvp.ResourceID), amount = OreRange(kvp.Spawnrate) };
+            UnderGround[tilePos] = resourceData;
+        }
+    }
+
+    public ResourceAmount GetOreData(Vector3Int pos)
+    {
+        UnderGround.TryGetValue(pos, out ResourceAmount data);
+        return data;
+    }
+
+
+
 
     public int OreRange(int AmountID)
     {
