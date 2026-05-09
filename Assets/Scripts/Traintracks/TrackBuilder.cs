@@ -1,0 +1,455 @@
+using System.Collections.Generic;
+using System.IO;
+using Unity.VisualScripting;
+using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.Rendering;
+using UnityEngine.UIElements;
+
+public class TrackBuilder : MonoBehaviour
+{
+    Vector3[] path;
+
+    [SerializeField] private bool Enabled = true;
+
+    [SerializeField] private float selectionRadius = 1f;
+    [SerializeField] private GameObject LineRendererGameObject;
+    private Vector2 debugMousePos;
+
+    private List<Vector3Int> storedOccupiedGrids =   new List<Vector3Int>();
+
+    private SelectedPoint selectedPoint;
+    private SelectedPoint endSelecedPoint;
+
+    private Vector2 oldEndPoint;
+    private float oldEnRotation;
+
+    private bool makeFinalPath = false;
+
+    void Update()
+    {
+        if (!Enabled)
+        {
+            LineRendererGameObject.SetActive(false);
+            return;
+        } else
+        {
+            LineRendererGameObject.SetActive(true);
+        }
+        Vector3 MouseScreenPos = Mouse.current.position.ReadValue();
+        Vector2 MousePos = Camera.main.ScreenToWorldPoint(MouseScreenPos);
+        debugMousePos = MousePos;
+
+        TryToSelectPoints(MousePos);
+        if (selectedPoint.position != Vector2.zero && endSelecedPoint.position != Vector2.zero)
+        {
+            float endRotation = GetEndRotationBasedOnMouseCurser(endSelecedPoint.rotation, MousePos);
+            BuildTrack(selectedPoint.position, selectedPoint.rotation, endSelecedPoint.position, endRotation, true, false);
+        }
+        else if (AllowedToBuild(selectedPoint.position, MousePos))
+        {
+            BuildTrack(selectedPoint.position, selectedPoint.rotation, MousePos, 0f, false, false);
+        }
+
+        if (Mouse.current.rightButton.wasPressedThisFrame)
+        {
+            if (selectedPoint.position != Vector2.zero && endSelecedPoint.position != Vector2.zero)
+            {
+                float endRotation = GetEndRotationBasedOnMouseCurser(endSelecedPoint.rotation, MousePos);
+                MakeFinalPath(selectedPoint.position, selectedPoint.rotation, endSelecedPoint.position, endRotation, true, true);
+            }
+            else if (AllowedToBuild(selectedPoint.position, MousePos))
+            {
+                MakeFinalPath(selectedPoint.position, selectedPoint.rotation, MousePos, 0f, false, true);
+            }
+        }
+    }
+
+    public void OnPathFound(Vector3[] newPath, bool pathSuccessful)
+    {
+        if (pathSuccessful && newPath != null && newPath.Length > 0)
+        {
+            path = newPath;
+            UpdatePathLine();
+            if (makeFinalPath)
+            {
+                makeFinalPath = false;
+                float angle = GetAngleBetweenPoints(selectedPoint.position, path[0]);
+                TrackData trackData = new TrackData { connections = new List<Vector2> { path[0] }, rotation = angle, position = selectedPoint.position };
+                if (StationManager.Instance.StationDataMap.ContainsKey(selectedPoint.position))
+                {
+                    trackData.isStation = true;
+                }
+                TrackCalculator.Instance.AddTrack(selectedPoint.position, trackData);
+
+                for (int i = 0; i < newPath.Length - 1; i++)
+                {
+                    Vector2 from;
+
+                    if (i == 0)
+                    {
+                        from = selectedPoint.position;
+                    }
+                    else
+                    {
+                        from = newPath[i - 1];
+                    }
+
+
+                    Vector2 current = newPath[i];
+                    Vector2 to = newPath[i + 1];
+                    angle = GetAngleBetweenPoints(current, to);
+                    trackData = new TrackData { connections = new List<Vector2> { from, to }, rotation = angle, position = current };
+                    if (StationManager.Instance.StationDataMap.ContainsKey(current))
+                    {
+                        trackData.isStation = true;
+                    }
+                    TrackCalculator.Instance.AddTrack(current, trackData);
+                }
+                if (endSelecedPoint.position != Vector2.zero)
+                {
+                    TrackCalculator.Instance.AddTrack(endSelecedPoint.position, new TrackData { connections = new List<Vector2> { path[path.Length - 2] }, rotation = endSelecedPoint.rotation, position = endSelecedPoint.position, isStation = StationManager.Instance.StationDataMap.ContainsKey(endSelecedPoint.position) });
+                }
+            }
+        }
+    }
+
+    void UpdatePathLine()
+    {
+        LineRenderer lineRenderer = GetComponent<LineRenderer>();
+        lineRenderer.positionCount = path.Length;
+        lineRenderer.SetPositions(path);
+    }
+
+    void TryToSelectPoints(Vector2 mousePos)
+    {
+        Vector2 closestPoint = GetClosestPointToMouse(mousePos);
+        TrackData trackData;
+        StationData stationData;
+
+        float closestPointAngle = 0f;
+
+        if (TrackManager.Instance.TrackDataMap.TryGetValue(closestPoint, out trackData))
+        {
+            closestPointAngle = trackData.rotation;
+        }
+        else if (StationManager.Instance.StationDataMap.TryGetValue(closestPoint, out stationData))
+        {
+            closestPointAngle = stationData.angle;
+        }
+
+            endSelecedPoint = new SelectedPoint { position = closestPoint, rotation = closestPointAngle };
+        float endRotation = GetEndRotationBasedOnMouseCurser(endSelecedPoint.rotation, mousePos);
+        DrawPrefabLine(closestPoint, endRotation);
+
+        if (Mouse.current.leftButton.wasPressedThisFrame)
+        {
+            closestPoint = GetClosestPointToMouse(mousePos);
+
+            if (TrackManager.Instance.TrackDataMap.TryGetValue(closestPoint, out trackData))
+            {
+                closestPointAngle = trackData.rotation;
+            }
+            else if (StationManager.Instance.StationDataMap.TryGetValue(closestPoint, out stationData))
+            {
+                closestPointAngle = stationData.angle;
+            }
+
+            float startRotation = GetEndRotationBasedOnMouseCurser(endSelecedPoint.rotation, mousePos);
+            selectedPoint = new SelectedPoint { position = closestPoint, rotation = startRotation };
+        }
+    }
+
+    private float GetEndRotationBasedOnMouseCurser(float rotation, Vector2 mousePos)
+    {
+        float endRotation = rotation;
+
+        Vector2 forward = new Vector2(Mathf.Cos(endRotation * Mathf.Deg2Rad), Mathf.Sin(endRotation * Mathf.Deg2Rad)).normalized;
+        Vector2 toMouse = (mousePos - endSelecedPoint.position).normalized;
+
+        float dot = Vector2.Dot(forward, toMouse);
+
+        if (dot >= 0)
+        {
+            return endRotation;
+        }
+        else
+        {
+            return (endRotation + 180) % 360;
+        }
+    }
+
+    private void BuildTrack(Vector2 beginPoint, float beginrotation, Vector2 endPoint, float endrotation, bool hasRotation, bool forceBuild)
+    {
+        if (endPoint != oldEndPoint || endrotation != oldEnRotation || forceBuild)
+        {
+            if (hasRotation)
+            {
+                oldEndPoint = endPoint;
+                oldEnRotation = endrotation;
+
+                ResetPathFindingGridNodes();
+                DisablePathfindingGridNodesAtInvalidAngle(endPoint, endrotation);
+
+                PathRequestManager.RequestPath(beginPoint, beginrotation, endPoint, endrotation, OnPathFound);
+            }
+            else
+            {
+                oldEndPoint = endPoint;
+                oldEnRotation = endrotation;
+                ResetPathFindingGridNodes();
+                PathRequestManager.RequestPath(beginPoint, beginrotation, endPoint, endrotation, OnPathFound);
+            }
+        }
+    }
+
+    private void DisablePathfindingGridNodesAtInvalidAngle(Vector2 Point, float rotation)
+    {
+        // To Do: at the end point we want to restrict the pathfinding to only enter the end point at a setan angle
+        // O O X
+        // X X X
+        // X . O
+        // X X X
+        // O O X
+
+        // X X O O
+        // X X O O
+        // X . X X
+        // X X X X
+
+        // O = walkable and unoccupied
+        // X = unwalkable and occupied
+        // . = end point
+
+        // this in theory will make it so the A* will have to curve into the end point.
+        Vector3Int GridPoint = GridManager.instance.grid.WorldToCell(Point);
+        bool isStraight = (rotation % 90) == 0;
+
+        float RoundToNearestHalf(float value)
+        {
+            return Mathf.Round(value * 2f) / 2f;
+        }
+
+        Vector2 direction = new Vector2(
+            RoundToNearestHalf(Mathf.Cos(rotation * Mathf.Deg2Rad)),
+            RoundToNearestHalf(Mathf.Sin(rotation * Mathf.Deg2Rad))
+        );
+        Vector2 perpendicularDirection = new Vector2(-direction.y, direction.x);
+
+        if (!isStraight)
+        {
+            direction = direction * 2;
+            perpendicularDirection = perpendicularDirection * 2;
+        }
+
+        Vector2Int directionInt = new Vector2Int(Mathf.RoundToInt(direction.x), Mathf.RoundToInt(direction.y));
+        Vector2Int perpendicularDirectionInt = new Vector2Int(Mathf.RoundToInt(perpendicularDirection.x), Mathf.RoundToInt(perpendicularDirection.y));
+
+
+        Vector3Int adjacentPoint;
+
+        if (!isStraight)
+        {
+            adjacentPoint = new Vector3Int(GridPoint.x - directionInt.x, GridPoint.y - directionInt.y, GridPoint.z);
+            SetTileToOccupied(adjacentPoint);
+
+            adjacentPoint = new Vector3Int(GridPoint.x + perpendicularDirectionInt.x, GridPoint.y + perpendicularDirectionInt.y, GridPoint.z);
+            SetTileToOccupied(adjacentPoint);
+            adjacentPoint = new Vector3Int(GridPoint.x - perpendicularDirectionInt.x, GridPoint.y - perpendicularDirectionInt.y, GridPoint.z);
+            SetTileToOccupied(adjacentPoint);
+
+            adjacentPoint = new Vector3Int(GridPoint.x + perpendicularDirectionInt.x, GridPoint.y, GridPoint.z);
+            SetTileToOccupied(adjacentPoint);
+            adjacentPoint = new Vector3Int(GridPoint.x, GridPoint.y - perpendicularDirectionInt.y, GridPoint.z);
+            SetTileToOccupied(adjacentPoint);
+
+            adjacentPoint = new Vector3Int(GridPoint.x - perpendicularDirectionInt.x, GridPoint.y, GridPoint.z);
+            SetTileToOccupied(adjacentPoint);
+            adjacentPoint = new Vector3Int(GridPoint.x, GridPoint.y + perpendicularDirectionInt.y, GridPoint.z);
+            SetTileToOccupied(adjacentPoint);
+
+
+            adjacentPoint = new Vector3Int(GridPoint.x + perpendicularDirectionInt.x + directionInt.x, GridPoint.y + perpendicularDirectionInt.y + directionInt.y, GridPoint.z);
+            SetTileToOccupied(adjacentPoint);
+            adjacentPoint = new Vector3Int(GridPoint.x - perpendicularDirectionInt.x + directionInt.x, GridPoint.y - perpendicularDirectionInt.y + directionInt.y, GridPoint.z);
+            SetTileToOccupied(adjacentPoint);
+
+            direction = directionInt;
+            perpendicularDirection = perpendicularDirectionInt;
+            float halfDirectionX = (direction.x / 2) + (perpendicularDirection.x / 2);
+            float halfDirectionY = (direction.y / 2) + (perpendicularDirection.y / 2);
+            int halfDirectionXInt = Mathf.RoundToInt(halfDirectionX);
+            int halfDirectionYInt = Mathf.RoundToInt(halfDirectionY);
+
+            adjacentPoint = new Vector3Int(GridPoint.x + perpendicularDirectionInt.x + halfDirectionXInt, GridPoint.y + perpendicularDirectionInt.y + halfDirectionYInt, GridPoint.z);
+            SetTileToOccupied(adjacentPoint);
+
+            halfDirectionX = (direction.x / 2) - (perpendicularDirection.x / 2);
+            halfDirectionY = (direction.y / 2) - (perpendicularDirection.y / 2);
+            halfDirectionXInt = Mathf.RoundToInt(halfDirectionX);
+            halfDirectionYInt = Mathf.RoundToInt(halfDirectionY);
+
+            adjacentPoint = new Vector3Int(GridPoint.x - perpendicularDirectionInt.x + halfDirectionXInt, GridPoint.y - perpendicularDirectionInt.y + halfDirectionYInt, GridPoint.z);
+            SetTileToOccupied(adjacentPoint);
+        }
+        else
+        {
+            adjacentPoint = new Vector3Int(GridPoint.x - directionInt.x, GridPoint.y - directionInt.y, GridPoint.z);
+            SetTileToOccupied(adjacentPoint);
+            adjacentPoint = new Vector3Int(GridPoint.x + perpendicularDirectionInt.x, GridPoint.y + perpendicularDirectionInt.y, GridPoint.z);
+            SetTileToOccupied(adjacentPoint);
+            adjacentPoint = new Vector3Int(GridPoint.x - perpendicularDirectionInt.x, GridPoint.y - perpendicularDirectionInt.y, GridPoint.z);
+            SetTileToOccupied(adjacentPoint);
+
+            adjacentPoint = new Vector3Int(GridPoint.x - directionInt.x + perpendicularDirectionInt.x, GridPoint.y + perpendicularDirectionInt.y - directionInt.y, GridPoint.z);
+            SetTileToOccupied(adjacentPoint);
+            adjacentPoint = new Vector3Int(GridPoint.x - directionInt.x - perpendicularDirectionInt.x, GridPoint.y - perpendicularDirectionInt.y - directionInt.y, GridPoint.z);
+            SetTileToOccupied(adjacentPoint);
+
+            adjacentPoint = new Vector3Int(GridPoint.x + perpendicularDirectionInt.x + directionInt.x, GridPoint.y + perpendicularDirectionInt.y + directionInt.y, GridPoint.z);
+            SetTileToOccupied(adjacentPoint);
+            adjacentPoint = new Vector3Int(GridPoint.x - perpendicularDirectionInt.x + directionInt.x, GridPoint.y - perpendicularDirectionInt.y + directionInt.y, GridPoint.z);
+            SetTileToOccupied(adjacentPoint);
+
+            adjacentPoint = new Vector3Int(GridPoint.x + (perpendicularDirectionInt.x * 2) + directionInt.x, GridPoint.y + (perpendicularDirectionInt.y * 2) + directionInt.y, GridPoint.z);
+            SetTileToOccupied(adjacentPoint);
+            adjacentPoint = new Vector3Int(GridPoint.x - (perpendicularDirectionInt.x * 2) + directionInt.x, GridPoint.y - (perpendicularDirectionInt.y * 2) + directionInt.y, GridPoint.z);
+            SetTileToOccupied(adjacentPoint);
+        }
+    }
+
+    private void SetTileToOccupied(Vector3Int adjacentPoint)
+    {
+        if (GridManager.instance.GridDataMap.TryGetValue(adjacentPoint, out TileData tileData))
+        {
+            if (tileData.occupied) return;
+            tileData.walkable = false;
+            tileData.occupied = true;
+            GridManager.instance.GridDataMap[adjacentPoint] = tileData;
+            storedOccupiedGrids.Add(adjacentPoint);
+        }
+    }
+
+    private void ResetPathFindingGridNodes()
+    {
+        foreach (Vector3Int occupiedGrid in storedOccupiedGrids)
+        {
+            if (GridManager.instance.GridDataMap.TryGetValue(occupiedGrid, out TileData tileData))
+            {
+                tileData.walkable = true;
+                tileData.occupied = false;
+                GridManager.instance.GridDataMap[occupiedGrid] = tileData;
+            }
+        }
+        storedOccupiedGrids.Clear();
+    }
+
+    private Vector2 GetClosestPointToMouse(Vector2 mousePos)
+    {
+        // get closest Track Point OR Station Point to mouse position
+        Vector2 closestPoint = Vector2.zero;
+        float closestDistance = Mathf.Infinity;
+
+        if (TrackManager.Instance.TrackDataMap.Count > 0)
+        {
+            foreach (Vector2 point in TrackManager.Instance.TrackDataMap.Keys)
+            {
+                float distance = Vector2.Distance(mousePos, point);
+                if (distance > selectionRadius) continue;
+                if (distance < closestDistance)
+                {
+                    closestDistance = distance;
+                    closestPoint = point;
+                }
+            }
+        }
+        if (StationManager.Instance.StationDataMap.Count > 0)
+        {
+            foreach (Vector2 point in StationManager.Instance.StationDataMap.Keys)
+            {
+                float distance = Vector2.Distance(mousePos, point);
+                if (distance > selectionRadius) continue;
+                if (distance < closestDistance)
+                {
+                    closestDistance = distance;
+                    closestPoint = point;
+                }
+            }
+        }
+        return closestPoint;
+    }
+
+    private float GetAngleBetweenPoints(Vector2 from, Vector2 to)
+    {
+        Vector2 direction = to - from;
+        return Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg;
+    }
+
+    private void MakeFinalPath(Vector2 beginPoint, float beginrotation, Vector2 endPoint, float endrotation, bool hasRotation, bool forceBuild)
+    {
+        makeFinalPath = true;
+        BuildTrack(beginPoint, beginrotation, endPoint, endrotation, hasRotation, forceBuild);
+    }
+
+    private void DrawPrefabLine(Vector2 beginPoint, float direction)
+    {
+        LineRenderer LineRenderer = LineRendererGameObject.GetComponent<LineRenderer>();
+
+        Vector2 directionVector = new Vector2(Mathf.Cos(direction * Mathf.Deg2Rad), Mathf.Sin(direction * Mathf.Deg2Rad)).normalized;
+
+        Vector2 perpendicularDirection = new Vector2(-directionVector.y, directionVector.x).normalized;
+
+        Vector3[] linePositions = new Vector3[4];
+        linePositions[0] = beginPoint - (perpendicularDirection * 0.5f);
+        linePositions[1] = beginPoint + (perpendicularDirection * 0.5f);
+        linePositions[2] = beginPoint;
+        linePositions[3] = beginPoint + (directionVector * 1f);
+
+        LineRenderer.positionCount = linePositions.Length;
+        LineRenderer.SetPositions(linePositions);
+    }
+
+    private bool AllowedToBuild(Vector2 beginPoint, Vector2 endPoint)
+    {
+        // check if begin point and end point are even in gridmanager and check if they are occupied
+        if (!GridManager.instance.GridDataMap.ContainsKey(GridManager.instance.grid.WorldToCell(beginPoint)) || !GridManager.instance.GridDataMap.ContainsKey(GridManager.instance.grid.WorldToCell(endPoint)) || beginPoint == Vector2.zero || endPoint == Vector2.zero)
+        {
+            return false;
+        }else if (GridManager.instance.GridDataMap[GridManager.instance.grid.WorldToCell(endPoint)].occupied)
+        {
+            return false;
+        }
+        else
+        {
+            return true;
+        }
+    }
+
+    void OnDrawGizmos()
+    {
+        if (!Enabled) return;
+
+        Gizmos.color = Color.red;
+        Gizmos.DrawWireSphere(debugMousePos, selectionRadius);
+
+        if (path != null)
+        {
+            Gizmos.color = Color.green;
+            for (int i = 0; i < path.Length - 1; i++)
+            {
+                Gizmos.DrawLine(path[i], path[i + 1]);
+            }
+        }
+
+        if (selectedPoint.position != null)
+        {
+            Gizmos.color = Color.yellow;
+            Gizmos.DrawSphere(selectedPoint.position, 0.2f);
+        }
+        if (endSelecedPoint.position != null)
+        {
+            Gizmos.color = Color.blue;
+            Gizmos.DrawSphere(endSelecedPoint.position, 0.2f);
+        }
+    }
+}
