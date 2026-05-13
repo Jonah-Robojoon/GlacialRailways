@@ -115,11 +115,6 @@ public class TrackManager : MonoBehaviour
         lineRenderer.SetPosition(1, new Vector3(end.x, end.y, 0));
     }
 
-    private void AddVisualTrack(Vector2 position, TrackData trackData)
-    {
-
-    }
-
     private void OnDrawGizmos()
     {
         if (!DebugMode) return;

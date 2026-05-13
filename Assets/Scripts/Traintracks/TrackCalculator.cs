@@ -73,7 +73,14 @@ public class TrackCalculator : MonoBehaviour
         }
         else if (trackData.connections.Count == 1)
         {
-            return Type.straight;
+            if (trackData.rotation == 45 || trackData.rotation == 135 || trackData.rotation == 225 || trackData.rotation == 315)
+            {
+                return Type.diagonal;
+            }
+            else
+            {
+                return Type.straight;
+            }
         }
         else
         {
@@ -182,7 +189,7 @@ public class TrackCalculator : MonoBehaviour
                 artPrefabToInstantiate = StraightArtTrackPrefab;
                 break;
         }
-
+    
         if (type == TrackCalculator.Type.curve && flippedCurve)
         {
             prefabToInstantiate = CurvedFTrackPrefab;

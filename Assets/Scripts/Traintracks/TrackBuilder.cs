@@ -28,13 +28,16 @@ public class TrackBuilder : MonoBehaviour
 
     void Update()
     {
+        LineRenderer lineRenderer = GetComponent<LineRenderer>();
         if (!Enabled)
-        {
+        {   
             LineRendererGameObject.SetActive(false);
+            lineRenderer.enabled = false;
             return;
         } else
         {
             LineRendererGameObject.SetActive(true);
+            lineRenderer.enabled = true;
         }
         Vector3 MouseScreenPos = Mouse.current.position.ReadValue();
         Vector2 MousePos = Camera.main.ScreenToWorldPoint(MouseScreenPos);
@@ -82,7 +85,7 @@ public class TrackBuilder : MonoBehaviour
                 }
                 TrackCalculator.Instance.AddTrack(selectedPoint.position, trackData);
 
-                for (int i = 0; i < newPath.Length - 1; i++)
+                for (int i = 0; i < newPath.Length; i++)
                 {
                     Vector2 from;
 
@@ -96,19 +99,28 @@ public class TrackBuilder : MonoBehaviour
                     }
 
 
-                    Vector2 current = newPath[i];
-                    Vector2 to = newPath[i + 1];
-                    angle = GetAngleBetweenPoints(current, to);
-                    trackData = new TrackData { connections = new List<Vector2> { from, to }, rotation = angle, position = current };
-                    if (StationManager.Instance.StationDataMap.ContainsKey(current))
+                    if (i == newPath.Length - 1)
                     {
-                        trackData.isStation = true;
+                        Vector2 current = newPath[i];
+                        trackData = new TrackData { connections = new List<Vector2> { from}, rotation = angle, position = current };
+                        if (StationManager.Instance.StationDataMap.ContainsKey(current))
+                        {
+                            trackData.isStation = true;
+                        }
+                        TrackCalculator.Instance.AddTrack(current, trackData);
                     }
-                    TrackCalculator.Instance.AddTrack(current, trackData);
-                }
-                if (endSelecedPoint.position != Vector2.zero)
-                {
-                    TrackCalculator.Instance.AddTrack(endSelecedPoint.position, new TrackData { connections = new List<Vector2> { path[path.Length - 2] }, rotation = endSelecedPoint.rotation, position = endSelecedPoint.position, isStation = StationManager.Instance.StationDataMap.ContainsKey(endSelecedPoint.position) });
+                    else
+                    {
+                        Vector2 current = newPath[i];
+                        Vector2 to = newPath[i + 1];
+                        angle = GetAngleBetweenPoints(current, to);
+                        trackData = new TrackData { connections = new List<Vector2> { from, to }, rotation = angle, position = current };
+                        if (StationManager.Instance.StationDataMap.ContainsKey(current))
+                        {
+                            trackData.isStation = true;
+                        }
+                        TrackCalculator.Instance.AddTrack(current, trackData);
+                    }
                 }
             }
         }
