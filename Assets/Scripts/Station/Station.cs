@@ -16,6 +16,7 @@ public class Station : MonoBehaviour
         {
             angle = transform.rotation.eulerAngles.z,
             position = transform.position,
+            StationName = StationName,
         };
         StationManager.Instance.AddStation(transform.position, stationData);
     }

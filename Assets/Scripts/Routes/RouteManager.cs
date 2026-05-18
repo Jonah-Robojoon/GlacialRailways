@@ -29,7 +29,7 @@ public class RouteManager : MonoBehaviour
     public Dictionary<int, RouteData> routes = new Dictionary<int, RouteData>();
     public static RouteManager instance;
 
-    private int routeIDCounter = 0;
+    private int routeIDCounter = -1;
 
     private void Awake()
     {
@@ -38,23 +38,47 @@ public class RouteManager : MonoBehaviour
 
     private void Update()
     {
-        if (Keyboard.current.rKey.wasPressedThisFrame)
+        //if (Keyboard.current.rKey.wasPressedThisFrame)
+        //{
+        //    int ID = AddRoute();
+        //    RecalculateRoute(stationList, 1);
+        //}
+        //if (Keyboard.current.fKey.wasPressedThisFrame)
+        //{
+        //    int ID = AddRoute();
+        //    RecalculateRoute(stationList2, 2);
+        //}
+    }
+
+    public void AddStationToRoute(int routeID, Station station, float exitAngle)
+    {
+        if(routes.TryGetValue(routeID, out RouteData route))
         {
-            int ID = AddRoute();
-            RecalculateRoute(stationList, 1);
-        }
-        if (Keyboard.current.fKey.wasPressedThisFrame)
-        {
-            int ID = AddRoute();
-            RecalculateRoute(stationList2, 2);
+            route.SubRoutes.Add(new SubRouteData
+            {
+                startStation = station.transform.position,
+                endStation = station.transform.position,
+                waypoints = new List<Vector2> { station.transform.position },
+                startExitAngle = exitAngle,
+                endEntryAngle = exitAngle
+            });
         }
     }
 
-    public void RecalculateRoute(List<RouteInfoData> inputStationPoints, int stationID)
+    public void RecalculateRoute(int stationID)
     {
-        Debug.Log($"Recalculating route for station ID {stationID} with station points: {string.Join(" -> ", inputStationPoints)}");
         List<RouteInfoData> StationPoints = new List<RouteInfoData>();
-        StationPoints.AddRange(inputStationPoints);
+        //StationPoints.AddRange(inputStationPoints);
+
+        RouteData route = routes[stationID];
+        foreach (var subRoute in route.SubRoutes)
+        {
+            StationPoints.Add(new RouteInfoData
+            {
+                station = subRoute.startStation,
+                exitAngle = subRoute.startExitAngle
+            });
+        }
 
         if (StationPoints.Count < 2) return; // Need at least 2 stations to form a route
         if (!routes.ContainsKey(stationID)) return; // Need station to alreaddy exist
@@ -452,6 +476,18 @@ public class RouteManager : MonoBehaviour
         else
         {
             Debug.LogError($"Route ID {RouteID} not found. Cannot add Train ID {TrainID}.");
+        }
+    }
+
+    public string GetRouteName(int ID)
+    {
+        if (routes.TryGetValue(ID, out RouteData route))
+        {
+            return route.name;
+        }
+        else
+        {
+            return "Route" + ID;
         }
     }
 
