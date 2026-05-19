@@ -10,7 +10,7 @@ public class TrackBuilder : MonoBehaviour
 {
     Vector3[] path;
 
-    [SerializeField] private bool Enabled = true;
+    public bool Active = true;
 
     [SerializeField] private float selectionRadius = 1f;
     [SerializeField] private GameObject LineRendererGameObject;
@@ -26,10 +26,24 @@ public class TrackBuilder : MonoBehaviour
 
     private bool makeFinalPath = false;
 
+    public static TrackBuilder instance;
+
+    void Awake()
+    {
+        if (instance != null && instance != this)
+        {
+            Destroy(this.gameObject);
+        }
+        else
+        {
+            instance = this;
+        }
+    }
+
     void Update()
     {
         LineRenderer lineRenderer = GetComponent<LineRenderer>();
-        if (!Enabled)
+        if (!Active)
         {   
             LineRendererGameObject.SetActive(false);
             lineRenderer.enabled = false;
@@ -439,7 +453,7 @@ public class TrackBuilder : MonoBehaviour
 
     void OnDrawGizmos()
     {
-        if (!Enabled) return;
+        if (!Active) return;
 
         Gizmos.color = Color.red;
         Gizmos.DrawWireSphere(debugMousePos, selectionRadius);
