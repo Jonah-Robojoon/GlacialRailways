@@ -79,6 +79,27 @@ public class Storage : MonoBehaviour
         }
         Debug.LogWarning("Resource not found in storage.");
     }
+    public void RemoveTrainResource(ResourceScript resource, int amount)
+    {
+        for (int i = 0; i < ResourceSlots.Length; i++)
+        {
+            if (ResourceSlots[i] != null && ResourceSlots[i].resource == resource)
+            {
+                ResourceSlots[i].amount -= amount;
+                if (ResourceSlots[i].amount < 0)
+                {
+                    Debug.LogWarning("how did it set lower than zero Bug!");
+                    ResourceSlots[i].amount = 0;
+                }
+                if (ResourceSlots[i].amount == 0)
+                {
+                    ResourceSlots[i] = null; // Clear the slot if the amount reaches zero
+                }
+                return;
+            }
+        }
+        Debug.LogWarning("Resource not found in storage.");
+    }
     public void InitialiseResource(ResourceScript resource, int slotsToReserve)
     {
         int reservedCount = 0;
