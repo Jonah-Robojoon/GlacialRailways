@@ -28,7 +28,7 @@ public class Resourcemapmaker : MonoBehaviour
     }
     void Start()
     {
-        LoadOreData();
+       // LoadOreData();
     }
     void Update()
     {
