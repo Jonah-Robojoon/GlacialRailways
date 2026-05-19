@@ -6,7 +6,7 @@ using UnityEngine.InputSystem;
 
 public class Storage : MonoBehaviour
 {
-    public ResourceAmount[] ResourceSlots;
+    private ResourceAmount[] ResourceSlots;
 
     private void Update()
     {
@@ -48,6 +48,15 @@ public class Storage : MonoBehaviour
             if (ResourceSlots[i] != null && ResourceSlots[i].resource == resource)
             {
                 ResourceSlots[i].amount += amount;
+                Debug.Log("Added " + amount + " of " + resource.resourceName + ResourceSlots[i].amount);
+                return;
+            }
+        }
+        for (int i = 0; i < ResourceSlots.Length; i++)
+        {
+            if (ResourceSlots[i] == null)
+            {
+                ResourceSlots[i] = new ResourceAmount { resource = resource, amount = amount };
                 return;
             }
         }
@@ -64,6 +73,27 @@ public class Storage : MonoBehaviour
                 {
                     Debug.LogWarning("how did it set lower than zero Bug!");
                     ResourceSlots[i].amount = 0;
+                }
+                return;
+            }
+        }
+        Debug.LogWarning("Resource not found in storage.");
+    }
+    public void RemoveTrainResource(ResourceScript resource, int amount)
+    {
+        for (int i = 0; i < ResourceSlots.Length; i++)
+        {
+            if (ResourceSlots[i] != null && ResourceSlots[i].resource == resource)
+            {
+                ResourceSlots[i].amount -= amount;
+                if (ResourceSlots[i].amount < 0)
+                {
+                    Debug.LogWarning("how did it set lower than zero Bug!");
+                    ResourceSlots[i].amount = 0;
+                }
+                if (ResourceSlots[i].amount == 0)
+                {
+                    ResourceSlots[i] = null; // Clear the slot if the amount reaches zero
                 }
                 return;
             }
@@ -93,9 +123,8 @@ public class Storage : MonoBehaviour
         if (ResourceSlots == null)
         {
             ResourceSlots = new ResourceAmount[maxStorageSlots];
-
         }
-        else if (ResourceSlots.Length > maxStorageSlots)
+        else if (ResourceSlots.Length != maxStorageSlots) 
         {
             Array.Resize(ref ResourceSlots, maxStorageSlots);
         }

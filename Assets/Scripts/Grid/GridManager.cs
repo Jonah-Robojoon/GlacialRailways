@@ -132,6 +132,7 @@ public class GridManager : MonoBehaviour
     {
         foreach (var kvp in resourceBakingAsset.ResourceBakingMap)
         {
+            Debug.Log($"Setting ore at position: {kvp.Vertor3Tilepos[0]}, {kvp.Vertor3Tilepos[1]}, {kvp.Vertor3Tilepos[2]} with ResourceID: {kvp.ResourceID} and Spawnrate: {kvp.Spawnrate}");
             Vector3Int tilePos = new Vector3Int(kvp.Vertor3Tilepos[0], kvp.Vertor3Tilepos[1], kvp.Vertor3Tilepos[2]);
             ResourceAmount resourceData = new ResourceAmount { resource = ResourceManager.Instance.GetResourceByName(kvp.ResourceID), amount = OreRange(kvp.Spawnrate) };
             UnderGround[tilePos] = resourceData;
@@ -165,14 +166,15 @@ public class GridManager : MonoBehaviour
     }
 
 
-    //void OnDrawGizmos()
-    //{
-    //    if (GridDataMap == null) return;
-    //    foreach (var tile in GridDataMap.Values)
-    //    {
-    //        Gizmos.color = tile.walkable ? Color.green : Color.red;
-    //        Gizmos.DrawCube(tile.worldPosition, grid.cellSize * 0.3f);
-    //    }
-    //}
+    void OnDrawGizmos()
+    {
+
+        foreach (var key in UnderGround)
+        {
+            Vector3 worldPos = grid.GetCellCenterWorld(key.Key);
+            Gizmos.color = Color.red;
+            Gizmos.DrawSphere(worldPos, 0.2f);
+        }
+    }
 
 }

@@ -5,7 +5,7 @@ using UnityEngine.InputSystem;
 
 public class Resourcemapmaker : MonoBehaviour
 {
-
+    public bool IsActive = false;
 
     [SerializeField]private ResourceBakingAsset ResourceBakingAsset;
     [SerializeField]private ResourceScript SelectedResource;
@@ -28,25 +28,28 @@ public class Resourcemapmaker : MonoBehaviour
     }
     void Start()
     {
-        LoadOreData();
+       // LoadOreData();
     }
     void Update()
     {
-        if (Mouse.current.leftButton.wasPressedThisFrame)
+        if (IsActive == true)
         {
-            OnClickIncrease();
-        }
-        if (Mouse.current.rightButton.wasPressedThisFrame)
-        {
-            OnClicklower();
-        }
-        if (Keyboard.current.sKey.wasPressedThisFrame)
-        {
-            SaveOreData();
-        }
-        if (Keyboard.current.bKey.wasPressedThisFrame)
-        {
-            BakeToAsset(ResourceBakingAsset);
+            if (Mouse.current.leftButton.wasPressedThisFrame)
+            {
+                OnClickIncrease();
+            }
+            if (Mouse.current.rightButton.wasPressedThisFrame)
+            {
+                OnClicklower();
+            }
+            if (Keyboard.current.sKey.wasPressedThisFrame)
+            {
+                SaveOreData();
+            }
+            if (Keyboard.current.bKey.wasPressedThisFrame)
+            {
+                BakeToAsset(ResourceBakingAsset);
+            }
         }
     }
     private void OnClickIncrease()
