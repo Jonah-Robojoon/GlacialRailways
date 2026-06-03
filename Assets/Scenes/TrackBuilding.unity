@@ -4764,7 +4764,7 @@ Transform:
   m_GameObject: {fileID: 1026170280}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -1.75, y: -3.25, z: 0}
+  m_LocalPosition: {x: -5.25, y: -1.25, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -7438,7 +7438,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 1, y: 1}
   m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: -5.8999634, y: -25.47998}
+  m_AnchoredPosition: {x: -5.8999023, y: -25.47998}
   m_SizeDelta: {x: 30, y: 30}
   m_Pivot: {x: 1, y: 1}
 --- !u!114 &1662270010
@@ -9666,6 +9666,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TrainManager
   nextTrainId: -1
+  trainPrefab: {fileID: 4073122432734627288, guid: d8468bdd64cbbef4f91303e0db9a5791, type: 3}
 --- !u!224 &1860128857 stripped
 RectTransform:
   m_CorrespondingSourceObject: {fileID: 4346906962819564612, guid: 4c431de62176e044891dd6fbf2dc3e07, type: 3}
