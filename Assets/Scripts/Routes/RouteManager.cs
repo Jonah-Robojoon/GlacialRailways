@@ -495,6 +495,32 @@ public class RouteManager : MonoBehaviour
     {
         return routes[RouteID].SubRoutes;
     }
+
+    public List<ResourceAmount> GetResourceToTake(int routeID, Vector2 Station)
+    {
+        RouteData route = routes[routeID];
+        foreach (var subRoute in route.SubRoutes)
+        {
+            if (subRoute.endStation == Station)
+            {
+                return subRoute.resourceTake;
+            }
+        }
+        return new List<ResourceAmount>();
+    }
+
+    public List<ResourceAmount> GetResourceToGive(int routeID, Vector2 Station)
+    {
+        RouteData route = routes[routeID];
+        foreach (var subRoute in route.SubRoutes)
+        {
+            if (subRoute.endStation == Station)
+            {
+                return subRoute.resourceGive;
+            }
+        }
+        return new List<ResourceAmount>();
+    }
     private void OnDrawGizmos()
     {
 

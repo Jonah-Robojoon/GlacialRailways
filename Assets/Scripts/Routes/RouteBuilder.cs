@@ -50,7 +50,7 @@ public class RouteBuilder : MonoBehaviour
         //get closest station
         Station closestStation = null;
         float closestDistance = Mathf.Infinity;
-        foreach (Station station in StationManager.Instance.Stations)
+        foreach (Station station in StationManager.Instance.Stations.Values)
         {
             float distance = Vector2.Distance(MousePos, station.transform.position);
             if (distance < closestDistance && distance <= selectionRadius)

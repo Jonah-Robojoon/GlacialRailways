@@ -4,13 +4,13 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.Windows;
 
-public class Extractor : MonoBehaviour
+public class StationProcesser : MonoBehaviour
 {
     [SerializeField] private BuildingPrefab _buildingPrefab;
 
 
-    [SerializeField] private Storage _storage;
-    [SerializeField] private Storage _ghostStorage;
+    public Storage _storage;
+    public Storage _ghostStorage;
 
 
     private List<Vector3Int> orePositions = new List<Vector3Int>();

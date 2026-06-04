@@ -7,7 +7,7 @@ public class StationManager : MonoBehaviour
 {
     public static StationManager Instance;
 
-    public List<Station> Stations = new List<Station>();
+    public Dictionary<Vector2, Station> Stations = new Dictionary<Vector2, Station>();
     public Dictionary<Vector2, StationData> StationDataMap = new Dictionary<Vector2, StationData>();
 
     private float _selectionRadius = 1f;
@@ -57,7 +57,7 @@ public class StationManager : MonoBehaviour
     }
     public void addStationScript(Station station)
     {
-        Stations.Add(station);
+        Stations.Add(station.transform.position, station);
         //TrackManager.instance.AddStation(station.transform.position, station.StationName);
     }
 

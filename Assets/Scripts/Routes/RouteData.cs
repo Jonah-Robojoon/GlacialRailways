@@ -16,6 +16,9 @@ public struct SubRouteData
     public Vector2 startStation;
     public Vector2 endStation;
 
+    public List<ResourceAmount> resourceTake;
+    public List<ResourceAmount> resourceGive;
+
     public float startExitAngle;
     public float endEntryAngle;
 }
