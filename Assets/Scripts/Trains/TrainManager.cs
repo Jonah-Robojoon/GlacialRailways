@@ -6,8 +6,10 @@ using UnityEngine.InputSystem;
 public class TrainManager : MonoBehaviour
 {
     public Dictionary<int, TrainData> trainDataMap = new Dictionary<int, TrainData>();
+    private Dictionary<int, GameObject> trainObjects = new Dictionary<int, GameObject>();
 
     [SerializeField] private int nextTrainId = -1;
+    [SerializeField] private GameObject trainPrefab;
 
     public static TrainManager instance;
 
@@ -27,7 +29,7 @@ public class TrainManager : MonoBehaviour
     {
         if (Keyboard.current.tKey.wasPressedThisFrame)
         {
-            AddTrain(1);
+            AddTrain(0);
         }
 
         if (Keyboard.current.gKey.wasPressedThisFrame)
@@ -44,6 +46,9 @@ public class TrainManager : MonoBehaviour
         nextTrainId++;
 
         TrainData newTrain = new TrainData { ID = nextTrainId };
+        GameObject train = Instantiate(trainPrefab, newTrain.currentPosition, Quaternion.identity);
+        train.name = nextTrainId.ToString();
+        trainObjects[nextTrainId] = train;
 
         newTrain.maxSpeed = 2f;
         newTrain.ID = nextTrainId;
@@ -54,7 +59,7 @@ public class TrainManager : MonoBehaviour
 
         UpdateTrainPath(nextTrainId, TrackID);
 
-        RouteManager.instance.AddTrainToRoute(newTrain.ID, 1);
+        RouteManager.instance.AddTrainToRoute(newTrain.ID, TrackID);
     }
 
     private float GetRemainingDistanceToStation(TrainData trainData)
@@ -117,7 +122,7 @@ public class TrainManager : MonoBehaviour
 
                 if (Vector2.Distance(trainDataMap[i].currentPosition, trainDataMap[i].currentDestination) < 0.05f)
                 {
-                    if (trainDataMap[i].currentsubTrackQueue.Count == 0)
+                    if (trainDataMap[i].currentsubTrackQueue.Count == 0)    
                     {
                         trainDataMap[i].waitingTimeAtStation = 3f;
                         trainDataMap[i].speed = 0f;
@@ -141,6 +146,7 @@ public class TrainManager : MonoBehaviour
                 else if (trainDataMap[i].currentDestination != null)
                 {
                     trainDataMap[i].currentPosition = Vector2.MoveTowards(trainDataMap[i].currentPosition, trainDataMap[i].currentDestination, trainDataMap[i].speed * Time.deltaTime);
+                    trainObjects[i].transform.position = trainDataMap[i].currentPosition;
                 }
             }
         }

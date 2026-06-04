@@ -1,4 +1,5 @@
 using System.Xml.Serialization;
+using UnityEditor.Analytics;
 using UnityEngine;
 
 public class RouteUIManager : MonoBehaviour
@@ -12,11 +13,12 @@ public class RouteUIManager : MonoBehaviour
     [SerializeField] private GameObject itemContainer;
 
     [SerializeField] private GameObject routeBuilderUI;
+    [SerializeField] private GameObject routePlannerUI;
 
     public int currentSelectedRouteID;
     public int currentSelectedStationID;
 
-    static public RouteUIManager instance;
+    public static RouteUIManager instance;
 
     void Awake()
     {
@@ -29,12 +31,21 @@ public class RouteUIManager : MonoBehaviour
             Destroy(gameObject);
         }
     }
+
+    public void DisableUI()
+    {
+        routePlannerUI.gameObject.SetActive(false);
+    }
+    public void EnableUI()
+    {
+        routePlannerUI.gameObject.SetActive(true);
+    }
     public void AddRoute()
     {
         int routeID = RouteManager.instance.AddRoute();
 
 
-        GameObject newRouteButton = Instantiate(routeButtonPrefab, transform);
+        GameObject newRouteButton = Instantiate(routeButtonPrefab, routePlannerUI.transform);
         newRouteButton.transform.SetParent(routeContainer);
         newRouteButton.GetComponent<RouteButton>().UpdateData(routeID);
 
@@ -44,7 +55,7 @@ public class RouteUIManager : MonoBehaviour
 
     public void AddStations()
     {
-        gameObject.SetActive(false);
+        routePlannerUI.gameObject.SetActive(false);
         RouteBuilder.instance.currentRouteID = currentSelectedRouteID;
         RouteBuilder.instance.Enabled = true;
         routeBuilderUI.SetActive(true);
@@ -54,7 +65,7 @@ public class RouteUIManager : MonoBehaviour
     {
         RouteBuilder.instance.Enabled = false;
         routeBuilderUI.SetActive(false);
-        gameObject.SetActive(true);
+        routePlannerUI.gameObject.SetActive(true);
         UpdateStationContainer();
     }
 
@@ -79,7 +90,7 @@ public class RouteUIManager : MonoBehaviour
             {
                 StationData station = StationManager.Instance.StationDataMap[SubRoutes.startStation];
 
-                GameObject newItemButton = Instantiate(stationButtonPrefab, transform);
+                GameObject newItemButton = Instantiate(stationButtonPrefab, routePlannerUI.transform);
                 newItemButton.transform.SetParent(stationContainer.transform);
                 newItemButton.GetComponent<StationButton>().UpdateData(SubRoutes.startStation, station.StationName);
             }

@@ -10,7 +10,7 @@ public class TrackBuilder : MonoBehaviour
 {
     Vector3[] path;
 
-    [SerializeField] private bool Enabled = true;
+    public bool Active = true;
 
     [SerializeField] private float selectionRadius = 1f;
     [SerializeField] private GameObject LineRendererGameObject;
@@ -26,10 +26,24 @@ public class TrackBuilder : MonoBehaviour
 
     private bool makeFinalPath = false;
 
+    public static TrackBuilder instance;
+
+    void Awake()
+    {
+        if (instance != null && instance != this)
+        {
+            Destroy(this.gameObject);
+        }
+        else
+        {
+            instance = this;
+        }
+    }
+
     void Update()
     {
         LineRenderer lineRenderer = GetComponent<LineRenderer>();
-        if (!Enabled)
+        if (!Active)
         {   
             LineRendererGameObject.SetActive(false);
             lineRenderer.enabled = false;
@@ -46,8 +60,7 @@ public class TrackBuilder : MonoBehaviour
         TryToSelectPoints(MousePos);
         if (selectedPoint.position != Vector2.zero && endSelecedPoint.position != Vector2.zero)
         {
-            float endRotation = GetEndRotationBasedOnMouseCurser(endSelecedPoint.rotation, MousePos);
-            BuildTrack(selectedPoint.position, selectedPoint.rotation, endSelecedPoint.position, endRotation, true, false);
+            BuildTrack(selectedPoint.position, selectedPoint.rotation, endSelecedPoint.position, endSelecedPoint.rotation, true, false);
         }
         else if (AllowedToBuild(selectedPoint.position, MousePos))
         {
@@ -58,8 +71,7 @@ public class TrackBuilder : MonoBehaviour
         {
             if (selectedPoint.position != Vector2.zero && endSelecedPoint.position != Vector2.zero)
             {
-                float endRotation = GetEndRotationBasedOnMouseCurser(endSelecedPoint.rotation, MousePos);
-                MakeFinalPath(selectedPoint.position, selectedPoint.rotation, endSelecedPoint.position, endRotation, true, true);
+                MakeFinalPath(selectedPoint.position, selectedPoint.rotation, endSelecedPoint.position, endSelecedPoint.rotation, true, true);
             }
             else if (AllowedToBuild(selectedPoint.position, MousePos))
             {
@@ -135,49 +147,76 @@ public class TrackBuilder : MonoBehaviour
 
     void TryToSelectPoints(Vector2 mousePos)
     {
-        Vector2 closestPoint = GetClosestPointToMouse(mousePos);
+        float closestPointTrackAngle = 0;
+        Vector2 trackPoint;
+        Vector2 closestPoint = GetClosestPointToMouse(mousePos, out closestPointTrackAngle, out trackPoint);
         TrackData trackData;
         StationData stationData;
 
         float closestPointAngle = 0f;
 
-        if (TrackManager.Instance.TrackDataMap.TryGetValue(closestPoint, out trackData))
+        if (StationManager.Instance.StationDataMap.TryGetValue(trackPoint, out stationData))
         {
-            closestPointAngle = trackData.rotation;
-        }
-        else if (StationManager.Instance.StationDataMap.TryGetValue(closestPoint, out stationData))
+            closestPointAngle = GetEndRotationBasedOnMouseCurser(stationData.position, stationData.angle, mousePos);
+        }   
+        else if (TrackManager.Instance.TrackDataMap.TryGetValue(trackPoint, out trackData))
         {
-            closestPointAngle = stationData.angle;
+            closestPointAngle = closestPointTrackAngle;
         }
 
-            endSelecedPoint = new SelectedPoint { position = closestPoint, rotation = closestPointAngle };
-        float endRotation = GetEndRotationBasedOnMouseCurser(endSelecedPoint.rotation, mousePos);
-        DrawPrefabLine(closestPoint, endRotation);
+        Debug.Log(closestPointAngle);
+
+        Vector2 endPos = Vector2.zero;
+        if (closestPoint != Vector2.zero)
+        {
+            Vector2 direction = Quaternion.Euler(0, 0, closestPointAngle) * Vector2.right;
+            if (!StationManager.Instance.StationDataMap.TryGetValue(trackPoint, out stationData))
+            {
+                endPos = closestPoint + (direction * 0.26f);
+            }
+            else
+            {
+                endPos = closestPoint;
+            }
+
+            // Snap to grid center
+            if (GridManager.instance != null && GridManager.instance.grid != null)
+            {
+                Vector3Int cellPosition = GridManager.instance.grid.WorldToCell(endPos);
+                endPos = GridManager.instance.grid.GetCellCenterWorld(cellPosition);
+            }
+        }
+
+        endSelecedPoint = new SelectedPoint { position = endPos, rotation = closestPointAngle };
+        float endRotation = GetEndRotationBasedOnMouseCurser(endSelecedPoint.position, endSelecedPoint.rotation, mousePos);
+        Debug.Log("SelectedPoint: " + closestPoint + "  placementPoint: " + endPos);
+        DrawPrefabLine(closestPoint, closestPointAngle);
 
         if (Mouse.current.leftButton.wasPressedThisFrame)
         {
-            closestPoint = GetClosestPointToMouse(mousePos);
+            closestPoint = GetClosestPointToMouse(mousePos, out closestPointTrackAngle, out trackPoint);
 
-            if (TrackManager.Instance.TrackDataMap.TryGetValue(closestPoint, out trackData))
+
+            if (StationManager.Instance.StationDataMap.TryGetValue(trackPoint, out stationData))
             {
-                closestPointAngle = trackData.rotation;
+                closestPointAngle = GetEndRotationBasedOnMouseCurser(stationData.position, stationData.angle, mousePos);
             }
-            else if (StationManager.Instance.StationDataMap.TryGetValue(closestPoint, out stationData))
+            else if (TrackManager.Instance.TrackDataMap.TryGetValue(trackPoint, out trackData))
             {
-                closestPointAngle = stationData.angle;
+                closestPointAngle = closestPointTrackAngle;
             }
 
-            float startRotation = GetEndRotationBasedOnMouseCurser(endSelecedPoint.rotation, mousePos);
-            selectedPoint = new SelectedPoint { position = closestPoint, rotation = startRotation };
+            float startRotation = GetEndRotationBasedOnMouseCurser(endSelecedPoint.position, endSelecedPoint.rotation, mousePos);
+            selectedPoint = new SelectedPoint { position = endPos, rotation = closestPointAngle };
         }
     }
 
-    private float GetEndRotationBasedOnMouseCurser(float rotation, Vector2 mousePos)
+    private float GetEndRotationBasedOnMouseCurser(Vector2 startPos, float rotation, Vector2 mousePos)
     {
         float endRotation = rotation;
 
         Vector2 forward = new Vector2(Mathf.Cos(endRotation * Mathf.Deg2Rad), Mathf.Sin(endRotation * Mathf.Deg2Rad)).normalized;
-        Vector2 toMouse = (mousePos - endSelecedPoint.position).normalized;
+        Vector2 toMouse = (mousePos - startPos).normalized;
 
         float dot = Vector2.Dot(forward, toMouse);
 
@@ -356,11 +395,14 @@ public class TrackBuilder : MonoBehaviour
         storedOccupiedGrids.Clear();
     }
 
-    private Vector2 GetClosestPointToMouse(Vector2 mousePos)
+    private Vector2 GetClosestPointToMouse(Vector2 mousePos, out float closestPointangle, out Vector2 trackPoint)
     {
         // get closest Track Point OR Station Point to mouse position
+        Vector2 closestTrackPoint = Vector2.zero;
         Vector2 closestPoint = Vector2.zero;
         float closestDistance = Mathf.Infinity;
+        float currentClosestPointangle = 0f;
+        trackPoint = mousePos;
 
         if (TrackManager.Instance.TrackDataMap.Count > 0)
         {
@@ -371,7 +413,26 @@ public class TrackBuilder : MonoBehaviour
                 if (distance < closestDistance)
                 {
                     closestDistance = distance;
-                    closestPoint = point;
+                    closestTrackPoint = point;
+                }
+            }
+
+            trackPoint = closestTrackPoint;
+            closestDistance = Mathf.Infinity;
+
+            if (TrackManager.Instance.TrackDataMap.TryGetValue(closestTrackPoint, out TrackData track))
+            {
+                foreach(Vector2 point in track.connections)
+                {
+                    Vector2 middlePoint = (closestTrackPoint + point) / 2;
+                    float distance = Vector2.Distance(mousePos, middlePoint);
+                    if (distance < closestDistance)
+                    {
+                        closestDistance = distance;
+                        closestPoint = middlePoint;
+
+                        currentClosestPointangle = GetAngleBetweenPoints(closestTrackPoint, point);
+                    }
                 }
             }
         }
@@ -388,6 +449,7 @@ public class TrackBuilder : MonoBehaviour
                 }
             }
         }
+        closestPointangle = (currentClosestPointangle + 180) % 360;
         return closestPoint;
     }
 
@@ -439,7 +501,7 @@ public class TrackBuilder : MonoBehaviour
 
     void OnDrawGizmos()
     {
-        if (!Enabled) return;
+        if (!Active) return;
 
         Gizmos.color = Color.red;
         Gizmos.DrawWireSphere(debugMousePos, selectionRadius);
