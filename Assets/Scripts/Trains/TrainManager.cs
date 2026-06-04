@@ -34,7 +34,7 @@ public class TrainManager : MonoBehaviour
 
         if (Keyboard.current.gKey.wasPressedThisFrame)
         {
-            AddTrain(2);
+            AddTrain(1);
         }
 
         MoveTrains();
@@ -127,6 +127,11 @@ public class TrainManager : MonoBehaviour
                         trainDataMap[i].waitingTimeAtStation = 3f;
                         trainDataMap[i].speed = 0f;
 
+                        // arrived at station!
+
+                        //TakeItemsFromStation(i);
+
+
                         if (trainDataMap[i].currentstationQueue.Count == 0)
                         {
                             trainDataMap[i].currentstationQueue = new Queue<stationPath>(
@@ -137,6 +142,23 @@ public class TrainManager : MonoBehaviour
                                 subTrackQueue = new Queue<Vector2>(sp.subTrackQueue)
                             })
                             );
+
+                            // take from ghost storage
+                            List<ResourceAmount> ResourceTakeAmount = new List<ResourceAmount>();
+                            ResourceTakeAmount = RouteManager.instance.GetResourceToTake(trainDataMap[i].routeID, trainDataMap[i].stationQueue.Peek().endStation);
+
+                            List<ResourceAmount> ResourceGetAmount = new List<ResourceAmount>();
+                            ResourceGetAmount = RouteManager.instance.GetResourceToGive(trainDataMap[i].routeID, trainDataMap[i].stationQueue.Peek().endStation);
+
+                            foreach (var resource in ResourceTakeAmount)
+                            {
+                                TakeGhostItemsfromStation(i, resource.resource, resource.amount);
+                            }
+
+                            foreach (var resource in ResourceGetAmount)
+                            {
+                                GiveGhostItemsToStation(i, resource.resource, resource.amount);
+                            }
                         }
 
                         trainDataMap[i].currentsubTrackQueue = trainDataMap[i].currentstationQueue.Dequeue().subTrackQueue;
@@ -216,4 +238,29 @@ public class TrainManager : MonoBehaviour
             Gizmos.DrawSphere(trainData.currentPosition, 0.1f);
         }
     }
+
+    void TakeItemsFromStation(int i, ResourceScript resource, int resourceamount)
+    {
+        Vector2 arrivedStation = trainDataMap[i].stationQueue.Peek().endStation;
+        StationManager.Instance.Stations.TryGetValue(arrivedStation, out Station stationData);
+        StationProcesser stationScript = stationData.gameObject.GetComponent<StationProcesser>();
+        //stationScript._storage.
+    }
+
+    void GiveGhostItemsToStation(int i, ResourceScript resource, int resourceamount)
+    {
+        Vector2 arrivedStation = trainDataMap[i].stationQueue.Peek().endStation;
+        StationManager.Instance.Stations.TryGetValue(arrivedStation, out Station stationData);
+        StationProcesser stationScript = stationData.gameObject.GetComponent<StationProcesser>();
+        stationScript._ghostStorage.AddResource(resource, resourceamount);
+    }
+
+    void TakeGhostItemsfromStation(int i, ResourceScript resource, int resourceamount)
+    {
+        Vector2 arrivedStation = trainDataMap[i].stationQueue.Peek().endStation;
+        StationManager.Instance.Stations.TryGetValue(arrivedStation, out Station stationData);
+        StationProcesser stationScript = stationData.gameObject.GetComponent<StationProcesser>();
+        stationScript._ghostStorage.RemoveTrainResource(resource, resourceamount);
+    }
+
 }
