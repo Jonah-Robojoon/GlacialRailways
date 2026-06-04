@@ -313,7 +313,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: Button
+  m_text: Add Station
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -3801,7 +3801,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!224 &717461485
 RectTransform:
   m_ObjectHideFlags: 0
@@ -6785,6 +6785,10 @@ PrefabInstance:
     - target: {fileID: 616483853717831790, guid: f8716cc1d4cdbc3489f8d887d5af1353, type: 3}
       propertyPath: StationName
       value: StationB
+      objectReference: {fileID: 0}
+    - target: {fileID: 2736300085740044636, guid: f8716cc1d4cdbc3489f8d887d5af1353, type: 3}
+      propertyPath: m_SortingOrder
+      value: 274
       objectReference: {fileID: 0}
     - target: {fileID: 5730873054780973783, guid: f8716cc1d4cdbc3489f8d887d5af1353, type: 3}
       propertyPath: m_Name
@@ -11141,6 +11145,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 2736300085740044636, guid: f8716cc1d4cdbc3489f8d887d5af1353, type: 3}
+      propertyPath: m_SortingOrder
+      value: 503
+      objectReference: {fileID: 0}
     - target: {fileID: 5730873054780973783, guid: f8716cc1d4cdbc3489f8d887d5af1353, type: 3}
       propertyPath: m_Name
       value: StationA
