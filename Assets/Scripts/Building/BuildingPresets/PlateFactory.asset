@@ -15,7 +15,9 @@ MonoBehaviour:
   extractor: 0
   inputResources:
   - resource: {fileID: 11400000, guid: ca4d42d549ec024469aa2c4342d5bc87, type: 2}
-    amount: 0
-  outputResources: []
-  productionSpeed: 0
-  baseProductionTime: 0
+    amount: 3
+  outputResources:
+  - resource: {fileID: 11400000, guid: c7c55a671907f344db525440c37c2373, type: 2}
+    amount: 3
+  productionSpeed: 1
+  baseProductionTime: 2

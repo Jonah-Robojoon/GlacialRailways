@@ -514,7 +514,7 @@ public class RouteManager : MonoBehaviour
         RouteData route = routes[routeID];
         foreach (var subRoute in route.SubRoutes)
         {
-            if (subRoute.endStation == Station)
+            if (subRoute.endStation == Station) 
             {
                 return subRoute.resourceGive;
             }
