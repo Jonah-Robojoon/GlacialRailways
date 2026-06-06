@@ -1008,7 +1008,7 @@ MonoBehaviour:
   m_Placeholder: {fileID: 0}
   m_ItemText: {fileID: 1204898111596986122}
   m_ItemImage: {fileID: 0}
-  m_Value: 0
+  m_Value: 2
   m_MultiSelect: 0
   m_Options:
     m_Options:
@@ -1016,6 +1016,12 @@ MonoBehaviour:
       m_Image: {fileID: 0}
       m_Color: {r: 1, g: 1, b: 1, a: 1}
     - m_Text: Iron Plate
+      m_Image: {fileID: 0}
+      m_Color: {r: 1, g: 1, b: 1, a: 1}
+    - m_Text: gold
+      m_Image: {fileID: 0}
+      m_Color: {r: 1, g: 1, b: 1, a: 1}
+    - m_Text: gold plate
       m_Image: {fileID: 0}
       m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_OnValueChanged:
@@ -1087,7 +1093,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: Iron Ore
+  m_text: gold
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -1820,7 +1826,7 @@ GameObject:
   - component: {fileID: 868646150413165856}
   - component: {fileID: 6806356038758049542}
   - component: {fileID: 979764545902160927}
-  - component: {fileID: 3188553616253926407}
+  - component: {fileID: 497884845324779071}
   m_Layer: 5
   m_Name: Entry Resource
   m_TagString: Untagged
@@ -1902,7 +1908,7 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls:
-      - m_Target: {fileID: 3188553616253926407}
+      - m_Target: {fileID: 0}
         m_TargetAssemblyTypeName: RouteButton, Assembly-CSharp
         m_MethodName: ButtonPressed
         m_Mode: 1
@@ -1944,7 +1950,7 @@ MonoBehaviour:
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
   m_PixelsPerUnitMultiplier: 2
---- !u!114 &3188553616253926407
+--- !u!114 &497884845324779071
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -1953,10 +1959,9 @@ MonoBehaviour:
   m_GameObject: {fileID: 8328799648728366757}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: e10706c294f7a2746a2d3bc44a1bfef3, type: 3}
+  m_Script: {fileID: 11500000, guid: bfe58781ab54ff2409e06a8048f75c3d, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::RouteButton
-  _textMeshProUGUI: {fileID: 0}
+  m_EditorClassIdentifier: Assembly-CSharp::ItemButton
 --- !u!1 &8740461064683799971
 GameObject:
   m_ObjectHideFlags: 0

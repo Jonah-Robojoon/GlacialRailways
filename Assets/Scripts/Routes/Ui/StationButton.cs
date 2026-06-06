@@ -3,8 +3,9 @@ using UnityEngine;
 
 public class StationButton : MonoBehaviour
 {
-    public int stationID;
     public string stationName;
+    public Vector2 stationPos;
+    public int ID;
 
     public void UpdateData(Vector2 position, string name)
     {
@@ -14,6 +15,12 @@ public class StationButton : MonoBehaviour
 
     public void ButtonPressed()
     {
-        RouteUIManager.instance.currentSelectedStationID = stationID;
+        RouteUIManager.instance.currentSelectedStationPos = stationPos;
+    }
+
+    public void RemoveStation()
+    {
+        RouteUIManager.instance.RemoveStation(ID);
+        Destroy(gameObject);
     }
 }

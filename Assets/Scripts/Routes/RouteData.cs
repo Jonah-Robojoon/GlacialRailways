@@ -16,6 +16,8 @@ public struct SubRouteData
     public Vector2 startStation;
     public Vector2 endStation;
 
+    public int targetStationID;
+
     public List<ResourceAmount> resourceTake;
     public List<ResourceAmount> resourceGive;
 
