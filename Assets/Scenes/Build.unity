@@ -9241,7 +9241,7 @@ MonoBehaviour:
       m_Calls:
       - m_Target: {fileID: 379132166}
         m_TargetAssemblyTypeName: RouteUIManager, Assembly-CSharp
-        m_MethodName: AddStation
+        m_MethodName: OpenStationEditor
         m_Mode: 1
         m_Arguments:
           m_ObjectArgument: {fileID: 0}
