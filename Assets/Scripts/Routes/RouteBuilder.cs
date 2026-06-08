@@ -40,8 +40,10 @@ public class RouteBuilder : MonoBehaviour
 
         if (Mouse.current.leftButton.wasPressedThisFrame && selectedStation != null)
         {
-            RouteManager.instance.AddStationToRoute(currentRouteID, selectedStation, exitAngle);
-            RouteManager.instance.RecalculateRoute(currentRouteID);
+            //RouteManager.instance.AddStationToRoute(currentRouteID, selectedStation, exitAngle);
+            //RouteManager.instance.RecalculateRoute(currentRouteID);
+            int StationID = RouteManager.instance.routes[currentRouteID].SubRoutes.Count + 1;
+            RouteUIManager.instance.Addstation(currentRouteID, selectedStation, exitAngle, StationID);
         }
     }
 
