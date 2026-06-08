@@ -6,7 +6,7 @@ using UnityEngine.Windows;
 
 public class StationProcesser : MonoBehaviour
 {
-    [SerializeField] private BuildingPrefab _buildingPrefab;
+    public BuildingPrefab _buildingPrefab;
 
 
     public Storage _storage;
