@@ -1,8 +1,5 @@
-using NUnit.Framework;
 using System.Collections.Generic;
-using System.Runtime.CompilerServices;
-using System.Xml.Serialization;
-using UnityEditor.Analytics;
+using Unity.VisualScripting;
 using UnityEngine;
 
 public class RouteUIManager : MonoBehaviour
@@ -24,6 +21,8 @@ public class RouteUIManager : MonoBehaviour
     public Vector2 currentSelectedStationPos;
 
     public static RouteUIManager instance;
+
+    private RouteData currentEdditedRouteData;
 
     private class RouteStationEdit
     {
@@ -73,7 +72,7 @@ public class RouteUIManager : MonoBehaviour
         newRouteButton.GetComponent<RouteButton>().UpdateData(routeID);
 
         currentSelectedRouteID = routeID;
-        UpdateStationContainer();
+        SlelectRoute(routeID);
     }
 
     public void OpenStationEditor()
@@ -86,25 +85,15 @@ public class RouteUIManager : MonoBehaviour
 
     public void Addstation(int currentRouteID, Station selectedStation, float exitAngle, int stationID)
     {
-        RouteStationEdit stationToAdd = new RouteStationEdit { Station = selectedStation, ExitAngle = exitAngle, isAdding = true , ID = stationID};
-        pendingEdits[currentRouteID].Add(stationToAdd);
+        SubRouteData subRouteData = RouteManager.instance.AddStationToRoute(currentRouteID, selectedStation, exitAngle);
+        currentEdditedRouteData.SubRoutes.Add(subRouteData);
+        UpdateStationContainer();
     }
 
-    public void RemoveStation(int stationID)
+    public void RemoveStation(int targetOrderID)
     {
-        if (pendingEdits.TryGetValue(currentSelectedRouteID, out List<RouteStationEdit> stations))
-        {
-            foreach (RouteStationEdit station in stations)
-            {
-                if (station.ID == stationID)
-                {
-                    pendingEdits.Remove(station.ID);
-                    return;
-                }
-            }
-        }
-        RouteStationEdit stationToRemove = new RouteStationEdit {isAdding = false, ID = stationID };
-        pendingEdits[currentSelectedRouteID].Add(stationToRemove);
+        currentEdditedRouteData.SubRoutes.RemoveAt(targetOrderID);
+        UpdateStationContainer();
     }
 
     public void StopStationsAdding()
@@ -118,6 +107,37 @@ public class RouteUIManager : MonoBehaviour
     public void SlelectRoute(int routeID)
     {
         currentSelectedRouteID = routeID;
+
+        // put RouteManager.instance.routes[currentSelectedRouteID]; in currentEdditedRouteData NOT AS SHALLOW COPY
+        RouteData routeToCopy = RouteManager.instance.routes[currentSelectedRouteID];
+
+        RouteData newRoute = new RouteData
+        {
+            name = routeToCopy.name,
+            ID = routeToCopy.ID,
+            SubRoutes = new List<SubRouteData>(),
+            TrainIDs = routeToCopy.TrainIDs != null ? new List<int>(routeToCopy.TrainIDs) : new List<int>()
+        };
+
+        foreach (SubRouteData subRoute in routeToCopy.SubRoutes)
+        {
+            SubRouteData newsuprouteData = new SubRouteData
+            {
+                waypoints = subRoute.waypoints != null ? new List<Vector2>(subRoute.waypoints) : new List<Vector2>(),
+                startStation = subRoute.startStation,
+                endStation = subRoute.endStation,
+                targetStationID = subRoute.targetStationID,
+                resourceTake = subRoute.resourceTake != null ? new List<ResourceAmount>(subRoute.resourceTake) : new List<ResourceAmount>(),
+                resourceGive = subRoute.resourceGive != null ? new List<ResourceAmount>(subRoute.resourceGive) : new List<ResourceAmount>(),
+                startExitAngle = subRoute.startExitAngle,
+                endEntryAngle = subRoute.endEntryAngle
+            };
+
+            newRoute.SubRoutes.Add(newsuprouteData);
+        }
+
+        currentEdditedRouteData = newRoute;
+
         UpdateStationContainer();
     }
 
@@ -130,67 +150,63 @@ public class RouteUIManager : MonoBehaviour
             Destroy(child.gameObject);
         }
 
-        if (RouteManager.instance.routes.TryGetValue(currentSelectedRouteID, out RouteData route))
+
+        int orderID = 0;
+        foreach (SubRouteData SubRoutes in currentEdditedRouteData.SubRoutes)
         {
-            foreach (SubRouteData SubRoutes in route.SubRoutes)
-            {
-                if (pendingEdits.TryGetValue(currentSelectedRouteID, out List<RouteStationEdit> stations))
-                {
-                    foreach (RouteStationEdit editStation in stations)
-                    {
-                        if (SubRoutes.targetStationID == editStation.ID)
-                        {
-                            if (!editStation.isAdding) continue;
-                        }
-                    }
-                }
+            StationData station = StationManager.Instance.StationDataMap[SubRoutes.startStation];
 
-                StationData station = StationManager.Instance.StationDataMap[SubRoutes.startStation];
+            GameObject newStationButton = Instantiate(stationButtonPrefab, routePlannerUI.transform);
+            newStationButton.transform.SetParent(stationContainer.transform);
+            newStationButton.GetComponent<StationButton>().UpdateData(SubRoutes.startStation, station.StationName);
+            newStationButton.GetComponent<StationButton>().stationPos = SubRoutes.startStation;
+            newStationButton.GetComponent<StationButton>().orderID = orderID;
 
-                GameObject newItemButton = Instantiate(stationButtonPrefab, routePlannerUI.transform);
-                newItemButton.transform.SetParent(stationContainer.transform);
-                newItemButton.GetComponent<StationButton>().UpdateData(SubRoutes.startStation, station.StationName);
-                newItemButton.GetComponent<StationButton>().stationPos = SubRoutes.startStation;
-            }
+            orderID++;
         }
+    }
+
+    public void DiscardChanges()
+    {
+        SlelectRoute(currentSelectedRouteID);
     }
 
     public void UpdateItemContainer()
     {
-        //clear item container
-        foreach (Transform child in itemContainer.transform)
-        {
-            Destroy(child.gameObject);
-        }
+        ////clear item container
+        //foreach (Transform child in itemContainer.transform)
+        //{
+        //    Destroy(child.gameObject);
+        //}
 
-        if (RouteManager.instance.routes.TryGetValue(currentSelectedRouteID, out RouteData route))
-        {
-            foreach (SubRouteData SubRoute in route.SubRoutes)
-            {
-                if (SubRoute.endStation == currentSelectedStationPos)
-                {
-                    foreach (ResourceAmount Resource in SubRoute.resourceTake)
-                    {
-                        GameObject newItemButton = Instantiate(itemButtonPrefab, transform);
-                        newItemButton.transform.SetParent(itemContainer.transform);
-                        newItemButton.GetComponent<ItemButton>().UpdateData(Resource, false);
-                    }
-                }
-            }
+        //if (RouteManager.instance.routes.TryGetValue(currentSelectedRouteID, out RouteData route))
+        //{
+        //    foreach (SubRouteData SubRoute in route.SubRoutes)
+        //    {
+        //        if (SubRoute.endStation == currentSelectedStationPos)
+        //        {
+        //            foreach (ResourceAmount Resource in SubRoute.resourceTake)
+        //            {
+        //                GameObject newItemButton = Instantiate(itemButtonPrefab, transform);
+        //                newItemButton.transform.SetParent(itemContainer.transform);
+        //                newItemButton.GetComponent<ItemButton>().UpdateData(Resource, false);
+        //            }
+        //        }
+        //    }
 
-            foreach (SubRouteData SubRoute in route.SubRoutes)
-            {
-                if (SubRoute.endStation == currentSelectedStationPos)
-                {
-                    foreach (ResourceAmount Resource in SubRoute.resourceTake)
-                    {
-                        GameObject newItemButton = Instantiate(itemButtonPrefab, transform);
-                        newItemButton.transform.SetParent(itemContainer.transform);
-                        newItemButton.GetComponent<ItemButton>().UpdateData(Resource, true);
-                    }
-                }
-            }
-        }
+        //    foreach (SubRouteData SubRoute in route.SubRoutes)
+        //    {
+        //        if (SubRoute.endStation == currentSelectedStationPos)
+        //        {
+        //            foreach (ResourceAmount Resource in SubRoute.resourceTake)
+        //            {
+        //                GameObject newItemButton = Instantiate(itemButtonPrefab, transform);
+        //                newItemButton.transform.SetParent(itemContainer.transform);
+        //                newItemButton.GetComponent<ItemButton>().UpdateData(Resource, true);
+        //            }
+        //        }
+        //    }
+        //}
     }
 
     public void AddItem()
@@ -200,31 +216,9 @@ public class RouteUIManager : MonoBehaviour
         //newItemButton.GetComponent<ItemButton>().UpdateData(routeID);
     }
 
-    private void ApplyEdits()
+    public void ApplyEdits()
     {
-        if (pendingEdits.TryGetValue(currentSelectedRouteID, out List<RouteStationEdit> StationsToEdit))
-        {
-            foreach (var station in StationsToEdit)
-            {
-                if (!station.isAdding)
-                {
-                    // delete station
-                }
-                else
-                {
-                    foreach (var resource in station.resourceGive)
-                    {
-                        if (!resource.isAdding)
-                        {
-                            // remove item
-                        }
-                        else
-                        {
-                            // overide item
-                        }
-                    }
-                }
-            }
-        }
+        RouteManager.instance.routes[currentSelectedRouteID] = currentEdditedRouteData;
+        RouteManager.instance.RecalculateRoute(currentSelectedRouteID);
     }
 }
