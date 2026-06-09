@@ -19,8 +19,8 @@ public class StationProcesser : MonoBehaviour
 
 
     private float timeSinceLastMine = 0f;
-    private float productionSpeed;
-    private int upgradeLevel = 0;
+    public float productionSpeed;
+    public int upgradeLevel = 1;
 
 
     void Awake()
