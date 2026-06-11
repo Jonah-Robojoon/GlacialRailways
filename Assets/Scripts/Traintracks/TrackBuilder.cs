@@ -164,8 +164,6 @@ public class TrackBuilder : MonoBehaviour
             closestPointAngle = closestPointTrackAngle;
         }
 
-        Debug.Log(closestPointAngle);
-
         Vector2 endPos = Vector2.zero;
         if (closestPoint != Vector2.zero)
         {
@@ -189,7 +187,6 @@ public class TrackBuilder : MonoBehaviour
 
         endSelecedPoint = new SelectedPoint { position = endPos, rotation = closestPointAngle };
         float endRotation = GetEndRotationBasedOnMouseCurser(endSelecedPoint.position, endSelecedPoint.rotation, mousePos);
-        Debug.Log("SelectedPoint: " + closestPoint + "  placementPoint: " + endPos);
         DrawPrefabLine(closestPoint, closestPointAngle);
 
         if (Mouse.current.leftButton.wasPressedThisFrame)

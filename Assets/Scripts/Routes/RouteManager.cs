@@ -4,6 +4,7 @@ using System.Drawing;
 using System.IO;
 using System.Linq;
 using System.Net;
+using System.Runtime.InteropServices.WindowsRuntime;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using static UnityEngine.RuleTile.TilingRuleOutput;
@@ -50,27 +51,28 @@ public class RouteManager : MonoBehaviour
         //}
     }
 
-    public void AddStationToRoute(int routeID, Station station, float exitAngle)
+    public SubRouteData AddStationToRoute(int routeID, Station station, float exitAngle)
     {
-        if(routes.TryGetValue(routeID, out RouteData route))
+        SubRouteData subRouteData = new SubRouteData();
+
+        subRouteData = (new SubRouteData
         {
-            route.SubRoutes.Add(new SubRouteData
-            {
-                startStation = station.transform.position,
-                endStation = station.transform.position,
-                waypoints = new List<Vector2> { station.transform.position },
-                startExitAngle = exitAngle,
-                endEntryAngle = exitAngle
-            });
-        }
+            startStation = station.transform.position,
+            endStation = station.transform.position,
+            waypoints = new List<Vector2> { station.transform.position },
+            startExitAngle = exitAngle,
+            endEntryAngle = exitAngle
+        });
+        
+        return subRouteData;
     }
 
-    public void RecalculateRoute(int stationID)
+    public void RecalculateRoute(int routeID)
     {
         List<RouteInfoData> StationPoints = new List<RouteInfoData>();
         //StationPoints.AddRange(inputStationPoints);
 
-        RouteData route = routes[stationID];
+        RouteData route = routes[routeID];
         foreach (var subRoute in route.SubRoutes)
         {
             StationPoints.Add(new RouteInfoData
@@ -81,7 +83,7 @@ public class RouteManager : MonoBehaviour
         }
 
         if (StationPoints.Count < 2) return; // Need at least 2 stations to form a route
-        if (!routes.ContainsKey(stationID)) return; // Need station to alreaddy exist
+        if (!routes.ContainsKey(routeID)) return; // Need station to alreaddy exist
 
 
         RouteInfoData firstStation = new RouteInfoData
@@ -96,7 +98,7 @@ public class RouteManager : MonoBehaviour
 
         RouteData newRoute = new RouteData
         {
-            ID = stationID,
+            ID = routeID,
             SubRoutes = new List<SubRouteData>(),
             TrainIDs = new List<int>()
         };
@@ -126,8 +128,8 @@ public class RouteManager : MonoBehaviour
         }
         Debug.Log($"Added route with ID {routeIDCounter} connecting stations: {string.Join(" -> ", StationPoints)}");
 
-        routes[stationID] = newRoute;
-        TrainManager.instance.UpdateTrainsOnRoute(stationID);
+        routes[routeID] = newRoute;
+        TrainManager.instance.UpdateTrainsOnRoute(routeID);
     }
 
     public int AddRoute()

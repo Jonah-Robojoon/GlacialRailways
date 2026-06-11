@@ -6,6 +6,7 @@ public class StationButton : MonoBehaviour
     public string stationName;
     public Vector2 stationPos;
     public int ID;
+    public int orderID;
 
     public void UpdateData(Vector2 position, string name)
     {
@@ -15,12 +16,12 @@ public class StationButton : MonoBehaviour
 
     public void ButtonPressed()
     {
-        RouteUIManager.instance.currentSelectedStationPos = stationPos;
+        RouteUIManager.instance.SelectStation(orderID);
     }
 
     public void RemoveStation()
     {
-        RouteUIManager.instance.RemoveStation(ID);
+        RouteUIManager.instance.RemoveStation(orderID);
         Destroy(gameObject);
     }
 }
