@@ -257,7 +257,19 @@ MonoBehaviour:
   m_TargetGraphic: {fileID: 2119756650820924771}
   m_OnClick:
     m_PersistentCalls:
-      m_Calls: []
+      m_Calls:
+      - m_Target: {fileID: 7619467331829986066}
+        m_TargetAssemblyTypeName: StationButton, Assembly-CSharp
+        m_MethodName: RemoveStation
+        m_Mode: 1
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
 --- !u!1 &2449077272932423333
 GameObject:
   m_ObjectHideFlags: 0
@@ -353,7 +365,7 @@ MonoBehaviour:
       m_Calls:
       - m_Target: {fileID: 7619467331829986066}
         m_TargetAssemblyTypeName: StationButton, Assembly-CSharp
-        m_MethodName: RemoveStation
+        m_MethodName: ButtonPressed
         m_Mode: 1
         m_Arguments:
           m_ObjectArgument: {fileID: 0}
@@ -408,6 +420,7 @@ MonoBehaviour:
   stationName: 
   stationPos: {x: 0, y: 0}
   ID: 0
+  orderID: 0
 --- !u!1 &7004216679901793427
 GameObject:
   m_ObjectHideFlags: 0

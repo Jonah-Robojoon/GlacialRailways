@@ -5,16 +5,19 @@ using UnityEngine.UI;
 
 public class ItemButton : MonoBehaviour
 {
-    [SerializeField] private TextMeshProUGUI InputField;
-    [SerializeField] private Dropdown Dropdown;
+    [SerializeField] private TMP_InputField InputField;
+    [SerializeField] private TMP_Dropdown Dropdown;
     [SerializeField] private Toggle Toggle;
 
-    public void UpdateData(ResourceAmount resourceAmount, bool Add)
+    private ResourceAmount resourceAmount;
+
+    public void UpdateData(ResourceAmount resource, bool Add)
     {
-        InputField.text = resourceAmount.amount.ToString();
+        resourceAmount = resource;
+        InputField.text = resource.amount.ToString();
         for (var i = 0; i < Dropdown.options.Count; i++)
         {
-            if (Dropdown.options[i].text == resourceAmount.resource.name)
+            if (Dropdown.options[i].text == resource.resource.name)
             {
                 Dropdown.value = i;
             }
@@ -22,8 +25,9 @@ public class ItemButton : MonoBehaviour
         Toggle.isOn = Add;
     }
 
-    public void ButtonPressed()
+    public void SetAddRemove(bool toggle)
     {
-        //RouteUIManager.instance.currentSelectedStationPos = stationPos;
+        Debug.Log("Toggle: " + toggle);
+        RouteUIManager.instance.UpdateItem(resourceAmount, toggle);
     }
 }

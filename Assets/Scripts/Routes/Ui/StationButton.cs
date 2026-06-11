@@ -16,7 +16,7 @@ public class StationButton : MonoBehaviour
 
     public void ButtonPressed()
     {
-        RouteUIManager.instance.currentSelectedStationPos = stationPos;
+        RouteUIManager.instance.SelectStation(orderID);
     }
 
     public void RemoveStation()
