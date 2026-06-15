@@ -9,6 +9,8 @@ public class ItemButton : MonoBehaviour
     [SerializeField] private TMP_Dropdown Dropdown;
     [SerializeField] private Toggle Toggle;
 
+    public bool AllowChanged = false;
+
     private ResourceAmount resourceAmount;
 
     public void UpdateData(ResourceAmount resource, bool Add)
@@ -27,6 +29,7 @@ public class ItemButton : MonoBehaviour
 
     public void SetAddRemove(bool toggle)
     {
+        if (!AllowChanged) return;
         Debug.Log("Toggle: " + toggle);
         RouteUIManager.instance.UpdateItem(resourceAmount, toggle);
     }

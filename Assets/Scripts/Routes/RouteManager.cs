@@ -78,7 +78,7 @@ public class RouteManager : MonoBehaviour
             StationPoints.Add(new RouteInfoData
             {
                 station = subRoute.startStation,
-                exitAngle = subRoute.startExitAngle
+                exitAngle = subRoute.startExitAngle,
             });
         }
 
@@ -111,10 +111,17 @@ public class RouteManager : MonoBehaviour
             float startAngle = StationPoints[i].exitAngle;
             float endAngle = StationPoints[i + 1].exitAngle;
 
+            List<ResourceAmount> resourceGive = new List<ResourceAmount>();
+            List<ResourceAmount> resourceTake = new List<ResourceAmount>();
+
+            if (route.SubRoutes[i].resourceGive != null) resourceGive = new List<ResourceAmount>(route.SubRoutes[i].resourceGive);
+            if (route.SubRoutes[i].resourceTake != null) resourceTake = new List<ResourceAmount>(route.SubRoutes[i].resourceTake);
+
             Debug.Log($"Calculating path from {start} - exitAngle: {startAngle} to {end} - entryAngle: {endAngle} for route ID {routeIDCounter}...");
 
             List<Vector2> path = CalculateTrainPath(start, end, startAngle, endAngle);
 
+            Debug.Log(i);
             newRoute.SubRoutes.Add(new SubRouteData
             {
                 startStation = start,
@@ -122,7 +129,10 @@ public class RouteManager : MonoBehaviour
                 waypoints = path,
 
                 startExitAngle = startAngle,
-                endEntryAngle = endAngle
+                endEntryAngle = endAngle,
+
+                resourceGive = new List<ResourceAmount>(resourceGive),
+                resourceTake = new List<ResourceAmount>(resourceTake)
             });
             Debug.Log("a");
         }
