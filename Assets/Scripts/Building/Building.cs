@@ -6,6 +6,8 @@ public class Building : MonoBehaviour
 {
     public static Building instance;
 
+
+
     void Awake()
     {
         if (instance == null)
@@ -24,6 +26,9 @@ public class Building : MonoBehaviour
     private GameObject BluePrint;
     private Quaternion BluePrintRotation;
 
+
+    [SerializeField]private ParticleSystem _buildEffect;
+
     public Dictionary<Vector3Int, GameObject> Buildings = new Dictionary<Vector3Int, GameObject>();
 
     private bool _buildingDone = true;
@@ -35,7 +40,7 @@ public class Building : MonoBehaviour
         BluePrint = null;
         var l = Instantiate(Spawning, Postion, Rotation);
         Buildings[GridManager.instance.grid.WorldToCell(Postion)] = l;
-
+        Instantiate(_buildEffect, Postion, Quaternion.identity);
     }
     private void DestroyBuilding(Vector3Int pos)
     {

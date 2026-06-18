@@ -170,7 +170,7 @@ SpriteRenderer:
   m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: 0
   m_SortingLayer: 0
-  m_SortingOrder: 45
+  m_SortingOrder: 2
   m_MaskInteraction: 0
   m_Sprite: {fileID: 7482667652216324306, guid: 311925a002f4447b3a28927169b83ea6, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
@@ -197,3 +197,5 @@ MonoBehaviour:
   _buildingPrefab: {fileID: 11400000, guid: a142aede7944f404da5a6124dc574b04, type: 2}
   _storage: {fileID: 8195724542493689890}
   _ghostStorage: {fileID: 3936137673821133058}
+  productionSpeed: 0
+  upgradeLevel: 1
