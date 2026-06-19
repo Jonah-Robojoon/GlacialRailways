@@ -7,8 +7,6 @@ public class resourceTransportManager : MonoBehaviour
     Dictionary<int, StationDictionary> routeResource = new Dictionary<int, StationDictionary>();
 
 
-
-
     public void GiveResourceToStation(int routeID, int SubdataIndex)
     {
         // use startStation of the subdata
