@@ -63,6 +63,40 @@ public class Storage : MonoBehaviour
         }
         return ResourceCount[resource];
     }
+
+    public bool CheckSpace(ResourceAmount resource)
+    {
+        int amountLeft = resource.amount;
+        foreach (SubStorage wagon in Wagons)
+        {
+            if (!wagon.isFull && wagon.resources.Exists(r => r.resource == resource.resource))
+            {
+                amountLeft = wagon.GetAmountThatCanBeAdded(resource);
+                if (amountLeft == 0)
+                {
+                    return true;
+                }
+            }
+        }
+        if (amountLeft > 0)
+        {
+            foreach (SubStorage wagon in Wagons)
+            {
+                if (!wagon.isFull)
+                {
+                    amountLeft = wagon.GetAmountThatCanBeAdded(new ResourceAmount { resource = resource.resource, amount = amountLeft });
+                    if (amountLeft == 0)
+                    {
+                        return true;
+                    }
+                }
+            }
+        }
+        return false;
+    }
+
+
+
     // Returns the amount of resource that could not be added
     public int AddResource(ResourceAmount resource)
     {
