@@ -116,7 +116,6 @@ public class RouteUIManager : MonoBehaviour
                 waypoints = subRoute.waypoints != null ? new List<Vector2>(subRoute.waypoints) : new List<Vector2>(),
                 startStation = subRoute.startStation,
                 endStation = subRoute.endStation,
-                targetStationID = subRoute.targetStationID,
                 resourceTake = subRoute.resourceTake != null ? new List<ResourceAmount>(subRoute.resourceTake) : new List<ResourceAmount>(),
                 resourceGive = subRoute.resourceGive != null ? new List<ResourceAmount>(subRoute.resourceGive) : new List<ResourceAmount>(),
                 startExitAngle = subRoute.startExitAngle,
