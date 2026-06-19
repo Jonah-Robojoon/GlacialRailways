@@ -508,17 +508,17 @@ public class RouteManager : MonoBehaviour
         return routes[RouteID].SubRoutes;
     }
 
-    public List<ResourceAmount> GetResourceToTake(int routeID, Vector2 Station)
+    public List<ResourceAmount> GetResourceToTake(int routeID, int StationIndex)
     {
         RouteData route = routes[routeID];
-        foreach (var subRoute in route.SubRoutes)
+        if (route.SubRoutes[StationIndex].resourceTake != null)
         {
-            if (subRoute.endStation == Station)
-            {
-                return subRoute.resourceTake;
-            }
+            return route.SubRoutes[StationIndex].resourceTake;
         }
-        return new List<ResourceAmount>();
+        else
+        {
+            return new List<ResourceAmount>();
+        }
     }
 
     public List<ResourceAmount> GetResourceToGive(int routeID, Vector2 Station)
@@ -526,7 +526,7 @@ public class RouteManager : MonoBehaviour
         RouteData route = routes[routeID];
         foreach (var subRoute in route.SubRoutes)
         {
-            if (subRoute.endStation == Station) 
+            if (subRoute.startStation == Station) 
             {
                 return subRoute.resourceGive;
             }
