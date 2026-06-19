@@ -28,6 +28,33 @@ public class Storage : MonoBehaviour
         }
         return false;
     }
+
+    public int GetResourceAmount(ResourceScript resource)
+    {
+        int totalAmount = 0;
+        for (int i = 0; i < ResourceSlots.Length; i++)
+        {
+            if (ResourceSlots[i] != null && ResourceSlots[i].resource == resource)
+            {
+                totalAmount += ResourceSlots[i].amount;
+            }
+        }
+        return totalAmount;
+    }
+
+    public int GetEmptySlotCount()
+    {
+        int emptySlotCount = 0;
+        for (int i = 0; i < ResourceSlots.Length; i++)
+        {
+            if (ResourceSlots[i] == null)
+            {
+                emptySlotCount++;
+            }
+        }
+        return emptySlotCount;
+    }
+
     public bool HasEmptySpace(ResourceScript resource, int amount)
     {
         for (int i = 0; i < ResourceSlots.Length; i++)

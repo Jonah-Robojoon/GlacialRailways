@@ -1,3 +1,4 @@
+using Mono.Cecil;
 using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
@@ -15,6 +16,7 @@ public class ItemButton : MonoBehaviour
 
     public void UpdateData(ResourceAmount resource, bool Add)
     {
+        Debug.Log("amount: " + resource.amount);
         resourceAmount = resource;
         InputField.text = resource.amount.ToString();
         for (var i = 0; i < Dropdown.options.Count; i++)
@@ -31,6 +33,18 @@ public class ItemButton : MonoBehaviour
     {
         if (!AllowChanged) return;
         Debug.Log("Toggle: " + toggle);
-        RouteUIManager.instance.UpdateItem(resourceAmount, toggle);
+        RouteUIManager.instance.UpdateItem(resourceAmount, toggle, true);
+    }
+
+    public void UpdateAmount(string amount)
+    {
+        resourceAmount.amount = amount == "" ? 0 : int.Parse(amount);
+        RouteUIManager.instance.UpdateItem(resourceAmount, Toggle, false);
+    }
+    
+    public void UpdateType()
+    {
+        resourceAmount.resource = ResourceManager.Instance.GetResourceByName(Dropdown.options[Dropdown.value].text);
+        RouteUIManager.instance.UpdateItem(resourceAmount, Toggle, false);
     }
 }
