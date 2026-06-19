@@ -6,6 +6,8 @@ public class Building : MonoBehaviour
 {
     public static Building instance;
 
+
+
     void Awake()
     {
         if (instance == null)
@@ -24,6 +26,9 @@ public class Building : MonoBehaviour
     private GameObject BluePrint;
     private Quaternion BluePrintRotation;
 
+
+    [SerializeField]private ParticleSystem _buildEffect;
+
     public Dictionary<Vector3Int, GameObject> Buildings = new Dictionary<Vector3Int, GameObject>();
 
     private bool _buildingDone = true;
@@ -35,7 +40,7 @@ public class Building : MonoBehaviour
         BluePrint = null;
         var l = Instantiate(Spawning, Postion, Rotation);
         Buildings[GridManager.instance.grid.WorldToCell(Postion)] = l;
-
+        Instantiate(_buildEffect, Postion, Quaternion.identity);
     }
     private void DestroyBuilding(Vector3Int pos)
     {
@@ -60,6 +65,7 @@ public class Building : MonoBehaviour
     }
     private void BuildMode(GameObject Placing)
     {
+
         Vector2 Mouseworldpos = Camera.main.ScreenToWorldPoint(Mouse.current.position.ReadValue());
         Vector3Int Tilepos = GridManager.instance.grid.WorldToCell(Mouseworldpos);
         Vector3 spawnpos = GridManager.instance.grid.GetCellCenterWorld(Tilepos);
@@ -103,12 +109,14 @@ public class Building : MonoBehaviour
         Buildings.TryGetValue(pos, out GameObject data);
         return data;
     }
+    public void BuildModeCaller(GameObject Placing)
+    {
+        _buildingPrefab = Placing;
+        _buildingDone = false;
+    }
     private void Update()
     {
-        if (Keyboard.current.bKey.isPressed)
-        {
-            _buildingDone = false;
-        }
+
         if (_buildingDone == false)
         {
             BuildMode(_buildingPrefab);

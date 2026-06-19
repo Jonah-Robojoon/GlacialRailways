@@ -5,6 +5,7 @@ using System.Collections.Generic;
 public class BuildingPrefab : ScriptableObject
 {
     public bool extractor;
+    public Sprite buildingSprite;
 
     public List<ResourceAmount> inputResources;
     public List<ResourceAmount> outputResources;

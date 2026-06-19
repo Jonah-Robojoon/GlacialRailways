@@ -6,7 +6,7 @@ using UnityEngine.Windows;
 
 public class StationProcesser : MonoBehaviour
 {
-    [SerializeField] private BuildingPrefab _buildingPrefab;
+    public BuildingPrefab _buildingPrefab;
 
 
     public Storage _storage;
@@ -19,8 +19,8 @@ public class StationProcesser : MonoBehaviour
 
 
     private float timeSinceLastMine = 0f;
-    private float productionSpeed;
-    private int upgradeLevel = 0;
+    public float productionSpeed;
+    public int upgradeLevel = 1;
 
 
     void Awake()
