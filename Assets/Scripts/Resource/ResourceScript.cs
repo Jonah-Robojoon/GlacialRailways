@@ -4,10 +4,10 @@ using UnityEngine;
 public class ResourceScript : ScriptableObject
 {
     public string resourceName;
-
-    public int resourceTier;
-    public int stackSize;
-    public float ProductionTime;
-
     public Sprite resourceUISprite;
+
+    public float Weight;
+    public float Mass;
+
+    public float Sellingprice;
 }
