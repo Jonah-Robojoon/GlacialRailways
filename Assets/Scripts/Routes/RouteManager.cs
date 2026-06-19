@@ -4,14 +4,18 @@ using System.Drawing;
 using System.IO;
 using System.Linq;
 using System.Net;
+using System.Runtime.InteropServices.WindowsRuntime;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using static UnityEngine.RuleTile.TilingRuleOutput;
 
 public class RouteManager : MonoBehaviour
 {
     // testing
 
     [System.Serializable]
+
+    
     public struct RouteInfoData
     {
         public Vector2 station;
@@ -19,11 +23,14 @@ public class RouteManager : MonoBehaviour
     }
 
     [SerializeField] private List<RouteInfoData> stationList;
+    [SerializeField] private List<RouteInfoData> stationList2;
+
+    [SerializeField] bool DebugMode = false;
 
     public Dictionary<int, RouteData> routes = new Dictionary<int, RouteData>();
     public static RouteManager instance;
 
-    private int routeIDCounter = 0;
+    private int routeIDCounter = -1;
 
     private void Awake()
     {
@@ -32,21 +39,112 @@ public class RouteManager : MonoBehaviour
 
     private void Update()
     {
-        if (Keyboard.current.rKey.wasPressedThisFrame)
-        {
-            AddRoute(stationList);
-        }
+        //if (Keyboard.current.rKey.wasPressedThisFrame)
+        //{
+        //    int ID = AddRoute();
+        //    RecalculateRoute(stationList, 1);
+        //}
+        //if (Keyboard.current.fKey.wasPressedThisFrame)
+        //{
+        //    int ID = AddRoute();
+        //    RecalculateRoute(stationList2, 2);
+        //}
     }
 
-    public void AddRoute(List<RouteInfoData> StartionPoints)
+    public SubRouteData AddStationToRoute(int routeID, Station station, float exitAngle)
+    {
+        SubRouteData subRouteData = new SubRouteData();
+
+        subRouteData = (new SubRouteData
+        {
+            startStation = station.transform.position,
+            endStation = station.transform.position,
+            waypoints = new List<Vector2> { station.transform.position },
+            startExitAngle = exitAngle,
+            endEntryAngle = exitAngle
+        });
+        
+        return subRouteData;
+    }
+
+    public void RecalculateRoute(int routeID)
+    {
+        List<RouteInfoData> StationPoints = new List<RouteInfoData>();
+        //StationPoints.AddRange(inputStationPoints);
+
+        RouteData route = routes[routeID];
+        foreach (var subRoute in route.SubRoutes)
+        {
+            StationPoints.Add(new RouteInfoData
+            {
+                station = subRoute.startStation,
+                exitAngle = subRoute.startExitAngle,
+            });
+        }
+
+        if (StationPoints.Count < 2) return; // Need at least 2 stations to form a route
+        if (!routes.ContainsKey(routeID)) return; // Need station to alreaddy exist
+
+
+        RouteInfoData firstStation = new RouteInfoData
+        {
+            station = StationPoints[0].station,
+            exitAngle = StationPoints[0].exitAngle
+        };
+
+        StationPoints.Add(firstStation);
+
+
+
+        RouteData newRoute = new RouteData
+        {
+            ID = routeID,
+            SubRoutes = new List<SubRouteData>(),
+            TrainIDs = new List<int>()
+        };
+
+        for (int i = 0; i < StationPoints.Count - 1; i++)
+        {
+            Vector2 start = StationPoints[i].station;
+            Vector2 end = StationPoints[i + 1].station;
+
+            float startAngle = StationPoints[i].exitAngle;
+            float endAngle = StationPoints[i + 1].exitAngle;
+
+            List<ResourceAmount> resourceGive = new List<ResourceAmount>();
+            List<ResourceAmount> resourceTake = new List<ResourceAmount>();
+
+            if (route.SubRoutes[i].resourceGive != null) resourceGive = new List<ResourceAmount>(route.SubRoutes[i].resourceGive);
+            if (route.SubRoutes[i].resourceTake != null) resourceTake = new List<ResourceAmount>(route.SubRoutes[i].resourceTake);
+
+            Debug.Log($"Calculating path from {start} - exitAngle: {startAngle} to {end} - entryAngle: {endAngle} for route ID {routeIDCounter}...");
+
+            List<Vector2> path = CalculateTrainPath(start, end, startAngle, endAngle);
+
+            Debug.Log(i);
+            newRoute.SubRoutes.Add(new SubRouteData
+            {
+                startStation = start,
+                endStation = end,
+                waypoints = path,
+
+                startExitAngle = startAngle,
+                endEntryAngle = endAngle,
+
+                resourceGive = new List<ResourceAmount>(resourceGive),
+                resourceTake = new List<ResourceAmount>(resourceTake)
+            });
+            Debug.Log("a");
+        }
+        Debug.Log($"Added route with ID {routeIDCounter} connecting stations: {string.Join(" -> ", StationPoints)}");
+
+        routes[routeID] = newRoute;
+        TrainManager.instance.UpdateTrainsOnRoute(routeID);
+    }
+
+    public int AddRoute()
     {
         routeIDCounter++;
-
-        if (StartionPoints.Count < 2)
-        {
-            Debug.LogError("At least two station points are required to create a route.");
-            return;
-        }
 
         RouteData newRoute = new RouteData
         {
@@ -55,33 +153,9 @@ public class RouteManager : MonoBehaviour
             TrainIDs = new List<int>()
         };
 
-        for (int i = 0; i < StartionPoints.Count - 1; i++)
-        {
-            Vector2 start = StartionPoints[i].station;
-            Vector2 end = StartionPoints[i + 1].station;
-
-            float startAngle = StartionPoints[i].exitAngle;
-            float endAngle = StartionPoints[i + 1].exitAngle;
-
-            Debug.Log($"Calculating path from {start} - exitAngle: {startAngle} to {end} - entryAngle: {endAngle} for route ID {routeIDCounter}...");
-
-            List<Vector2> path = CalculateTrainPath(start, end, startAngle, endAngle);
-
-            newRoute.SubRoutes.Add(new SubRouteData
-            {
-                startStation = start,
-                endStation = end,
-                waypoints = path,
-
-                startExitAngle = startAngle,
-                endEntryAngle = endAngle
-            });
-            Debug.Log("a");
-        }
-        Debug.Log($"Added route with ID {routeIDCounter} connecting stations: {string.Join(" -> ", StartionPoints)}");
-
         routes.Add(routeIDCounter, newRoute);
-    }
+        return routeIDCounter;
+    } 
 
     // Helper node class to track previous angles and the exact path sequence
     private class PathNode
@@ -106,7 +180,7 @@ public class RouteManager : MonoBehaviour
     {
         Debug.Log($"Calculating tile path from {startPoint} to {endPoint} with start angle {startAngle} and end angle {endAngle}...");
         List<Vector2> path = new List<Vector2>();
-        float maxTurnAngle = 90f; // Max turn angle allowed (e.g., prevents sharp 180s or 90+ degree corners)
+        float maxTurnAngle = 46f; // Max turn angle allowed (e.g., prevents sharp 180s or 90+ degree corners)
 
         if (TrackManager.Instance.TrackDataMap.TryGetValue(startPoint, out TrackData startTrackPoint) &&
             TrackManager.Instance.TrackDataMap.TryGetValue(endPoint, out TrackData endTrackPoint) &&
@@ -130,12 +204,6 @@ public class RouteManager : MonoBehaviour
                 if (current.Position == startPoint)
                 {
                     current.EntryAngle = startAngle; // Use the provided start angle as the initial reference for turns
-                }
-
-                if (current.Position == endPoint)
-                {
-                    endNode = current;
-                    break;
                 }
 
                 if (TrackManager.Instance.TrackDataMap.TryGetValue(current.Position, out TrackData currentData))
@@ -182,9 +250,9 @@ public class RouteManager : MonoBehaviour
                             Vector2 exitPoint;
                             List<Vector2> subPathPoints = CalculateSubPathInTile(startPoint, currentData, current.EntryPoint, neighbor, out isPathValid, out exitPoint);
 
-                            Debug.Log($"Calculated sub-path within tile from {current.Position} to {neighbor}: {string.Join(" -> ", subPathPoints)}. Path valid: {isPathValid}, exit point: {exitPoint}");
-
                             if (!isPathValid) continue;
+
+                            Debug.Log($"Calculated sub-path within tile from {current.Position} to {neighbor}: {string.Join(" -> ", subPathPoints)}. Path valid: {isPathValid}, exit point: {exitPoint}");
 
                             PathNode Parent = new PathNode
                             {
@@ -194,6 +262,12 @@ public class RouteManager : MonoBehaviour
                                 subPathPoints = subPathPoints,
                                 subPathEntryPoint = current.subPathEntryPoint
                             };
+
+                            if (current.Position == endPoint)
+                            {
+                                endNode = Parent;
+                                break;
+                            }
 
 
                             visitedEdges.Add(edge);
@@ -213,6 +287,11 @@ public class RouteManager : MonoBehaviour
                     else
                     {
                         Debug.LogWarning($"Track point {current.Position} has no connection data.");
+                    }
+
+                    if (current.Position == endPoint)
+                    {
+                        break;
                     }
                 }
             }
@@ -305,6 +384,7 @@ public class RouteManager : MonoBehaviour
             queue.Enqueue(startNode);
 
             PathNode endNode = null;
+            PathNode latestNode = null;
 
             while (queue.Count > 0)
             {
@@ -325,6 +405,8 @@ public class RouteManager : MonoBehaviour
 
                 if (currentTileData.subTracks.TryGetValue(current.Position, out SubTrackData currentData))
                 {
+                    latestNode = current;
+
                     if (currentData.connections != null)
                     {
                         foreach (Vector2 connection in currentData.connections)
@@ -355,6 +437,8 @@ public class RouteManager : MonoBehaviour
 
             if (endNode != null || isEndStation)
             {
+                if (endNode == null) endNode = latestNode;
+
                 // Reconstruct the path from end to start, then reverse it for the correct forward order
                 PathNode step = endNode;
                 while (step != null)
@@ -407,13 +491,52 @@ public class RouteManager : MonoBehaviour
         }
     }
 
+    public string GetRouteName(int ID)
+    {
+        if (routes.TryGetValue(ID, out RouteData route))
+        {
+            return route.name;
+        }
+        else
+        {
+            return "Route" + ID;
+        }
+    }
+
     public List<SubRouteData> GetRouteForTrain(int RouteID)
     {
         return routes[RouteID].SubRoutes;
     }
+
+    public List<ResourceAmount> GetResourceToTake(int routeID, int StationIndex)
+    {
+        RouteData route = routes[routeID];
+        if (route.SubRoutes[StationIndex].resourceTake != null)
+        {
+            return route.SubRoutes[StationIndex].resourceTake;
+        }
+        else
+        {
+            return new List<ResourceAmount>();
+        }
+    }
+
+    public List<ResourceAmount> GetResourceToGive(int routeID, Vector2 Station)
+    {
+        RouteData route = routes[routeID];
+        foreach (var subRoute in route.SubRoutes)
+        {
+            if (subRoute.startStation == Station) 
+            {
+                return subRoute.resourceGive;
+            }
+        }
+        return new List<ResourceAmount>();
+    }
     private void OnDrawGizmos()
     {
-        if (routes != null)
+
+        if (routes != null && DebugMode == true)
         {
             foreach (var route in routes.Values)
             {

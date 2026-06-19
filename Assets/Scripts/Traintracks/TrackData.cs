@@ -13,6 +13,8 @@ public struct TrackData
 
     public Vector2 startStationpoint1;
     public Vector2 startStationpoint2;
+
+    public GameObject trackObject;
 }
 
 public struct SubTrackData

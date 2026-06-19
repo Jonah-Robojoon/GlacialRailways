@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using Unity.Mathematics;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using static UnityEngine.RuleTile.TilingRuleOutput;
 
 public class GridManager : MonoBehaviour
 {
@@ -12,8 +13,12 @@ public class GridManager : MonoBehaviour
     public Collider2D OccupiedColliderB;
     public Collider2D OccupiedColliderC;
     public Dictionary<Vector3Int, TileData> GridDataMap = new Dictionary<Vector3Int, TileData>();
+    public Dictionary<Vector3Int, ResourceAmount> UnderGround = new Dictionary<Vector3Int, ResourceAmount>();
     private int tiles;
     public GameObject GameObject;
+
+    [SerializeField]private ResourceBakingAsset _orePreset;
+
 
     void Awake()
     {
@@ -25,6 +30,11 @@ public class GridManager : MonoBehaviour
         
         instance = this;
         CalculateGrid();
+    }
+
+    void Start()
+    {
+        SetOre(_orePreset);
     }
 
     private void OnDestroy()
@@ -72,6 +82,7 @@ public class GridManager : MonoBehaviour
         return data;
     }
 
+
     private void OccupyGrids(Collider2D OccupiedCollider)
     {
         var Occupiedbounds = OccupiedCollider.bounds;
@@ -93,22 +104,53 @@ public class GridManager : MonoBehaviour
             }
         }
     }
-    public void SetOre(Dictionary<Vector3Int, ResourceLayerData> OreData)
+
+    public List<Vector3Int> ListOfOre(ResourceScript ore, Vector3Int Tilepos)
     {
-        foreach (var kvp in OreData)
+
+        List<Vector3Int> orePositions = new List<Vector3Int>();
+
+
+        for (int x = -1; x <= 1; x++)
         {
-            if (GridDataMap.TryGetValue(kvp.Key, out TileData tile))
+            for (int y = -1; y <= 1; y++)
             {
-                tile.OreData.Clear();
-                var i = OreRange(kvp.Value.AmountID);
-                tile.OreData.Add(new ResourceData(i,kvp.Value.OreID));
-                Debug.Log($"Set ore at {kvp.Key} with OreID {kvp.Value.OreID} and Amount {i}");
+                Vector3Int neighborPos = new Vector3Int(Tilepos.x + x, Tilepos.y + y, Tilepos.z);
+                UnderGround.TryGetValue(neighborPos, out ResourceAmount neighborNode);
+                if (neighborNode != null && neighborNode.resource == ore)
+                {
+                    orePositions.Add(neighborPos);
+                }
             }
         }
+        return orePositions;
+
     }
-    public int OreRange(int OreID)
+
+
+    public void SetOre(ResourceBakingAsset resourceBakingAsset)
     {
-        switch (OreID)
+        foreach (var kvp in resourceBakingAsset.ResourceBakingMap)
+        {
+            Debug.Log($"Setting ore at position: {kvp.Vertor3Tilepos[0]}, {kvp.Vertor3Tilepos[1]}, {kvp.Vertor3Tilepos[2]} with ResourceID: {kvp.ResourceID} and Spawnrate: {kvp.Spawnrate}");
+            Vector3Int tilePos = new Vector3Int(kvp.Vertor3Tilepos[0], kvp.Vertor3Tilepos[1], kvp.Vertor3Tilepos[2]);
+            ResourceAmount resourceData = new ResourceAmount { resource = ResourceManager.Instance.GetResourceByName(kvp.ResourceID), amount = OreRange(kvp.Spawnrate) };
+            UnderGround[tilePos] = resourceData;
+        }
+    }
+
+    public ResourceAmount GetOreData(Vector3Int pos)
+    {
+        UnderGround.TryGetValue(pos, out ResourceAmount data);
+        return data;
+    }
+
+
+
+
+    public int OreRange(int AmountID)
+    {
+        switch (AmountID)
         {
             case 1:
                 return UnityEngine.Random.Range(1000,5000);
@@ -123,14 +165,16 @@ public class GridManager : MonoBehaviour
 
     }
 
-    //void OnDrawGizmos()
-    //{
-    //    if (GridDataMap == null) return;
-    //    foreach (var tile in GridDataMap.Values)
-    //    {
-    //        Gizmos.color = tile.walkable ? Color.green : Color.red;
-    //        Gizmos.DrawCube(tile.worldPosition, grid.cellSize * 0.3f);
-    //    }
-    //}
+
+    void OnDrawGizmos()
+    {
+
+        foreach (var key in UnderGround)
+        {
+            Vector3 worldPos = grid.GetCellCenterWorld(key.Key);
+            Gizmos.color = Color.red;
+            Gizmos.DrawSphere(worldPos, 0.2f);
+        }
+    }
 
 }

@@ -7,14 +7,12 @@ public class StationManager : MonoBehaviour
 {
     public static StationManager Instance;
 
-    public List<Station> Stations = new List<Station>();
+    public Dictionary<Vector2, Station> Stations = new Dictionary<Vector2, Station>();
     public Dictionary<Vector2, StationData> StationDataMap = new Dictionary<Vector2, StationData>();
 
     private float _selectionRadius = 1f;
     private bool _selectingStation = true;
     [SerializeField]private LayerMask _layerMask;
-    [SerializeField]private SelectedStationUI _selectedStationUI;
-
     private Station _selectedStation;
     
     void Awake()
@@ -50,7 +48,6 @@ public class StationManager : MonoBehaviour
         if (Mouse.current.leftButton.wasPressedThisFrame && _selectedStation != null)
         {
             _selectingStation = false;
-            _selectedStationUI.SetSelectedStation(_selectedStation.Object);
             _selectedStation = null;
         }
         if (Mouse.current.rightButton.wasPressedThisFrame)
@@ -60,7 +57,7 @@ public class StationManager : MonoBehaviour
     }
     public void addStationScript(Station station)
     {
-        Stations.Add(station);
+        Stations.Add(station.transform.position, station);
         //TrackManager.instance.AddStation(station.transform.position, station.StationName);
     }
 
