@@ -6,159 +6,247 @@ using UnityEngine.InputSystem;
 
 public class Storage : MonoBehaviour
 {
-    private ResourceAmount[] ResourceSlots;
+    public List<SubStorage> Wagons = new List<SubStorage>();
+    public Dictionary<ResourceScript, int> ResourceCount = new Dictionary<ResourceScript, int>();
 
-    private void Update()
+
+
+    public float TotalWeight;
+
+    private void CalculateWeight()
     {
+        TotalWeight = 0;
+        foreach (SubStorage wagon in Wagons)
+        {
+            TotalWeight += wagon.CurrentWeight;
+        }
+    }
+
+    public void AddWagons(int amount,int baseWeight,float maxMass)
+    {
+        for (int i = 0; i < amount; i++)
+        {
+            Wagons.Add(new SubStorage { Baseweight = baseWeight, MaxMass = maxMass });
+        }
+        CalculateWeight();
+    }
+
+    public int RemoveWagons(int amount)
+    {
+        int removedCount = 0;
         
-    }
-
-
-    public bool HasResource(ResourceScript resource, int requiredAmount)
-    {
-        for (int i = 0; i < ResourceSlots.Length; i++)
+        for (int i = Wagons.Count - 1; i >= 0; i--)
         {
-            if (ResourceSlots[i] != null && ResourceSlots[i].resource == resource)
-            {
-                if (ResourceSlots[i].amount >= requiredAmount)
-                {
-                    return true;
-                }
-            }
-        }
-        return false;
-    }
-
-    public int GetResourceAmount(ResourceScript resource)
-    {
-        int totalAmount = 0;
-        for (int i = 0; i < ResourceSlots.Length; i++)
-        {
-            if (ResourceSlots[i] != null && ResourceSlots[i].resource == resource)
-            {
-                totalAmount += ResourceSlots[i].amount;
-            }
-        }
-        return totalAmount;
-    }
-
-    public int GetEmptySlotCount()
-    {
-        int emptySlotCount = 0;
-        for (int i = 0; i < ResourceSlots.Length; i++)
-        {
-            if (ResourceSlots[i] == null)
-            {
-                emptySlotCount++;
-            }
-        }
-        return emptySlotCount;
-    }
-
-    public bool HasEmptySpace(ResourceScript resource, int amount)
-    {
-        for (int i = 0; i < ResourceSlots.Length; i++)
-        {
-             if (ResourceSlots[i].resource == resource && ResourceSlots[i].amount + amount <= resource.stackSize)
-            {
-                return true;
-            }
-        }
-        return false;
-    }
-
-
-    public void AddResource(ResourceScript resource, int amount)
-    {
-        for (int i = 0; i < ResourceSlots.Length; i++)
-        {
-            if (ResourceSlots[i] != null && ResourceSlots[i].resource == resource)
-            {
-                ResourceSlots[i].amount += amount;
-                Debug.Log("Added " + amount + " of " + resource.resourceName + ResourceSlots[i].amount);
-                return;
-            }
-        }
-        for (int i = 0; i < ResourceSlots.Length; i++)
-        {
-            if (ResourceSlots[i] == null)
-            {
-                ResourceSlots[i] = new ResourceAmount { resource = resource, amount = amount };
-                return;
-            }
-        }
-        Debug.LogWarning("No empty slots available to add the resource.");
-    }
-    public void RemoveResource(ResourceScript resource, int amount)
-    {
-        for (int i = 0; i < ResourceSlots.Length; i++)
-        {
-            if (ResourceSlots[i] != null && ResourceSlots[i].resource == resource)
-            {
-                ResourceSlots[i].amount -= amount;
-                if (ResourceSlots[i].amount < 0)
-                {
-                    Debug.LogWarning("how did it set lower than zero Bug!");
-                    ResourceSlots[i].amount = 0;
-                }
-                return;
-            }
-        }
-        Debug.LogWarning("Resource not found in storage.");
-    }
-    public void RemoveTrainResource(ResourceScript resource, int amount)
-    {
-        for (int i = 0; i < ResourceSlots.Length; i++)
-        {
-            if (ResourceSlots[i] != null && ResourceSlots[i].resource == resource)
-            {
-                ResourceSlots[i].amount -= amount;
-                if (ResourceSlots[i].amount < 0)
-                {
-                    Debug.LogWarning("how did it set lower than zero Bug!");
-                    ResourceSlots[i].amount = 0;
-                }
-                if (ResourceSlots[i].amount == 0)
-                {
-                    ResourceSlots[i] = null; // Clear the slot if the amount reaches zero
-                }
-                return;
-            }
-        }
-        Debug.LogWarning("Resource not found in storage.");
-    }
-    public void InitialiseResource(ResourceScript resource, int slotsToReserve)
-    {
-        int reservedCount = 0;
-
-        for (int i = 0; i < ResourceSlots.Length; i++)
-        {
-            if (reservedCount >= slotsToReserve)
+            // Stop if we've removed the requested amount
+            if (removedCount >= amount)
             {
                 break;
             }
-            if (ResourceSlots[i] == null)
+
+            if (Wagons[i].resources.Count == 0)
             {
-                ResourceSlots[i] = new ResourceAmount { resource = resource, amount = 0 };
-                reservedCount++;
+                Wagons.RemoveAt(i);
+                removedCount++; 
             }
         }
+        
+        CalculateWeight();
+        return removedCount;
     }
 
-    public void addResourceSlots(int maxStorageSlots)
+    //dicanary that holds the amount of each resource in the storage, if a resource is not in the storage it will not be in the dictionary
+    public int ResourceAmount(ResourceScript resource)
     {
-        if (ResourceSlots == null)
+        if (!ResourceCount.ContainsKey(resource))
         {
-            ResourceSlots = new ResourceAmount[maxStorageSlots];
+            return 0;
         }
-        else if (ResourceSlots.Length != maxStorageSlots) 
+        return ResourceCount[resource];
+    }
+    // Returns the amount of resource that could not be added
+    public int AddResource(ResourceAmount resource)
+    {
+        if (ResourceCount.ContainsKey(resource.resource))
         {
-            Array.Resize(ref ResourceSlots, maxStorageSlots);
+            ResourceCount.Add(resource.resource,0);
         }
+        int amountLeft = resource.amount;
+        foreach (SubStorage wagon in Wagons)
+        {
+            if (!wagon.isFull && wagon.resources.Exists(r => r.resource == resource.resource))
+            {
+                amountLeft = wagon.AddResource(resource);
+                if (amountLeft == 0)
+                {
+                    CalculateWeight();
+                    ResourceCount[resource.resource] += resource.amount;
+                    return 0;
+                }
+            }
 
+        }
+        if (amountLeft > 0)
+        {
+            foreach (SubStorage wagon in Wagons)
+            {
+                if (!wagon.isFull)
+                {
+                    amountLeft = wagon.AddResource(new ResourceAmount { resource = resource.resource, amount = amountLeft });
+                    if (amountLeft == 0)
+                    {
+                        CalculateWeight();
+                        ResourceCount[resource.resource] += resource.amount;
+                        return 0;
+                    }
+                }
+            }
+        }
+        CalculateWeight();
+        return amountLeft;
+    }
+
+
+    // Returns the amount of resource that could not be removed
+    public int RemoveResource(ResourceAmount resource)  
+    {
+        if (!ResourceCount.ContainsKey(resource.resource))
+        {
+            Debug.LogWarning("Trying to remove a resource that is not in the storage");
+            return resource.amount;
+        }
+        int amountLeft = resource.amount;
+        foreach (SubStorage wagon in Wagons)
+        {
+            if (wagon.resources.Exists(r => r.resource == resource.resource))
+            {
+
+                ResourceAmount toRemove = new ResourceAmount { resource = resource.resource, amount = amountLeft };
+                
+                amountLeft = wagon.RemoveResource(toRemove);
+                
+                if (amountLeft == 0)
+                {
+                    ResourceCount[resource.resource] -= resource.amount;
+                    CalculateWeight();
+                    return 0;
+                }
+            }
+        }
+        ResourceCount[resource.resource] -= (resource.amount - amountLeft);
+        CalculateWeight();
+        return amountLeft;
     }
 }
-[System.Serializable]
+public class SubStorage
+{
+    public bool isFull;
+
+    public float CurrentMass;
+    public float CurrentWeight;
+
+    public float Baseweight;
+
+    public float MaxMass;
+
+    public List<ResourceAmount> resources = new List<ResourceAmount>();
+
+    public void UpdateWeight()
+    {
+        CurrentWeight = 0;
+        CurrentWeight += Baseweight;
+
+        foreach (ResourceAmount resource in resources)
+        {
+            CurrentWeight += (resource.amount * resource.resource.Weight);
+        }
+    }
+
+
+
+
+    public int AddResource(ResourceAmount resource)
+    {
+        int amountThatCanBeAdded = GetAmountThatCanBeAdded(resource);
+        if (amountThatCanBeAdded != 0)
+        {
+            ResourceAmount existingResource = resources.Find(r => r.resource == resource.resource);
+
+            if (existingResource != null)
+            {
+                CurrentMass += (amountThatCanBeAdded * resource.resource.Mass);
+                existingResource.amount += amountThatCanBeAdded;
+            }
+            else
+            {
+                resources.Add(new ResourceAmount { resource = resource.resource, amount = amountThatCanBeAdded });
+                CurrentMass += (amountThatCanBeAdded * resource.resource.Mass);
+            }
+
+            int amountLeft = resource.amount - amountThatCanBeAdded;
+            if (amountLeft > 0)
+            {
+                if ((CurrentMass + 5) < MaxMass)
+                {
+                    UpdateWeight();
+                    return amountLeft;
+
+                }
+                isFull = true;
+                UpdateWeight();
+                return amountLeft;
+            }
+            else
+            {
+                UpdateWeight();
+                return 0;
+            }
+        }
+        Debug.LogWarning("There is a logic error");
+        return resource.amount;
+    }
+
+    public int RemoveResource(ResourceAmount resource)
+    {
+        ResourceAmount existingResource = resources.Find(r => r.resource == resource.resource);
+
+        if (existingResource != null)
+        {
+            if (existingResource.amount >= resource.amount)
+            {
+                CurrentMass -= (resource.amount * resource.resource.Mass);
+                existingResource.amount -= resource.amount;
+                isFull = false;
+                UpdateWeight();
+                return 0;
+            }
+            if (existingResource.amount < resource.amount)
+            {
+                CurrentMass -= (existingResource.amount * resource.resource.Mass);
+                int amountCurrentlyHeld = existingResource.amount;
+                resources.Remove(existingResource);
+                isFull = false;
+                UpdateWeight();
+                return resource.amount - amountCurrentlyHeld;
+            }
+        }
+        Debug.LogWarning("There is a logic error");
+        UpdateWeight();
+        return resource.amount;
+    }
+    public int GetAmountThatCanBeAdded(ResourceAmount resource)
+    {
+        float addedMass = resource.resource.Mass * resource.amount;
+        addedMass += CurrentMass;
+        if (addedMass < MaxMass)
+        {
+            return resource.amount;
+        }
+        float diffrence = MaxMass - CurrentMass;
+        int AmountThatCanBeAdded = Mathf.FloorToInt(diffrence / resource.resource.Mass);
+        return AmountThatCanBeAdded;
+    }
+}
+    [System.Serializable]
 public class ResourceAmount
 {
     public ResourceScript resource;

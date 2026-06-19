@@ -10,10 +10,10 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 4280f111cc9029b40a820e147f85882c, type: 3}
-  m_Name: IronPlate
+  m_Name: Iron
   m_EditorClassIdentifier: Assembly-CSharp::ResourceScript
-  resourceName: IronPlate
-  resourceTier: 1
-  stackSize: 60
-  ProductionTime: 2
+  resourceName: Iron
   resourceUISprite: {fileID: 0}
+  weight: 2
+  mass: 0.6
+  sellingprice: 4
