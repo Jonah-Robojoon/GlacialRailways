@@ -1731,6 +1731,7 @@ Transform:
   - {fileID: 12635641}
   - {fileID: 385222531}
   - {fileID: 105633562}
+  - {fileID: 1015002877}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &407024975
@@ -1778,6 +1779,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Building
   _buildingPrefab: {fileID: 5903882511232629335, guid: b32ecc8288f3e9644a03d044acb72000, type: 3}
+  _buildEffect: {fileID: 0}
 --- !u!1 &448227931
 GameObject:
   m_ObjectHideFlags: 0
@@ -1827,11 +1829,6 @@ MonoBehaviour:
     exitAngle: 0
   - station: {x: -1.75, y: -3.25}
     exitAngle: 180
-  stationList2:
-  - station: {x: -5.75, y: -1.25}
-    exitAngle: 180
-  - station: {x: -1.75, y: -3.25}
-    exitAngle: 0
   DebugMode: 1
 --- !u!1 &486441227
 GameObject:
@@ -4531,6 +4528,50 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1015002876
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1015002877}
+  - component: {fileID: 1015002878}
+  m_Layer: 0
+  m_Name: resourceTransportManager
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1015002877
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1015002876}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 397543546}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1015002878
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1015002876}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ab80617dc2469de4cb3d1c4e6965559f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::resourceTransportManager
 --- !u!1001 &1026157876
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -9782,8 +9823,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 18435425c7b7431489e9e8ae2246d8f2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TrainManager
-  nextTrainId: -1
-  trainPrefab: {fileID: 4073122432734627288, guid: d8468bdd64cbbef4f91303e0db9a5791, type: 3}
 --- !u!224 &1860128857 stripped
 RectTransform:
   m_CorrespondingSourceObject: {fileID: 4346906962819564612, guid: 4c431de62176e044891dd6fbf2dc3e07, type: 3}

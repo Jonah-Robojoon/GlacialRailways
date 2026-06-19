@@ -1,13 +1,5 @@
-using NUnit.Framework.Interfaces;
 using System.Collections.Generic;
-using System.Drawing;
-using System.IO;
-using System.Linq;
-using System.Net;
-using System.Runtime.InteropServices.WindowsRuntime;
 using UnityEngine;
-using UnityEngine.InputSystem;
-using static UnityEngine.RuleTile.TilingRuleOutput;
 
 public class RouteManager : MonoBehaviour
 {
@@ -23,8 +15,7 @@ public class RouteManager : MonoBehaviour
     }
 
     [SerializeField] private List<RouteInfoData> stationList;
-    [SerializeField] private List<RouteInfoData> stationList2;
-
+    
     [SerializeField] bool DebugMode = false;
 
     public Dictionary<int, RouteData> routes = new Dictionary<int, RouteData>();

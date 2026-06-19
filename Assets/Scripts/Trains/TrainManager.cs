@@ -6,11 +6,11 @@ using UnityEngine.InputSystem;
 
 public class TrainManager : MonoBehaviour
 {
-    public Dictionary<int, TrainData> trainDataMap = new Dictionary<int, TrainData>();
-    private Dictionary<int, GameObject> trainObjects = new Dictionary<int, GameObject>();
+    //public Dictionary<int, TrainData> trainDataMap = new Dictionary<int, TrainData>();
+    public Dictionary<int, GameObject> trainObjects = new Dictionary<int, GameObject>();
 
-    [SerializeField] private int nextTrainId = -1;
-    [SerializeField] private GameObject trainPrefab;
+    //[SerializeField] private int nextTrainId = -1;
+    //[SerializeField] private GameObject trainPrefab;
 
     public static TrainManager instance;
 
@@ -133,7 +133,7 @@ public class TrainManager : MonoBehaviour
 
     //            if (Vector2.Distance(trainDataMap[i].currentPosition, trainDataMap[i].currentDestination) < 0.05f)
     //            {
-    //                if (trainDataMap[i].currentsubTrackQueue.Count == 0)    
+    //                if (trainDataMap[i].currentsubTrackQueue.Count == 0)
     //                {
     //                    trainDataMap[i].waitingTimeAtStation = 3f;
     //                    trainDataMap[i].speed = 0f;
@@ -230,15 +230,15 @@ public class TrainManager : MonoBehaviour
 
     public void UpdateTrainsOnRoute(int routeID)
     {
-        // Use .ToList() to create a copy of the values to safely iterate while modifying the dictionary
-        foreach (var trainData in trainDataMap.Values.ToList())
-        {
-            Debug.Log("Checking train with ID: " + trainData.ID + "  and route IF: " + trainData.routeID);
-            if (trainData.routeID == routeID)
-            {
-                //UpdateTrainPath(trainData.ID, routeID);
-            }
-        }
+        //// Use .ToList() to create a copy of the values to safely iterate while modifying the dictionary
+        //foreach (var trainData in trainDataMap.Values.ToList())
+        //{
+        //    Debug.Log("Checking train with ID: " + trainData.ID + "  and route IF: " + trainData.routeID);
+        //    if (trainData.routeID == routeID)
+        //    {
+        //        UpdateTrainPath(trainData.ID, routeID);
+        //    }
+        //}
     }
 
     //void OnDrawGizmos()
@@ -249,65 +249,4 @@ public class TrainManager : MonoBehaviour
     //        Gizmos.DrawSphere(trainData.currentPosition, 0.1f);
     //    }
     //}
-
-    //void TakeItemsFromStation(int i)
-    //{
-    //    int currentStationIndex = trainDataMap[i].stationQueue.Count - trainDataMap[i].currentstationQueue.Count;
-    //    List<ResourceAmount> ResourceTakeAmount = RouteManager.instance.GetResourceToTake(trainDataMap[i].routeID, currentStationIndex);
-
-    //    Vector2 arrivedStation = trainDataMap[i].stationQueue.Peek().endStation;
-    //    StationManager.Instance.Stations.TryGetValue(arrivedStation, out Station stationData);
-    //    StationProcesser stationScript = stationData.gameObject.GetComponent<StationProcesser>();
-
-    //    foreach (ResourceAmount resource in ResourceTakeAmount)
-    //    {
-    //        int Take = 0;
-    //        int maxTake = 0;
-
-    //        RouteManager.instance.routes.TryGetValue(trainDataMap[i].routeID, out RouteData route);
-    //        foreach (SubRouteData subRoute in route.SubRoutes)
-    //        {
-    //            foreach (ResourceAmount newResourece in subRoute.resourceTake)
-    //            {
-    //                if (newResourece.resource == resource.resource)
-    //                {
-    //                    maxTake += newResourece.amount;
-    //                    int gave = GiveGhostItemsToStation(resource, subRoute.endStation);
-    //                    Take += gave;
-    //                }
-    //            }
-    //        }
-    //    }
-    //}
-
-    //void GiveItemsFromStation(int i)
-    //{
-
-    //}
-
-    //int GiveGhostItemsToStation(ResourceAmount ResourceGiveAmount, Vector2 station)
-    //{
-    //    StationManager.Instance.Stations.TryGetValue(station, out Station stationData);
-    //    StationProcesser stationScript = stationData.gameObject.GetComponent<StationProcesser>();
-
-    //    int amount = stationScript._ghostStorage.HasEmptySpace(ResourceGiveAmount.resource);
-    //    stationScript._ghostStorage.AddResource(ResourceGiveAmount.resource, Mathf.Min(amount, ResourceGiveAmount.amount));
-    //}
-
-    //void TakeGhostItemsfromStation(int i)
-    //{
-    //    int currentStationIndex = trainDataMap[i].stationQueue.Count - trainDataMap[i].currentstationQueue.Count;
-    //    List<ResourceAmount> ResourceTakeAmount = RouteManager.instance.GetResourceToTake(trainDataMap[i].routeID, currentStationIndex);
-
-    //    Vector2 arrivedStation = trainDataMap[i].stationQueue.Peek().endStation;
-    //    StationManager.Instance.Stations.TryGetValue(arrivedStation, out Station stationData);
-    //    StationProcesser stationScript = stationData.gameObject.GetComponent<StationProcesser>();
-
-    //    foreach (var resource in ResourceTakeAmount)
-    //    {
-    //        int amount = stationScript._ghostStorage.GetResourceAmount(resource.resource);
-    //        stationScript._ghostStorage.RemoveTrainResource(resource.resource, Mathf.Min(amount, resource.amount));
-    //    }
-    //}
-
 }
