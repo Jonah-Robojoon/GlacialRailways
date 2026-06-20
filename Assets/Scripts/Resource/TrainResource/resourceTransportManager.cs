@@ -4,6 +4,10 @@ using JetBrains.Annotations;
 
 public class resourceTransportManager : MonoBehaviour
 {
+
+
+
+
     Dictionary<int, StationDictionary> routeResource = new Dictionary<int, StationDictionary>();
 
 
