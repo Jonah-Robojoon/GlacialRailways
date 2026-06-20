@@ -15,10 +15,10 @@ MonoBehaviour:
   extractor: 0
   buildingSprite: {fileID: -7032610649058417597, guid: 9011bfb1d3b4adb42a711834657298f1, type: 3}
   inputResources:
-  - resource: {fileID: 11400000, guid: ca4d42d549ec024469aa2c4342d5bc87, type: 2}
+  - resource: {fileID: 11400000, guid: fe1392a8bc28bee42b809c2467a27e60, type: 2}
     amount: 3
   outputResources:
-  - resource: {fileID: 11400000, guid: c7c55a671907f344db525440c37c2373, type: 2}
+  - resource: {fileID: 11400000, guid: f92f1b64a9699234380440c4c5f87668, type: 2}
     amount: 3
   productionSpeed: 1
   baseProductionTime: 2

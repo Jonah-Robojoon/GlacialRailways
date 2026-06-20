@@ -16,9 +16,9 @@ MonoBehaviour:
   buildingSprite: {fileID: 8257484296621508037, guid: 8605dc78a1cb81146b0c772fc4dbdf65, type: 3}
   inputResources:
   - resource: {fileID: 11400000, guid: f84b01b3a10150342b156388c6989b2f, type: 2}
-    amount: 0
+    amount: 2
   outputResources:
   - resource: {fileID: 11400000, guid: fe1392a8bc28bee42b809c2467a27e60, type: 2}
-    amount: 0
+    amount: 3
   productionSpeed: 1
   baseProductionTime: 2

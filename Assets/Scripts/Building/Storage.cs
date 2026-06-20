@@ -2,6 +2,7 @@ using UnityEngine;
 using System.Collections.Generic;
 using System;
 using UnityEngine.InputSystem;
+using Unity.VisualScripting;
 
 
 public class Storage : MonoBehaviour
@@ -24,6 +25,13 @@ public class Storage : MonoBehaviour
         {
             SpawnStuff = false;
             AddResource(new ResourceAmount { resource = resourceScript, amount = 100 });
+        }
+        if (Keyboard.current.pKey.wasPressedThisFrame)
+        {
+            foreach (var item in ResourceCount)
+            {
+                Debug.Log("item: " + item.Key + "  amount: " + item.Value);
+            }
         }
     }
     

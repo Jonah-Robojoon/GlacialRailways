@@ -1,5 +1,64 @@
 %YAML 1.1
 %TAG !u! tag:unity3d.com,2011:
+--- !u!1 &1480050318685005209
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 512632007530733191}
+  - component: {fileID: 5453418801597220620}
+  - component: {fileID: 6377336398682053607}
+  m_Layer: 0
+  m_Name: Storages
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &512632007530733191
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1480050318685005209}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 8600116987375039743}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &5453418801597220620
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1480050318685005209}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 42b7d8bbaebd35942abad448f8c61a7a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Storage
+  TotalWeight: 0
+--- !u!114 &6377336398682053607
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1480050318685005209}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 42b7d8bbaebd35942abad448f8c61a7a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Storage
+  TotalWeight: 0
 --- !u!1 &5730873054780973783
 GameObject:
   m_ObjectHideFlags: 0
@@ -11,6 +70,7 @@ GameObject:
   - component: {fileID: 8600116987375039743}
   - component: {fileID: 2736300085740044636}
   - component: {fileID: 616483853717831790}
+  - component: {fileID: 8670128009541107392}
   m_Layer: 0
   m_Name: StationA
   m_TagString: Untagged
@@ -30,7 +90,8 @@ Transform:
   m_LocalPosition: {x: -5.75, y: -1.25, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children: []
+  m_Children:
+  - {fileID: 512632007530733191}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!212 &2736300085740044636
@@ -106,7 +167,21 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Station
   Object: {fileID: 0}
   _outLine: {fileID: 0}
-  _storage: {fileID: 0}
-  _straightTrack: {fileID: 5958298263518398186, guid: a92881b63bef32840928951e38a73cb7, type: 3}
-  _angledTrack: {fileID: 5958298263518398186, guid: f328a40bd86452643a494f498a0e2ccc, type: 3}
   StationName: StationA
+--- !u!114 &8670128009541107392
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5730873054780973783}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f7cc581896b1f4749a52a3bce2b99254, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::StationProcesser
+  _buildingPrefab: {fileID: 11400000, guid: 8bf9858679b5c29458c06b617ec60b2a, type: 2}
+  _storage: {fileID: 5453418801597220620}
+  _ghostStorage: {fileID: 6377336398682053607}
+  productionSpeed: 1
+  upgradeLevel: 1

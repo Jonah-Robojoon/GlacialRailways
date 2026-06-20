@@ -1,72 +1,76 @@
 using Mono.Cecil;
 using System.Collections.Generic;
+using System.Drawing;
 using System.Linq;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
 public class TrainManager : MonoBehaviour
 {
-    //public Dictionary<int, TrainData> trainDataMap = new Dictionary<int, TrainData>();
+    public Dictionary<int, TrainData> trainDataMap = new Dictionary<int, TrainData>();
     public Dictionary<int, GameObject> trainObjects = new Dictionary<int, GameObject>();
 
-    //[SerializeField] private int nextTrainId = -1;
-    //[SerializeField] private GameObject trainPrefab;
+    [SerializeField] private int nextTrainId = -1;
+    [SerializeField] private GameObject trainPrefab;
 
     public static TrainManager instance;
 
-    //void Awake()
-    //{
-    //    if (instance == null)
-    //    {
-    //        instance = this;
-    //    }
-    //    else
-    //    {
-    //        Destroy(gameObject);
-    //    }
-    //}
+    void Awake()
+    {
+        if (instance == null)
+        {
+            instance = this;
+        }
+        else
+        {
+            Destroy(gameObject);
+        }
+    }
 
-    //private void Update()
-    //{
-    //    if (Keyboard.current.tKey.wasPressedThisFrame)
-    //    {
-    //        AddTrain(0);
-    //    }
+    private void Update()
+    {
+        if (Keyboard.current.tKey.wasPressedThisFrame)
+        {
+            AddTrain(0);
+        }
 
-    //    if (Keyboard.current.gKey.wasPressedThisFrame)
-    //    {
-    //        AddTrain(1);
-    //    }
+        if (Keyboard.current.gKey.wasPressedThisFrame)
+        {
+            AddTrain(1);
+        }
 
-    //    MoveTrains();
-    //}
+        MoveTrains();
+    }
 
-    //private void AddTrain(int TrackID)
-    //{
-    //    Debug.Log("Adding Train");
-    //    nextTrainId++;
+    private void AddTrain(int TrackID)
+    {
+        Debug.Log("Adding Train");
+        nextTrainId++;
 
-    //    TrainData newTrain = new TrainData { ID = nextTrainId };
-    //    GameObject train = Instantiate(trainPrefab, newTrain.currentPosition, Quaternion.identity);
-    //    train.GetComponent<Storage>().addResourceSlots(5);
-    //    train.name = nextTrainId.ToString();
-    //    trainObjects[nextTrainId] = train;
+        TrainData newTrain = new TrainData { ID = nextTrainId };
+        GameObject train = Instantiate(trainPrefab, newTrain.currentPosition, Quaternion.identity);
+        train.GetComponent<Storage>().AddWagons(3,100,260);
+        train.name = nextTrainId.ToString();
+        trainObjects[nextTrainId] = train;
 
-    //    newTrain.maxSpeed = 2f;
-    //    newTrain.ID = nextTrainId;
-    //    newTrain.routeID = TrackID;
-    //    newTrain.acceleration = 0.3f;
+        newTrain.maxSpeed = 2f;
+        newTrain.ID = nextTrainId;
+        newTrain.routeID = TrackID;
+        newTrain.acceleration = 0.3f;
+        newTrain.nextWaypointIndex = 0;
+        newTrain.currentSubRouteIndex = 0;
+        newTrain.waitingTimeAtStation = 2f;
+        newTrain.currentPosition = RouteManager.instance.routes[TrackID].SubRoutes[0].waypoints[0];
+        newTrain.speed = 0.7f;
 
-    //    trainDataMap.Add(nextTrainId, newTrain);
+        trainDataMap.Add(nextTrainId, newTrain);
 
-    //    UpdateTrainPath(nextTrainId, TrackID);
-
-    //    RouteManager.instance.AddTrainToRoute(newTrain.ID, TrackID);
-    //}
+        RouteManager.instance.AddTrainToRoute(newTrain.ID, TrackID);
+    }
 
     //private float GetRemainingDistanceToStation(TrainData trainData)
     //{
-    //    float distance = Vector2.Distance(trainData.currentPosition, trainData.currentDestination);
+    //    float distance = Vector2.Distance(trainData.currentPosition, trainData.nextWaypointIndex);
 
     //    if (trainData.currentsubTrackQueue != null && trainData.currentsubTrackQueue.Count > 0)
     //    {
@@ -80,7 +84,7 @@ public class TrainManager : MonoBehaviour
     //    return distance;
     //}
 
-    //private void MoveTrains()
+    //private void MoveTraaaaaains()
     //{
     //    for (int i = 0; i < trainDataMap.Count; i++)
     //    {
@@ -185,48 +189,77 @@ public class TrainManager : MonoBehaviour
     //    }
     //}
 
-    //private void UpdateTrainPath(int trainID, int routeID)
-    //{
-    //    Debug.Log("Adding Train with ID: " + trainID + "  and route IF: " + routeID);
-    //    TrainData existingTrain = trainDataMap[trainID];
-    //    TrainData newTrain = new TrainData { ID = trainID };
-    //    List<SubRouteData> SubRoutes = RouteManager.instance.GetRouteForTrain(routeID);
-    //    newTrain.stationQueue = new Queue<stationPath>();
-    //    newTrain.currentstationQueue = new Queue<stationPath>();
+    private void MoveTrains()
+    {
+        for (int i = 0; i < trainDataMap.Count; i++)
+        {
+            if (trainDataMap[i].waitingTimeAtStation > 0)
+            {
+                trainDataMap[i].waitingTimeAtStation -= Time.deltaTime;
+                continue;
+            } else if (trainDataMap[i].waitingTimeAtStation != -70f)
+            {
+                trainDataMap[i].waitingTimeAtStation = -20f;
+            }
 
-    //    foreach (var subRoute in SubRoutes)
-    //    {
-    //        Queue<Vector2> subTrackQueue = new Queue<Vector2>();
-    //        foreach (var subPoint in subRoute.waypoints)
-    //        {
-    //            subTrackQueue.Enqueue(subPoint);
-    //        }
+            if (trainDataMap[i].waitingTimeAtStation == -20f)
+            {
+                trainDataMap[i].waitingTimeAtStation = -70f;
+                // take from station
 
-    //        stationPath newStationPath = new stationPath
-    //        {
-    //            startStation = subRoute.startStation,
-    //            endStation = subRoute.endStation,
-    //            subTrackQueue = subTrackQueue
-    //        };
+                Debug.Log("Train with ID: " + trainDataMap[i].ID + " is taking resources from station.");
+                List<ResourceAmount> takeResources = resourceTransportManager.Instance.TakeResourceFromStation(trainDataMap[i].routeID, trainDataMap[i].ID, trainDataMap[i].currentSubRouteIndex);
 
-    //        newTrain.stationQueue.Enqueue(newStationPath);
-    //    }
+                foreach (ResourceAmount resource in takeResources)
+                {
+                    trainObjects[i].GetComponent<Storage>().AddResource(resource);
+                }
+            }
 
-    //    newTrain.currentPosition = newTrain.stationQueue.Peek().startStation;
-    //    newTrain.currentDestination = newTrain.stationQueue.Peek().startStation;
-    //    newTrain.currentsubTrackQueue = new Queue<Vector2>();
-    //    newTrain.maxSpeed = existingTrain.maxSpeed;
-    //    newTrain.ID = existingTrain.ID;
-    //    newTrain.routeID = routeID;
-    //    newTrain.acceleration = existingTrain.acceleration;
+            RouteManager.instance.routes.TryGetValue(trainDataMap[i].routeID, out RouteData currentRoute);
+            SubRouteData currentSubroute = currentRoute.SubRoutes[trainDataMap[i].currentSubRouteIndex];
+            if (currentSubroute.waypoints[trainDataMap[i].nextWaypointIndex] != null) // then lot of problem
+            {
+                if (Vector2.Distance(trainDataMap[i].currentPosition, currentSubroute.waypoints[trainDataMap[i].nextWaypointIndex]) < 0.01)
+                {
+                    if (trainDataMap[i].nextWaypointIndex + 1 >= currentSubroute.waypoints.Count)
+                    {
+                        Debug.Log("Train with ID: " + trainDataMap[i].ID + " has arrived at station and is giving resources.");
+                        // give items
+                        List<ResourceAmount> ResourceGiveAmount = new List<ResourceAmount>();
+                        ResourceGiveAmount = trainObjects[i].GetComponent<Storage>().GetAllResources();
+                        List<ResourceAmount> givenResources = resourceTransportManager.Instance.GiveResourceToStation(trainDataMap[i].routeID, ResourceGiveAmount, trainDataMap[i].currentSubRouteIndex);
 
-    //    trainDataMap[trainID] = newTrain;
-
-    //    if (trainDataMap.TryGetValue(nextTrainId, out TrainData traindata))
-    //    {
-    //        Debug.Log("made new train with stationQueueCount: " + traindata.stationQueue.Count + "  and subTrackQueue:" + traindata.stationQueue.Peek().subTrackQueue.Count);
-    //    }
-    //}
+                        foreach (ResourceAmount resource in givenResources)
+                        {
+                            trainObjects[i].GetComponent<Storage>().RemoveResource(resource);
+                        }
+                        // next subrouteGetAllResources
+                        if (trainDataMap[i].currentSubRouteIndex + 1 >= currentRoute.SubRoutes.Count)
+                        {
+                            trainDataMap[i].currentSubRouteIndex = 0;
+                        }
+                        else
+                        {
+                            trainDataMap[i].currentSubRouteIndex++;
+                        }
+                        trainDataMap[i].nextWaypointIndex = 0;
+                        trainDataMap[i].waitingTimeAtStation = 3f;
+                        return;
+                    }
+                    trainDataMap[i].nextWaypointIndex++;
+                }
+                Vector2 nextWaypoint = currentSubroute.waypoints[trainDataMap[i].nextWaypointIndex]; // one a problem 
+                trainDataMap[i].currentPosition = Vector2.MoveTowards(trainDataMap[i].currentPosition, nextWaypoint, trainDataMap[i].speed * Time.deltaTime);
+                trainObjects[i].transform.position = trainDataMap[i].currentPosition;
+                Debug.Log("Moving train with ID: " + trainDataMap[i].ID + " towards waypoint: " + nextWaypoint);
+            }
+            else
+            {
+                Debug.LogError("Next waypoint is null for train ID: " + trainDataMap[i].ID);
+            }
+        }
+    }
 
     public void UpdateTrainsOnRoute(int routeID)
     {

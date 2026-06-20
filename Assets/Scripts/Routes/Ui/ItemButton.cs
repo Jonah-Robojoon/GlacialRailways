@@ -14,11 +14,20 @@ public class ItemButton : MonoBehaviour
 
     private ResourceAmount resourceAmount;
 
-    public void UpdateData(ResourceAmount resource, bool Add)
+    public void UpdateData(ResourceAmount resource, bool Add, List<ResourceScript> allowedResources)
     {
         Debug.Log("amount: " + resource.amount);
         resourceAmount = resource;
         InputField.text = resource.amount.ToString();
+
+        Dropdown.options.Clear();
+        List<string> options = new List<string>();
+        foreach (ResourceScript allowerdResource in allowedResources)
+        {
+            options.Add(allowerdResource.name);
+        }
+        Dropdown.AddOptions(options);
+
         for (var i = 0; i < Dropdown.options.Count; i++)
         {
             if (Dropdown.options[i].text == resource.resource.name)
@@ -38,12 +47,14 @@ public class ItemButton : MonoBehaviour
 
     public void UpdateAmount(string amount)
     {
+        if (!AllowChanged) return;
         resourceAmount.amount = amount == "" ? 0 : int.Parse(amount);
         RouteUIManager.instance.UpdateItem(resourceAmount, Toggle, false);
     }
     
     public void UpdateType()
     {
+        if (!AllowChanged) return;
         resourceAmount.resource = ResourceManager.Instance.GetResourceByName(Dropdown.options[Dropdown.value].text);
         RouteUIManager.instance.UpdateItem(resourceAmount, Toggle, false);
     }
