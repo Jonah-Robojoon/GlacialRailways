@@ -4240,6 +4240,10 @@ PrefabInstance:
       propertyPath: _buildingPrefab
       value: 
       objectReference: {fileID: 11400000, guid: bde01b355ec37394a8c38f2668a99a35, type: 2}
+    - target: {fileID: 9000759309213241454, guid: f8716cc1d4cdbc3489f8d887d5af1353, type: 3}
+      propertyPath: resourceScript
+      value: 
+      objectReference: {fileID: 11400000, guid: f84b01b3a10150342b156388c6989b2f, type: 2}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
