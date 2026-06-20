@@ -65,6 +65,15 @@ public class Storage : MonoBehaviour
         }
         return ResourceCount[resource];
     }
+    public List<ResourceAmount> GetAllResources()
+    {
+        List<ResourceAmount> resources = new List<ResourceAmount>();
+        foreach (KeyValuePair<ResourceScript, int> resource in ResourceCount)
+        {
+            resources.Add(new ResourceAmount { resource = resource.Key, amount = resource.Value });
+        }
+        return resources;
+    }
 
     //checks if there is space for the resource in the storage, returns true if there is space, false if not
     public bool CheckSpace(ResourceAmount resource)
