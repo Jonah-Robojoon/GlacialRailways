@@ -8,6 +8,8 @@ public class Storage : MonoBehaviour
 {
     public List<SubStorage> Wagons = new List<SubStorage>();
     public Dictionary<ResourceScript, int> ResourceCount = new Dictionary<ResourceScript, int>();
+    public Dictionary<int, ResourceAmount> RequestTake = new Dictionary<int, ResourceAmount>();
+    public Dictionary<int, ResourceAmount> RequestGive = new Dictionary<int, ResourceAmount>();
 
 
 
@@ -55,7 +57,7 @@ public class Storage : MonoBehaviour
     }
 
     //dicanary that holds the amount of each resource in the storage, if a resource is not in the storage it will not be in the dictionary
-    public int ResourceAmount(ResourceScript resource)
+    public int GetResourceAmount(ResourceScript resource)
     {
         if (!ResourceCount.ContainsKey(resource))
         {
