@@ -210,10 +210,10 @@ public class TrainManager : MonoBehaviour
                 Debug.Log("Train with ID: " + trainDataMap[i].ID + " is taking resources from station.");
                 List<ResourceAmount> takeResources = resourceTransportManager.Instance.TakeResourceFromStation(trainDataMap[i].routeID, trainDataMap[i].ID, trainDataMap[i].currentSubRouteIndex);
 
-                foreach (ResourceAmount resource in takeResources)
-                {
-                    trainObjects[i].GetComponent<Storage>().AddResource(resource);
-                }
+                //foreach (ResourceAmount resource in takeResources)
+                //{
+                //    trainObjects[i].GetComponent<Storage>().AddResource(resource);
+                //}
             }
 
             RouteManager.instance.routes.TryGetValue(trainDataMap[i].routeID, out RouteData currentRoute);

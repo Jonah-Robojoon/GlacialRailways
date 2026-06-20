@@ -1,8 +1,10 @@
-using UnityEngine;
-using System.Collections.Generic;
 using System;
-using UnityEngine.InputSystem;
+using System.Collections.Generic;
+using System.Text;
+using TMPro;
 using Unity.VisualScripting;
+using UnityEngine;
+using UnityEngine.InputSystem;
 
 
 public class Storage : MonoBehaviour
@@ -15,6 +17,8 @@ public class Storage : MonoBehaviour
 
 
     [SerializeField]private ResourceScript resourceScript;
+
+    [SerializeField] private TextMeshPro display; // remove later
 
     public bool SpawnStuff;
 
@@ -32,7 +36,16 @@ public class Storage : MonoBehaviour
                 Debug.Log("item: " + item.Key + "  amount: " + item.Value);
             }
         }
-        
+
+        StringBuilder sb = new StringBuilder();
+
+        foreach (var item in ResourceCount)
+        {
+            sb.AppendLine($"name: {item.Key.name}  amount: {item.Value}");
+        }
+
+        display.text = sb.ToString();
+
     }
     
 

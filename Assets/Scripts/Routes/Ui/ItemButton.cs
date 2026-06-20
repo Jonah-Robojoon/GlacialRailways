@@ -1,5 +1,6 @@
 using Mono.Cecil;
 using System.Collections.Generic;
+using System.Linq;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -36,26 +37,38 @@ public class ItemButton : MonoBehaviour
             }
         }
         Toggle.isOn = Add;
+
+        if (resource.resource != allowedResources.FirstOrDefault())
+        {`
+            Debug.Log("UPDATE TYPE"); // alowed changes is still set to false
+            UpdateType();
+        }
     }
 
     public void SetAddRemove(bool toggle)
     {
         if (!AllowChanged) return;
         Debug.Log("Toggle: " + toggle);
-        RouteUIManager.instance.UpdateItem(resourceAmount, toggle, true);
+
+        ResourceAmount newResource = resourceAmount;
+        RouteUIManager.instance.UpdateItem(resourceAmount, newResource, toggle, true);
     }
 
     public void UpdateAmount(string amount)
     {
         if (!AllowChanged) return;
         resourceAmount.amount = amount == "" ? 0 : int.Parse(amount);
-        RouteUIManager.instance.UpdateItem(resourceAmount, Toggle, false);
+
+        ResourceAmount newResource = resourceAmount;
+        RouteUIManager.instance.UpdateItem(resourceAmount, newResource, Toggle, false);
     }
     
     public void UpdateType()
     {
         if (!AllowChanged) return;
-        resourceAmount.resource = ResourceManager.Instance.GetResourceByName(Dropdown.options[Dropdown.value].text);
-        RouteUIManager.instance.UpdateItem(resourceAmount, Toggle, false);
+        ResourceAmount newResource = resourceAmount;
+        newResource.resource = ResourceManager.Instance.GetResourceByName(Dropdown.options[Dropdown.value].text); // something is wrong here, the resource is not updated in the route
+        Debug.Log("Selected resource: " + newResource.resource.name);
+        RouteUIManager.instance.UpdateItem(resourceAmount, newResource, Toggle, false);
     }
 }
