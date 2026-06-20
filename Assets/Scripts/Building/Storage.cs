@@ -18,7 +18,6 @@ public class Storage : MonoBehaviour
 
     public bool SpawnStuff;
 
-
     private void Update()
     {
         if (SpawnStuff)
@@ -26,13 +25,14 @@ public class Storage : MonoBehaviour
             SpawnStuff = false;
             AddResource(new ResourceAmount { resource = resourceScript, amount = 100 });
         }
-        if (Keyboard.current.pKey.wasPressedThisFrame)
+        if (Keyboard.current.tKey.wasPressedThisFrame)
         {
             foreach (var item in ResourceCount)
             {
                 Debug.Log("item: " + item.Key + "  amount: " + item.Value);
             }
         }
+        
     }
     
 
@@ -174,7 +174,7 @@ public class Storage : MonoBehaviour
     // Returns the amount of resource that could not be added
     public int AddResource(ResourceAmount resource)
     {
-        if (ResourceCount.ContainsKey(resource.resource))
+        if (!ResourceCount.ContainsKey(resource.resource))
         {
             ResourceCount.Add(resource.resource,0);
         }
