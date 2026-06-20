@@ -13,6 +13,24 @@ public class Storage : MonoBehaviour
 
 
 
+    [SerializeField]private ResourceScript resourceScript;
+
+    public bool SpawnStuff;
+
+
+    private void Update()
+    {
+        if (SpawnStuff)
+        {
+            SpawnStuff = false;
+            AddResource(new ResourceAmount { resource = resourceScript, amount = 100 });
+        }
+    }
+    
+
+
+
+
     public float TotalWeight;
 
     private void CalculateWeight()
