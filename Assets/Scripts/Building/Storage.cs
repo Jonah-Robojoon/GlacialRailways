@@ -8,8 +8,8 @@ public class Storage : MonoBehaviour
 {
     public List<SubStorage> Wagons = new List<SubStorage>();
     public Dictionary<ResourceScript, int> ResourceCount = new Dictionary<ResourceScript, int>();
-    public Dictionary<int, ResourceAmount> RequestTake = new Dictionary<int, ResourceAmount>();
-    public Dictionary<int, ResourceAmount> RequestGive = new Dictionary<int, ResourceAmount>();
+    public Dictionary<int, List<ResourceAmount>> RequestTake = new Dictionary<int, List<ResourceAmount>>();
+    public Dictionary<int, List<ResourceAmount>> RequestGive = new Dictionary<int, List<ResourceAmount>>();
 
 
 
