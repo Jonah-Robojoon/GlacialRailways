@@ -145,7 +145,15 @@ public class StationProcesser : MonoBehaviour
 
         return true;
     }
+    public List<ResourceScript>GetInputs()
+    {
+        return _buildingPrefab.inputResources.ConvertAll(input => input.resource);
+    }
 
+    public List<ResourceScript>GetOutputs()
+    {
+        return _buildingPrefab.outputResources.ConvertAll(output => output.resource);
+    }
     public void UpgradeBuiling()
     {
         upgradeLevel++;
