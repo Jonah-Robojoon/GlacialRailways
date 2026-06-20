@@ -156,12 +156,6 @@ public class StationProcesser : MonoBehaviour
     {
         productionSpeed = _buildingPrefab.productionSpeed + (upgradeLevel * 0.1f);
     }
-
-
-
-
-
-
     private void SetTilePos()
     {
         _mineTilePos = GridManager.instance.grid.WorldToCell(transform.position);
