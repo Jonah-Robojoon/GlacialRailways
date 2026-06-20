@@ -10,15 +10,15 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 4fb9152b951d2ba40bce38c80a2e7886, type: 3}
-  m_Name: Iron
+  m_Name: IronMine
   m_EditorClassIdentifier: Assembly-CSharp::BuildingPrefab
   extractor: 1
-  buildingSprite: {fileID: 4748470198486955293, guid: d6041dcbba22dd041ad24780fa768da0, type: 3}
+  buildingSprite: {fileID: 0}
   inputResources:
   - resource: {fileID: 11400000, guid: f84b01b3a10150342b156388c6989b2f, type: 2}
-    amount: 3
+    amount: 2
   outputResources:
   - resource: {fileID: 11400000, guid: f84b01b3a10150342b156388c6989b2f, type: 2}
-    amount: 3
+    amount: 1
   productionSpeed: 1
   baseProductionTime: 2
