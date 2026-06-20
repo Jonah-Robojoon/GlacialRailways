@@ -69,11 +69,14 @@ public class resourceTransportManager : MonoBehaviour
 
         int takeAdder = 0;
 
+        int loopProtector = 0;
         foreach (ResourceAmount resource in resourcesToTake)
         {
+            loopProtector++;
+            int loopProtector2 = 0;
             for (int i = SubdataIndex + 1; ; i = (i + 1) % RouteManager.instance.routes[routeID].SubRoutes.Count)
             {
-
+                loopProtector2++;
                 Vector2 giveStationPos = RouteManager.instance.routes[routeID].SubRoutes[i].startStation;
                 Station startStaionScript = StationManager.Instance.Stations[giveStationPos];
                 GameObject giveStationGameobject = startStaionScript.gameObject;
@@ -91,6 +94,7 @@ public class resourceTransportManager : MonoBehaviour
                             break;
                         }
 
+                        Debug.Log(giveStationProcesser + "checked resource: " + Give.resource.name + "with amount to take: " + Give.amount);
                         if (Give.resource == resource.resource)
                         {
                             // check if the train has already given the required amount of resource to the station
@@ -119,6 +123,7 @@ public class resourceTransportManager : MonoBehaviour
 
                             takeAdder += amountToGiveClampted;
 
+                            Debug.Log("Train " + trainID + " is taking " + amountToGiveClampted + " of " + resource.resource.name + " from station " + giveStationProcesser._buildingPrefab.name);
                             ResourceAmount amountToGiveGhostStoage = new ResourceAmount {amount = amountToGiveClampted , resource = resource.resource};
 
                             giveStationProcesser._ghostStorage.AddResource(amountToGiveGhostStoage);
@@ -134,20 +139,42 @@ public class resourceTransportManager : MonoBehaviour
                     // if its soemthign else like selling point
                 }
 
+                if (SubdataIndex == 0)
+                {
+                    if (i == RouteManager.instance.routes[routeID].SubRoutes.Count - 1)
+                    {
+                        break;
+                    }
+                }
+                else
+                {
+                    if (i == SubdataIndex - 1)
+                        break;
+                }
 
-                if (i == SubdataIndex - 1)
-                    break;
+                if (loopProtector2 >= 100)
+                {
+                    Debug.LogWarning("LOOP2");
+                    return null;
+                }
             }
 
             ResourceAmount amountToTake = new ResourceAmount { amount = takeAdder, resource = resource.resource };
 
             if (stationGameobject.GetComponent<StationProcesser>() != null)
             {
+                Debug.Log("Station " + stationGameobject.GetComponent<StationProcesser>()._buildingPrefab.name + " is giving " + amountToTake.amount + " of " + amountToTake.resource.name);
                 stationGameobject.GetComponent<StationProcesser>()._storage.RemoveResource(amountToTake);
                 takenResources.Add(amountToTake);
             } else
             {
                 // if its soemthign else like selling point
+            }
+
+            if (loopProtector >= 100)
+            {
+                Debug.LogWarning("LOOP1");
+                return null;
             }
         }
 

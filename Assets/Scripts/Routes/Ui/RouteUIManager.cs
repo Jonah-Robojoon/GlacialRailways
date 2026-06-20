@@ -246,9 +246,9 @@ public class RouteUIManager : MonoBehaviour
         UpdateItemContainer();
     }
 
-    public void UpdateItem(ResourceAmount resourceAmount, bool give, bool changeGiveTake)
+    public void UpdateItem(ResourceAmount resourceAmount, ResourceAmount newResourceAmount, bool give, bool changeGiveTake)
     {
-
+        Debug.Log("Updating item " + resourceAmount.resource.name + " with amount " + resourceAmount.amount + " to " + newResourceAmount.resource.name + " with amount " + newResourceAmount.amount + " for station " + currentSelectedStationIndex + " in route " + currentSelectedRouteID);
         SubRouteData takeSubroute = currentEdditedRouteData.SubRoutes[currentSelectedStationIndex];
         SubRouteData giveSubroute = currentEdditedRouteData.SubRoutes[currentSelectedGiveStationIndex];
         if (changeGiveTake)
@@ -261,7 +261,7 @@ public class RouteUIManager : MonoBehaviour
 
                 // ADD
                 if (giveSubroute.resourceGive == null) giveSubroute.resourceGive = new List<ResourceAmount>();
-                giveSubroute.resourceGive.Add(resourceAmount);
+                giveSubroute.resourceGive.Add(newResourceAmount);
             }
             else
             {
@@ -271,7 +271,7 @@ public class RouteUIManager : MonoBehaviour
 
                 // ADD
                 if (takeSubroute.resourceTake == null) takeSubroute.resourceTake = new List<ResourceAmount>();
-                takeSubroute.resourceTake.Add(resourceAmount);
+                takeSubroute.resourceTake.Add(newResourceAmount);
             }
         }
 
