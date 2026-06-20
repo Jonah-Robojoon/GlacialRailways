@@ -128,7 +128,7 @@ public class StationProcesser : MonoBehaviour
     {
         foreach (var input in _buildingPrefab.inputResources)
         {
-            if (_storage.ResourceAmount(input.resource) < input.amount)
+            if (_storage.GetResourceAmount(input.resource) < input.amount)
             {
                 Debug.Log($"Not enough {input.resource.resourceName} in storage.");
                 return false;
