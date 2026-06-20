@@ -100,6 +100,39 @@ public class Storage : MonoBehaviour
         
         return false;
     }
+    public int GetAvailableSpace(ResourceAmount resource)
+    {
+        int amountLeft = resource.amount;
+        
+        foreach (SubStorage wagon in Wagons)
+        {
+            if (!wagon.isFull && wagon.resources.Exists(r => r.resource == resource.resource))
+            {
+                amountLeft -= wagon.GetAmountThatCanBeAdded(new ResourceAmount { resource = resource.resource, amount = amountLeft });
+                if (amountLeft <= 0)
+                {
+                    return resource.amount;
+                }
+            }
+        }
+        
+        if (amountLeft > 0)
+        {
+            foreach (SubStorage wagon in Wagons)
+            {
+                if (!wagon.isFull)
+                {
+                    amountLeft -= wagon.GetAmountThatCanBeAdded(new ResourceAmount { resource = resource.resource, amount = amountLeft });
+                    if (amountLeft <= 0)
+                    {
+                        return resource.amount;
+                    }
+                }
+            }
+        }
+        
+        return resource.amount - amountLeft;
+    }
 
 
 
