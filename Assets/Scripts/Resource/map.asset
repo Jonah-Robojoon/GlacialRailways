@@ -12,31 +12,4 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: aa42e28a499a18a40bcb5f278cf34c81, type: 3}
   m_Name: map
   m_EditorClassIdentifier: Assembly-CSharp::ResourceBakingAsset
-  ResourceBakingMap:
-  - Vertor3Tilepos: ffffffff0200000000000000
-    ResourceID: Iron
-    Spawnrate: 2
-  - Vertor3Tilepos: fdffffff0200000000000000
-    ResourceID: Iron
-    Spawnrate: 2
-  - Vertor3Tilepos: feffffff0200000000000000
-    ResourceID: Iron
-    Spawnrate: 2
-  - Vertor3Tilepos: feffffff0300000000000000
-    ResourceID: Iron
-    Spawnrate: 2
-  - Vertor3Tilepos: feffffff0100000000000000
-    ResourceID: Iron
-    Spawnrate: 2
-  - Vertor3Tilepos: fdffffff0100000000000000
-    ResourceID: Iron
-    Spawnrate: 1
-  - Vertor3Tilepos: ffffffff0100000000000000
-    ResourceID: Iron
-    Spawnrate: 1
-  - Vertor3Tilepos: ffffffff0300000000000000
-    ResourceID: Iron
-    Spawnrate: 1
-  - Vertor3Tilepos: fdffffff0300000000000000
-    ResourceID: Iron
-    Spawnrate: 1
+  ResourceBakingMap: []
