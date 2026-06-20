@@ -8,8 +8,6 @@ public struct RouteData
     public int ID;
     public List<SubRouteData> SubRoutes;
     public List<int> TrainIDs;
-
-    Dictionary<int, Transportorder> TransportOrder;
 }
 
 public struct SubRouteData
@@ -20,13 +18,9 @@ public struct SubRouteData
 
     //public int targetStationID;
 
-    public List<ResourceAmount> resourceTake;
-    public List<ResourceAmount> resourceGive;
+    public List<ResourceAmount> resourceTake; // start Startion
+    public List<ResourceAmount> resourceGive; // end Station
 
     public float startExitAngle;
     public float endEntryAngle;
-}
-public class Transportorder
-{
-
 }

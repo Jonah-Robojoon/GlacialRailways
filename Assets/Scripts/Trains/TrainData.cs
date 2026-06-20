@@ -12,6 +12,6 @@ public class TrainData
 
     public float waitingTimeAtStation;
 
-    int RouteIndex;
-    int SubRouteIndex;
+    public int nextWaypointIndex;
+    public int currentSubRouteIndex;
 }
