@@ -7,6 +7,9 @@ public class Building : MonoBehaviour
     public static Building instance;
 
 
+    [SerializeField] private GameObject _buildingBlueprint;
+
+
 
     void Awake()
     {
@@ -70,7 +73,15 @@ public class Building : MonoBehaviour
         Vector3Int Tilepos = GridManager.instance.grid.WorldToCell(Mouseworldpos);
         Vector3 spawnpos = GridManager.instance.grid.GetCellCenterWorld(Tilepos);
         Quaternion Rotation = BluePrintRotation;
-        Blueprint(Placing, Rotation, spawnpos);
+
+        Sprite blueprintsprite = Placing.GetComponent<SpriteRenderer>().sprite;
+        if (blueprintsprite != null)
+        {
+            _buildingBlueprint.GetComponent<SpriteRenderer>().sprite = blueprintsprite;
+        }
+        
+
+        Blueprint(_buildingBlueprint, Rotation, spawnpos);
         if (Keyboard.current.eKey.wasPressedThisFrame)
         {
             BluePrintRotation = Quaternion.Euler(0, 0, BluePrintRotation.eulerAngles.z + 45);
