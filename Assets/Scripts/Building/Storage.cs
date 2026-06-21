@@ -248,6 +248,10 @@ public class Storage : MonoBehaviour
                 if (amountLeft == 0)
                 {
                     ResourceCount[resource.resource] -= resource.amount;
+                    if (ResourceCount[resource.resource] <= 0)
+                    {
+                        ResourceCount.Remove(resource.resource);
+                    }
                     CalculateWeight();
                     return 0;
                 }
