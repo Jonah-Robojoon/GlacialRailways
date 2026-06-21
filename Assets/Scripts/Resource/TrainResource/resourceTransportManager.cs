@@ -38,18 +38,39 @@ public class resourceTransportManager : MonoBehaviour
 
         List<ResourceAmount> resourcesToGive = RouteManager.instance.routes[routeID].SubRoutes[SubdataIndex].resourceGive;
 
-        foreach (ResourceAmount resource in resourcesToGive)
+        if (stationGameobject.GetComponent<StationProcesser>() != null)
         {
-            foreach (ResourceAmount give in listOfResrourcesToGive)
+            foreach (ResourceAmount resource in resourcesToGive)
             {
-                if (give.resource == resource.resource)
+                foreach (ResourceAmount give in listOfResrourcesToGive)
                 {
-                    int amountToGiveClampted = Mathf.Min(give.amount, resource.amount);
-                    ResourceAmount amountToGiveStoage = new ResourceAmount { amount = amountToGiveClampted, resource = resource.resource };
-                    stationGameobject.GetComponent<StationProcesser>()._storage.AddResource(amountToGiveStoage);
-                    // remove the resource from the list of RequestGive
-                    stationGameobject.GetComponent<StationProcesser>()._storage.RequestGive.Remove(trainID);
-                    givenResources.Add(amountToGiveStoage);
+                    if (give.resource == resource.resource)
+                    {
+                        int amountToGiveClampted = Mathf.Min(give.amount, resource.amount);
+                        ResourceAmount amountToGiveStoage = new ResourceAmount { amount = amountToGiveClampted, resource = resource.resource };
+                        stationGameobject.GetComponent<StationProcesser>()._storage.AddResource(amountToGiveStoage);
+                        // remove the resource from the list of RequestGive
+                        stationGameobject.GetComponent<StationProcesser>()._storage.RequestGive.Remove(trainID);
+                        givenResources.Add(amountToGiveStoage);
+                    }
+                }
+            }
+        }
+        else
+        {
+            foreach (ResourceAmount resource in resourcesToGive)
+            {
+                foreach (ResourceAmount give in listOfResrourcesToGive)
+                {
+                    if (give.resource == resource.resource)
+                    {
+                        int amountToGiveClampted = Mathf.Min(give.amount, resource.amount);
+                        ResourceAmount amountToGiveStoage = new ResourceAmount { amount = amountToGiveClampted, resource = resource.resource };
+                        stationGameobject.GetComponent<Storage>().AddResource(amountToGiveStoage);
+                        // remove the resource from the list of RequestGive
+                        stationGameobject.GetComponent<Storage>().RequestGive.Remove(trainID);
+                        givenResources.Add(amountToGiveStoage);
+                    }
                 }
             }
         }
@@ -186,6 +207,8 @@ public class resourceTransportManager : MonoBehaviour
                             int avalableToTake = stationGameobject.GetComponent<StationProcesser>()._storage.GetResourceAmount(resource.resource);
                             int amountToGive = Mathf.Min(avalableToTake, (Give.amount - alreaddyGaveAmountTotal));
                             int amountToGiveClampted = Mathf.Clamp(amountToGive, 0, resource.amount);
+
+                            if (amountToGiveClampted == 0) break;
 
                             takeAdder += amountToGiveClampted;
 

@@ -193,6 +193,7 @@ GameObject:
   - component: {fileID: 6722467751271772921}
   - component: {fileID: 4298812001126695078}
   - component: {fileID: 8498939271005939585}
+  - component: {fileID: 1373702315722850484}
   m_Layer: 0
   m_Name: Train
   m_TagString: Untagged
@@ -314,6 +315,18 @@ Animator:
   m_AllowConstantClipSamplingOptimization: 1
   m_KeepAnimatorStateOnDisable: 0
   m_WriteDefaultValuesOnDisable: 0
+--- !u!114 &1373702315722850484
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4073122432734627288}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 31ec8ec8c575be94f8b41d06f4e99231, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TrainVisual
 --- !u!1 &4861869436236446053
 GameObject:
   m_ObjectHideFlags: 0
