@@ -41,9 +41,10 @@ public class Building : MonoBehaviour
     {
         Destroy(BluePrint);
         BluePrint = null;
-        var l = Instantiate(Spawning, Postion, Rotation);
-        Buildings[GridManager.instance.grid.WorldToCell(Postion)] = l;
-        Instantiate(_buildEffect, Postion, Quaternion.identity);
+        Vector3 help = new Vector3(Postion.x, Postion.y, 0);
+        var l = Instantiate(Spawning, help, Rotation);
+        Buildings[GridManager.instance.grid.WorldToCell(help)] = l;
+        Instantiate(_buildEffect, help, Quaternion.identity);
     }
     private void DestroyBuilding(Vector3Int pos)
     {
