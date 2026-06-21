@@ -179,7 +179,7 @@ public class resourceTransportManager : MonoBehaviour
                             }
                             else if (alreaddyGaveAmountTotal > Give.amount)
                             {
-                                Debug.LogError("Train " + trainID + " has already given more than the required amount of " + Give.resource.name + " to station " + giveStationProcesser._buildingPrefab.name);
+                                Debug.LogError("Train " + trainID + " has already given more than the required amount of " + Give.resource.name );
                                 break;
                             }
 
