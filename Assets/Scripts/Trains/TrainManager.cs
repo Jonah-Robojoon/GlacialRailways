@@ -48,6 +48,8 @@ public class TrainManager : MonoBehaviour
         nextTrainId++;
 
         TrainData newTrain = new TrainData { ID = nextTrainId };
+        newTrain.currentPosition = RouteManager.instance.routes[TrackID].SubRoutes[0].waypoints[0];
+
         GameObject train = Instantiate(trainPrefab, newTrain.currentPosition, Quaternion.identity);
         train.GetComponent<Storage>().AddWagons(3,100,260);
         train.name = nextTrainId.ToString();
@@ -60,7 +62,6 @@ public class TrainManager : MonoBehaviour
         newTrain.nextWaypointIndex = 0;
         newTrain.currentSubRouteIndex = 0;
         newTrain.waitingTimeAtStation = 2f;
-        newTrain.currentPosition = Vector2.zero;
         newTrain.speed = 0.5f;
 
         trainDataMap.Add(nextTrainId, newTrain);
@@ -131,6 +132,7 @@ public class TrainManager : MonoBehaviour
                 Vector2 nextWaypoint = currentSubroute.waypoints[trainDataMap[i].nextWaypointIndex]; // one a problem 
                 trainDataMap[i].currentPosition = Vector2.MoveTowards(trainDataMap[i].currentPosition, nextWaypoint, trainDataMap[i].speed * Time.deltaTime);
                 trainObjects[i].transform.position = trainDataMap[i].currentPosition;
+                trainObjects[i].GetComponent<TrainVisual>().SetVisualAngle(GetAngle(trainDataMap[i].currentPosition, nextWaypoint));
                 //Debug.Log("Moving train with ID: " + trainDataMap[i].ID + " towards waypoint: " + nextWaypoint);
             }
             else
@@ -143,5 +145,17 @@ public class TrainManager : MonoBehaviour
     public void UpdateTrainsOnRoute(int routeID)
     {
 
+    }
+
+    private float GetAngle(Vector2 point1, Vector2 point2)
+    {
+        Vector2 direction = point2 - point1;
+
+        float angle = Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg;
+
+        if (angle < 0)
+            angle += 360f;
+
+        return angle;
     }
 }
