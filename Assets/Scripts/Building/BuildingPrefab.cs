@@ -4,6 +4,8 @@ using System.Collections.Generic;
 [CreateAssetMenu(fileName = "BuildingPrefab", menuName = "BuildingMenu/BuildingPrefab")]
 public class BuildingPrefab : ScriptableObject
 {
+    public int BuildingCost;
+
     public bool extractor;
     public Sprite buildingSprite;
 
