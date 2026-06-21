@@ -10031,7 +10031,7 @@ BoxCollider2D:
     drawMode: 0
     adaptiveTiling: 0
   m_AutoTiling: 0
-  m_Size: {x: 96.17, y: 56.2}
+  m_Size: {x: 40, y: 40}
   m_EdgeRadius: 0
 --- !u!4 &1493182500
 Transform:

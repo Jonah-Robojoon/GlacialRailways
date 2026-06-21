@@ -185,9 +185,12 @@ public class GridManager : MonoBehaviour
         //}
         foreach (var key in GridDataMap)
         {
-            Vector3 worldPos = grid.GetCellCenterWorld(key.Key);
-            Gizmos.color = Color.green;
-            Gizmos.DrawSphere(worldPos, 0.1f);
+            if (key.Value.occupied)
+            {
+                Vector3 worldPos = grid.GetCellCenterWorld(key.Key);
+                Gizmos.color = Color.red;
+                Gizmos.DrawSphere(worldPos, 0.2f);
+            }
         }
     }
 
