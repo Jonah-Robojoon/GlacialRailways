@@ -27,7 +27,7 @@ public class Storage : MonoBehaviour
         if (SpawnStuff)
         {
             SpawnStuff = false;
-            AddResource(new ResourceAmount { resource = resourceScript, amount = 100 });
+            AddResource(new ResourceAmount { resource = resourceScript, amount = 200 });
         }
         if (Keyboard.current.tKey.wasPressedThisFrame)
         {

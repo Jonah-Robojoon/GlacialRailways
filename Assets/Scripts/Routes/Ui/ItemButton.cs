@@ -38,11 +38,11 @@ public class ItemButton : MonoBehaviour
         }
         Toggle.isOn = Add;
 
-        if (resource.resource != allowedResources.FirstOrDefault())
-        {`
-            Debug.Log("UPDATE TYPE"); // alowed changes is still set to false
-            UpdateType();
-        }
+        //if (resource.resource != allowedResources.FirstOrDefault())
+        //{`
+        //    Debug.Log("UPDATE TYPE"); // alowed changes is still set to false
+        //    UpdateType();
+        //}
     }
 
     public void SetAddRemove(bool toggle)
@@ -67,7 +67,7 @@ public class ItemButton : MonoBehaviour
     {
         if (!AllowChanged) return;
         ResourceAmount newResource = resourceAmount;
-        newResource.resource = ResourceManager.Instance.GetResourceByName(Dropdown.options[Dropdown.value].text); // something is wrong here, the resource is not updated in the route
+        newResource.resource = ResourceManager.Instance.GetResourceByName(Dropdown.options[Dropdown.value].text);
         Debug.Log("Selected resource: " + newResource.resource.name);
         RouteUIManager.instance.UpdateItem(resourceAmount, newResource, Toggle, false);
     }

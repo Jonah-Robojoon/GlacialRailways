@@ -130,7 +130,7 @@ public class StationProcesser : MonoBehaviour
         {
             if (_storage.GetResourceAmount(input.resource) < input.amount)
             {
-                Debug.Log($"Not enough {input.resource.resourceName} in storage.");
+                //Debug.Log($"Not enough {input.resource.resourceName} in storage.");
                 return false;
             }
         }
