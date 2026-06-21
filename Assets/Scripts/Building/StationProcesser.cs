@@ -82,6 +82,7 @@ public class StationProcesser : MonoBehaviour
             {
                 if (CheckingStorage())
                 {
+                    timeSinceLastMine = 0f;
                     Production();
                 }
             }
@@ -91,6 +92,7 @@ public class StationProcesser : MonoBehaviour
 
     private void Production()
     {
+        Debug.Log("production");
         foreach (var input in _buildingPrefab.inputResources)
         {
             _storage.RemoveResource(input);
