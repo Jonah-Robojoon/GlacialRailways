@@ -568,7 +568,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Resourcemapmaker
   IsActive: 0
   ResourceBakingAsset: {fileID: 11400000, guid: 47d14685c95a4c04e976c84ed7f2824c, type: 2}
-  SelectedResource: {fileID: 11400000, guid: ca4d42d549ec024469aa2c4342d5bc87, type: 2}
+  SelectedResource: {fileID: 0}
 --- !u!1 &108282796
 GameObject:
   m_ObjectHideFlags: 0
@@ -4243,7 +4243,7 @@ PrefabInstance:
     - target: {fileID: 9000759309213241454, guid: f8716cc1d4cdbc3489f8d887d5af1353, type: 3}
       propertyPath: resourceScript
       value: 
-      objectReference: {fileID: 11400000, guid: f84b01b3a10150342b156388c6989b2f, type: 2}
+      objectReference: {fileID: 11400000, guid: fe1392a8bc28bee42b809c2467a27e60, type: 2}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []

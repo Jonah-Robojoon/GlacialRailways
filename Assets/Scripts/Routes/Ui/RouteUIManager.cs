@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
+using System.Runtime.CompilerServices;
 using Unity.VisualScripting;
 using UnityEngine;
 
@@ -260,6 +261,15 @@ public class RouteUIManager : MonoBehaviour
                 takeSubroute.resourceTake.Remove(resourceAmount);
 
                 // ADD
+
+                SubRouteData subroute = currentEdditedRouteData.SubRoutes[currentSelectedStationIndex];
+                StationProcesser startStationProcesser = StationManager.Instance.Stations[subroute.startStation].gameObject.GetComponent<StationProcesser>();
+                ResourceScript newItem = startStationProcesser.GetInputs().FirstOrDefault();
+
+                newResourceAmount.resource = newItem;
+
+                Debug.Log("Adding item " + newResourceAmount.resource.name + " with amount " + newResourceAmount.amount + " to give list of station " + currentSelectedGiveStationIndex);
+
                 if (giveSubroute.resourceGive == null) giveSubroute.resourceGive = new List<ResourceAmount>();
                 giveSubroute.resourceGive.Add(newResourceAmount);
             }
@@ -270,6 +280,16 @@ public class RouteUIManager : MonoBehaviour
                 giveSubroute.resourceGive.Remove(resourceAmount);
 
                 // ADD
+
+                SubRouteData subroute = currentEdditedRouteData.SubRoutes[currentSelectedStationIndex];
+                StationProcesser startStationProcesser = StationManager.Instance.Stations[subroute.startStation].gameObject.GetComponent<StationProcesser>();
+                ResourceScript newItem = startStationProcesser.GetOutputs().FirstOrDefault();
+
+                newResourceAmount.resource = newItem;
+
+                Debug.Log("Adding item " + newResourceAmount.resource.name + " with amount " + newResourceAmount.amount + " to take list of station " + currentSelectedStationIndex);
+
+
                 if (takeSubroute.resourceTake == null) takeSubroute.resourceTake = new List<ResourceAmount>();
                 takeSubroute.resourceTake.Add(newResourceAmount);
             }
