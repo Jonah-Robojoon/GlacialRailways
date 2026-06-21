@@ -1885,6 +1885,51 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &458815682
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 458815683}
+  - component: {fileID: 458815684}
+  m_Layer: 0
+  m_Name: Money
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &458815683
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 458815682}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 912343724}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &458815684
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 458815682}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 364e1c3a5e4839e4fb22953b9c7600fb, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Money
+  amountOfMoneyText: {fileID: 1965157392}
 --- !u!224 &492250549 stripped
 RectTransform:
   m_CorrespondingSourceObject: {fileID: 8367923212354345274, guid: d6203b759740282468698d57dc19651b, type: 3}
@@ -13342,6 +13387,7 @@ Transform:
   - {fileID: 522146112}
   - {fileID: 866029368}
   - {fileID: 199605432}
+  - {fileID: 458815683}
   - {fileID: 1441401052}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
@@ -15549,7 +15595,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BuildingSelectioButton
   buildingcards:
-  - {fileID: 5899165574568406785, guid: 121687e27bf586a40bbe657231086cad, type: 3}
+  - {fileID: 2771403047476524361, guid: 53d5b640da85efe4c89dba0a202685bd, type: 3}
+  - {fileID: 4506760346877014425, guid: 5aca7518365f97547828a4929cc64b1a, type: 3}
+  - {fileID: 3100224298515382015, guid: e0eb1f36e2148054785eceaa56ab86ba, type: 3}
 --- !u!1 &1428148071
 GameObject:
   m_ObjectHideFlags: 0
@@ -16463,7 +16511,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: Buildings
+  m_text: Production Buildings
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: e713c6b408dbed44c9afbae95eec4a37, type: 2}
   m_sharedMaterial: {fileID: -5765378622572210611, guid: e713c6b408dbed44c9afbae95eec4a37, type: 2}
