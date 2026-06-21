@@ -12,6 +12,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: TrainTrackUnder-Straight
       objectReference: {fileID: 0}
+    - target: {fileID: 3626916397498700004, guid: c7934b9a56202cd438e5ad67fb8872e6, type: 3}
+      propertyPath: m_SortingOrder
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 7878350319992209165, guid: c7934b9a56202cd438e5ad67fb8872e6, type: 3}
       propertyPath: m_LocalPosition.x
       value: 0
@@ -76,7 +80,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3626916397498700004, guid: 596f0712757755c48942a8c47ade5d3b, type: 3}
       propertyPath: m_SortingOrder
-      value: 1
+      value: 2
       objectReference: {fileID: 0}
     - target: {fileID: 7878350319992209165, guid: 596f0712757755c48942a8c47ade5d3b, type: 3}
       propertyPath: m_LocalScale.x
