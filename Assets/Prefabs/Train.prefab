@@ -192,6 +192,7 @@ GameObject:
   - component: {fileID: 8998631897992662280}
   - component: {fileID: 6722467751271772921}
   - component: {fileID: 4298812001126695078}
+  - component: {fileID: 8498939271005939585}
   m_Layer: 0
   m_Name: Train
   m_TagString: Untagged
@@ -264,7 +265,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 4
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 7114885465217784225, guid: 637356e549c25c341bc570035cc5d625, type: 3}
+  m_Sprite: {fileID: -2500103851509087937, guid: c685da19dec419f4fbb756258d488d90, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -290,3 +291,25 @@ MonoBehaviour:
   display: {fileID: 1104341646602360448}
   SpawnStuff: 0
   TotalWeight: 0
+--- !u!95 &8498939271005939585
+Animator:
+  serializedVersion: 7
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4073122432734627288}
+  m_Enabled: 1
+  m_Avatar: {fileID: 0}
+  m_Controller: {fileID: 9100000, guid: 076cdac5e33a0ec4e985f8bfb2385e88, type: 2}
+  m_CullingMode: 0
+  m_UpdateMode: 0
+  m_ApplyRootMotion: 0
+  m_LinearVelocityBlending: 0
+  m_StabilizeFeet: 0
+  m_AnimatePhysics: 0
+  m_WarningMessage: 
+  m_HasTransformHierarchy: 1
+  m_AllowConstantClipSamplingOptimization: 1
+  m_KeepAnimatorStateOnDisable: 0
+  m_WriteDefaultValuesOnDisable: 0

@@ -7276,7 +7276,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::CameraMovement
   moveSpeed: 10
   zoomSpeed: 1
-  minZoom: 2
+  minZoom: 0.5
   maxZoom: 50
 --- !u!1 &1558092361
 GameObject:
