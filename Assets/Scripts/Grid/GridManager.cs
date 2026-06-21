@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using Unity.Mathematics;
+using UnityEditor.Search;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using static UnityEngine.RuleTile.TilingRuleOutput;
@@ -18,6 +19,8 @@ public class GridManager : MonoBehaviour
     public GameObject GameObject;
 
     [SerializeField]private ResourceBakingAsset _orePreset;
+
+    [SerializeField]private List<Sprite> _oreSprites;
 
 
     void Awake()
@@ -145,9 +148,18 @@ public class GridManager : MonoBehaviour
         return data;
     }
 
+    private void DisplayOreSprites()
+    {
+
+        foreach (Vector3Int tilepos in UnderGround.Keys){
+            Vector3 plasePos = grid.GetCellCenterWorld(tilepos);
+
+        }
 
 
 
+
+    }
     public int OreRange(int AmountID)
     {
         switch (AmountID)
