@@ -61,7 +61,7 @@ public class TrainManager : MonoBehaviour
         newTrain.currentSubRouteIndex = 0;
         newTrain.waitingTimeAtStation = 2f;
         newTrain.currentPosition = Vector2.zero;
-        newTrain.speed = 1f;
+        newTrain.speed = 0.5f;
 
         trainDataMap.Add(nextTrainId, newTrain);
 
