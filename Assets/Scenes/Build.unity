@@ -2461,6 +2461,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 89e2b4059c2640144b02bbf0f8e939ed, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Building
+  _buildingBlueprint: {fileID: 173038746406179666, guid: cadbced7b8e60a343b2417d406bf11bf, type: 3}
   _buildingPrefab: {fileID: 5903882511232629335, guid: b32ecc8288f3e9644a03d044acb72000, type: 3}
   _buildEffect: {fileID: 5390478136332129766, guid: 7d05b3337269741408ecbee1bf364bed, type: 3}
 --- !u!1 &412304167
