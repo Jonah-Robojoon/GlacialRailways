@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Runtime.CompilerServices;
 using Unity.VisualScripting;
+using UnityEditorInternal.Profiling.Memory.Experimental;
 using UnityEngine;
 
 public class RouteUIManager : MonoBehaviour
@@ -173,8 +174,20 @@ public class RouteUIManager : MonoBehaviour
 
         SubRouteData subroute = currentEdditedRouteData.SubRoutes[currentSelectedStationIndex];
         StationProcesser startStationProcesser = StationManager.Instance.Stations[subroute.startStation].gameObject.GetComponent<StationProcesser>();
-        List<ResourceScript> takeItems = startStationProcesser.GetOutputs();
-        List<ResourceScript> giveItems = startStationProcesser.GetInputs();
+
+        List<ResourceScript> takeItems;
+        List<ResourceScript> giveItems;
+
+        if (startStationProcesser == null)
+        {
+            takeItems = ResourceManager.Instance.resources;
+            giveItems = ResourceManager.Instance.resources;
+        }
+        else 
+        { 
+            takeItems = startStationProcesser.GetOutputs();
+            giveItems = startStationProcesser.GetInputs();
+        }
 
         if (currentEdditedRouteData.SubRoutes[currentSelectedGiveStationIndex].resourceGive != null)
         {
@@ -208,7 +221,10 @@ public class RouteUIManager : MonoBehaviour
 
         StationProcesser startStationProcesser = StationManager.Instance.Stations[subroute.startStation].gameObject.GetComponent<StationProcesser>();
 
-        ResourceScript startitem = startStationProcesser.GetOutputs().FirstOrDefault();
+        ResourceScript startitem;
+
+        if (startStationProcesser == null) { startitem = ResourceManager.Instance.resources.FirstOrDefault(); }
+        else                               { startitem = startStationProcesser.GetOutputs().FirstOrDefault(); }
 
         ResourceAmount StartResource = new ResourceAmount
         {
@@ -264,7 +280,10 @@ public class RouteUIManager : MonoBehaviour
 
                 SubRouteData subroute = currentEdditedRouteData.SubRoutes[currentSelectedStationIndex];
                 StationProcesser startStationProcesser = StationManager.Instance.Stations[subroute.startStation].gameObject.GetComponent<StationProcesser>();
-                ResourceScript newItem = startStationProcesser.GetInputs().FirstOrDefault();
+                ResourceScript newItem;
+
+                if (startStationProcesser == null) { newItem = ResourceManager.Instance.resources.FirstOrDefault(); }
+                else { newItem = startStationProcesser.GetOutputs().FirstOrDefault(); }
 
                 newResourceAmount.resource = newItem;
 
@@ -283,7 +302,10 @@ public class RouteUIManager : MonoBehaviour
 
                 SubRouteData subroute = currentEdditedRouteData.SubRoutes[currentSelectedStationIndex];
                 StationProcesser startStationProcesser = StationManager.Instance.Stations[subroute.startStation].gameObject.GetComponent<StationProcesser>();
-                ResourceScript newItem = startStationProcesser.GetOutputs().FirstOrDefault();
+                ResourceScript newItem;
+
+                if (startStationProcesser == null) { newItem = ResourceManager.Instance.resources.FirstOrDefault(); }
+                else { newItem = startStationProcesser.GetOutputs().FirstOrDefault(); }
 
                 newResourceAmount.resource = newItem;
 
