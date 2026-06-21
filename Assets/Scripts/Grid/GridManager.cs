@@ -20,7 +20,7 @@ public class GridManager : MonoBehaviour
 
     [SerializeField]private ResourceBakingAsset _orePreset;
 
-    [SerializeField]private List<Sprite> _oreSprites;
+    [SerializeField]private List<GameObject> _oreSprites;
 
 
     void Awake()
@@ -140,6 +140,7 @@ public class GridManager : MonoBehaviour
             ResourceAmount resourceData = new ResourceAmount { resource = ResourceManager.Instance.GetResourceByName(kvp.ResourceID), amount = OreRange(kvp.Spawnrate) };
             UnderGround[tilePos] = resourceData;
         }
+        DisplayOreSprites();
     }
 
     public ResourceAmount GetOreData(Vector3Int pos)
@@ -150,15 +151,10 @@ public class GridManager : MonoBehaviour
 
     private void DisplayOreSprites()
     {
-
-        foreach (Vector3Int tilepos in UnderGround.Keys){
-            Vector3 plasePos = grid.GetCellCenterWorld(tilepos);
-
+        foreach (var tilepos in UnderGround){
+            Vector3 plasePos = grid.GetCellCenterWorld(tilepos.Key);
+            Instantiate(_oreSprites[0], plasePos, Quaternion.identity);
         }
-
-
-
-
     }
     public int OreRange(int AmountID)
     {

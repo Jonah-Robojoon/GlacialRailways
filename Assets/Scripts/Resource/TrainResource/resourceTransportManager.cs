@@ -151,7 +151,14 @@ public class resourceTransportManager : MonoBehaviour
                 }
                 else
                 {
-                    // if its soemthign else like selling point
+                    
+
+
+
+
+
+
+
                 }
 
                 if (SubdataIndex == 0)
