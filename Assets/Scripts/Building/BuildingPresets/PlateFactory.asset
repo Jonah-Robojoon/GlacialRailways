@@ -17,6 +17,8 @@ MonoBehaviour:
   inputResources:
   - resource: {fileID: 11400000, guid: fe1392a8bc28bee42b809c2467a27e60, type: 2}
     amount: 3
+  - resource: {fileID: 11400000, guid: f84b01b3a10150342b156388c6989b2f, type: 2}
+    amount: 3
   outputResources:
   - resource: {fileID: 11400000, guid: f92f1b64a9699234380440c4c5f87668, type: 2}
     amount: 3
