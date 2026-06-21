@@ -118,7 +118,8 @@ public class resourceTransportManager : MonoBehaviour
                             {
                                 // Debug.Log("allreddy gave enough: " + alreaddyGaveAmountTotal);
                                 break;
-                            } else if (alreaddyGaveAmountTotal > Give.amount)
+                            }
+                            else if (alreaddyGaveAmountTotal > Give.amount)
                             {
                                 Debug.LogError("Train " + trainID + " has already given more than the required amount of " + Give.resource.name + " to station " + giveStationProcesser._buildingPrefab.name);
                                 break;
@@ -133,9 +134,9 @@ public class resourceTransportManager : MonoBehaviour
                             takeAdder += amountToGiveClampted;
 
                             // Debug.Log("Train " + trainID + " is taking " + amountToGiveClampted + " of " + resource.resource.name + " to station " + giveStationProcesser._buildingPrefab.name);
-                            ResourceAmount amountToGiveGhostStoage = new ResourceAmount {amount = amountToGiveClampted , resource = resource.resource};
+                            ResourceAmount amountToGiveGhostStorage = new ResourceAmount { amount = amountToGiveClampted, resource = resource.resource };
 
-                            giveStationProcesser._ghostStorage.AddResource(amountToGiveGhostStoage);
+                            giveStationProcesser._ghostStorage.AddResource(amountToGiveGhostStorage);
 
                             if (!giveStationProcesser._storage.RequestGive.ContainsKey(trainID))
                             {
@@ -144,21 +145,63 @@ public class resourceTransportManager : MonoBehaviour
                             }
 
                             giveStationProcesser._storage.RequestGive.TryGetValue(trainID, out List<ResourceAmount> ListToAdd);
-                            ListToAdd.Add(amountToGiveGhostStoage);
+                            ListToAdd.Add(amountToGiveGhostStorage);
                         }
                     }
 
                 }
                 else
                 {
-                    
+                    Storage giveStationStorage = giveStationGameobject.GetComponent<Storage>();
 
+                    foreach (ResourceAmount Give in RouteManager.instance.routes[routeID].SubRoutes[SubdataIndex].resourceGive)
+                    {
+                        if (Give.resource == resource.resource)
+                        {
+                            // get how much is alreaddy being added
+                            giveStationStorage.RequestGive.TryGetValue(trainID, out List<ResourceAmount> alreaddyGaveAmount);
+                            int alreaddyGaveAmountTotal = 0;
+                            if (alreaddyGaveAmount != null)
+                            {
+                                foreach (ResourceAmount GaveAmount in alreaddyGaveAmount)
+                                {
+                                    if (GaveAmount.resource == resource.resource)
+                                    {
+                                        alreaddyGaveAmountTotal += GaveAmount.amount;
+                                    }
+                                }
+                            }
 
+                            if (alreaddyGaveAmountTotal == Give.amount)
+                            {
+                                // Debug.Log("allreddy gave enough: " + alreaddyGaveAmountTotal);
+                                break;
+                            }
+                            else if (alreaddyGaveAmountTotal > Give.amount)
+                            {
+                                Debug.LogError("Train " + trainID + " has already given more than the required amount of " + Give.resource.name + " to station " + giveStationProcesser._buildingPrefab.name);
+                                break;
+                            }
 
+                            int avalableToTake = stationGameobject.GetComponent<StationProcesser>()._storage.GetResourceAmount(resource.resource);
+                            int amountToGive = Mathf.Min(avalableToTake, (Give.amount - alreaddyGaveAmountTotal));
+                            int amountToGiveClampted = Mathf.Clamp(amountToGive, 0, resource.amount);
 
+                            takeAdder += amountToGiveClampted;
 
+                            ResourceAmount amountToGiveStorage = new ResourceAmount { amount = amountToGiveClampted, resource = resource.resource };
+                            
+                            if (!giveStationStorage.RequestGive.ContainsKey(trainID))
+                            {
+                                List<ResourceAmount> newList = new List<ResourceAmount>();
+                                giveStationStorage.RequestGive.Add(trainID, newList);
+                            }
 
+                            giveStationStorage.RequestGive.TryGetValue(trainID, out List<ResourceAmount> ListToAdd);
+                            ListToAdd.Add(amountToGiveStorage);
 
+                        }
+                    }
                 }
 
                 if (SubdataIndex == 0)

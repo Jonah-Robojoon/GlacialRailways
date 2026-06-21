@@ -1,10 +1,10 @@
 fileFormatVersion: 2
-guid: c02e5db4ae306dd49a40f092eb28f557
+guid: 3e03c925af670f643aaddc43bf407842
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: -2500103851509087937
-    second: trainAnimated_0
+      213: -6480748950377810277
+    second: Smoke_particle_0
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -100,13 +100,13 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: trainAnimated_0
+      name: Smoke_particle_0
       rect:
         serializedVersion: 2
         x: 0
-        y: 5
-        width: 16
-        height: 9
+        y: 0
+        width: 4
+        height: 4
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -115,8 +115,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: f31073d0bc8dd4dd0800000000000000
-      internalID: -2500103851509087937
+      spriteID: b96be368a21cf06a0800000000000000
+      internalID: -6480748950377810277
       vertices: []
       indices: 
       edges: []
@@ -135,7 +135,7 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      trainAnimated_0: -2500103851509087937
+      Smoke_particle_0: -6480748950377810277
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 
