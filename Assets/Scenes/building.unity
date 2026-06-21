@@ -4040,7 +4040,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3566471550604239663, guid: 61e7d6e75ab46f14c8d52b168347e99e, type: 3}
       propertyPath: m_SortingOrder
-      value: 1
+      value: 3
       objectReference: {fileID: 0}
     - target: {fileID: 3566471550604239663, guid: 61e7d6e75ab46f14c8d52b168347e99e, type: 3}
       propertyPath: m_Positions.Array.size
