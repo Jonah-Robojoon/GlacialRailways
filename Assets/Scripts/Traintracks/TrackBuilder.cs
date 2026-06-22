@@ -13,7 +13,7 @@ public class TrackBuilder : MonoBehaviour
     public bool Active = true;
 
     [SerializeField] private float selectionRadius = 1f;
-    [SerializeField] private GameObject LineRendererGameObject;
+    [SerializeField] private GameObject arrowPrefab;
     private Vector2 debugMousePos;
 
     private List<Vector3Int> storedOccupiedGrids =   new List<Vector3Int>();
@@ -44,13 +44,13 @@ public class TrackBuilder : MonoBehaviour
     {
         LineRenderer lineRenderer = GetComponent<LineRenderer>();
         if (!Active)
-        {   
-            LineRendererGameObject.SetActive(false);
+        {
+            arrowPrefab.SetActive(false);
             lineRenderer.enabled = false;
             return;
         } else
         {
-            LineRendererGameObject.SetActive(true);
+            arrowPrefab.SetActive(true);
             lineRenderer.enabled = true;
         }
         Vector3 MouseScreenPos = Mouse.current.position.ReadValue();
@@ -189,7 +189,7 @@ public class TrackBuilder : MonoBehaviour
 
         endSelecedPoint = new SelectedPoint { position = endPos, rotation = closestPointAngle };
         float endRotation = GetEndRotationBasedOnMouseCurser(endSelecedPoint.position, endSelecedPoint.rotation, mousePos);
-        DrawPrefabLine(closestPoint, closestPointAngle);
+        ShowArrow(closestPoint, closestPointAngle);
 
         if (Mouse.current.leftButton.wasPressedThisFrame)
         {
@@ -468,22 +468,39 @@ public class TrackBuilder : MonoBehaviour
         BuildTrack(beginPoint, beginrotation, endPoint, endrotation, hasRotation, forceBuild);
     }
 
-    private void DrawPrefabLine(Vector2 beginPoint, float direction)
+    private void ShowArrow(Vector2 beginPoint, float direction)
     {
-        LineRenderer LineRenderer = LineRendererGameObject.GetComponent<LineRenderer>();
+        if (beginPoint == Vector2.zero)
+        {
+            arrowPrefab.GetComponent<SpriteRenderer>().enabled = false;
+        }
+        else
+        {
+            arrowPrefab.GetComponent<SpriteRenderer>().enabled = true;
+        }
+
+        arrowPrefab.transform.rotation = Quaternion.Euler(0, 0, direction);
 
         Vector2 directionVector = new Vector2(Mathf.Cos(direction * Mathf.Deg2Rad), Mathf.Sin(direction * Mathf.Deg2Rad)).normalized;
 
-        Vector2 perpendicularDirection = new Vector2(-directionVector.y, directionVector.x).normalized;
+        Vector3 placementPoint = beginPoint + (directionVector * 0.5f);
 
-        Vector3[] linePositions = new Vector3[4];
-        linePositions[0] = beginPoint - (perpendicularDirection * 0.5f);
-        linePositions[1] = beginPoint + (perpendicularDirection * 0.5f);
-        linePositions[2] = beginPoint;
-        linePositions[3] = beginPoint + (directionVector * 1f);
+        arrowPrefab.transform.position = placementPoint;
 
-        LineRenderer.positionCount = linePositions.Length;
-        LineRenderer.SetPositions(linePositions);
+        //LineRenderer LineRenderer = LineRendererGameObject.GetComponent<LineRenderer>();
+
+        //Vector2 directionVector = new Vector2(Mathf.Cos(direction * Mathf.Deg2Rad), Mathf.Sin(direction * Mathf.Deg2Rad)).normalized;
+
+        //Vector2 perpendicularDirection = new Vector2(-directionVector.y, directionVector.x).normalized;
+
+        //Vector3[] linePositions = new Vector3[4];
+        //linePositions[0] = beginPoint - (perpendicularDirection * 0.5f);
+        //linePositions[1] = beginPoint + (perpendicularDirection * 0.5f);
+        //linePositions[2] = beginPoint;
+        //linePositions[3] = beginPoint + (directionVector * 1f);
+
+        //LineRenderer.positionCount = linePositions.Length;
+        //LineRenderer.SetPositions(linePositions);
     }
 
     private bool AllowedToBuild(Vector2 beginPoint, Vector2 endPoint)
