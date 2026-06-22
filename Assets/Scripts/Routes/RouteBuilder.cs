@@ -9,7 +9,8 @@ public class RouteBuilder : MonoBehaviour
     public int currentRouteID;
 
     [SerializeField] private float selectionRadius = 1f;
-    [SerializeField] private GameObject LineRendererGameObject;
+    [SerializeField] private GameObject arrowGameObjectInput;
+    [SerializeField] private GameObject arrowGameObjectOutput;
 
     private Vector2 debugMousePos;
 
@@ -30,7 +31,12 @@ public class RouteBuilder : MonoBehaviour
 
     private void Update()
     {
-        if (!Enabled) return;
+        if (!Enabled)
+        {
+            arrowGameObjectInput.GetComponent<SpriteRenderer>().enabled = false;
+            arrowGameObjectOutput.GetComponent<SpriteRenderer>().enabled = false;
+            return;
+        }
         if (StationManager.Instance.Stations.Count == 0) return;
         Vector3 MouseScreenPos = Mouse.current.position.ReadValue();
         Vector2 MousePos = Camera.main.ScreenToWorldPoint(MouseScreenPos);
@@ -87,20 +93,27 @@ public class RouteBuilder : MonoBehaviour
 
     private void DrawPrefabLine(Vector2 beginPoint, float direction)
     {
-        LineRenderer LineRenderer = LineRendererGameObject.GetComponent<LineRenderer>();
+        if (beginPoint == Vector2.zero)
+        {
+            arrowGameObjectInput.GetComponent<SpriteRenderer>().enabled = false;
+            arrowGameObjectOutput.GetComponent<SpriteRenderer>().enabled = false;
+        }
+        else
+        {
+            arrowGameObjectInput.GetComponent<SpriteRenderer>().enabled = true;
+            arrowGameObjectOutput.GetComponent<SpriteRenderer>().enabled = true;
+        }
+
+        arrowGameObjectInput.transform.rotation = Quaternion.Euler(0, 0, direction);
+        arrowGameObjectOutput.transform.rotation = Quaternion.Euler(0, 0, direction);
 
         Vector2 directionVector = new Vector2(Mathf.Cos(direction * Mathf.Deg2Rad), Mathf.Sin(direction * Mathf.Deg2Rad)).normalized;
 
-        Vector2 perpendicularDirection = new Vector2(-directionVector.y, directionVector.x).normalized;
+        Vector3 inputPlacementPoint = beginPoint + (directionVector * 0.5f);
+        Vector3 outputPlacementPoint = beginPoint - (directionVector * 0.5f);
 
-        Vector3[] linePositions = new Vector3[4];
-        linePositions[0] = beginPoint - (perpendicularDirection * 0.5f);
-        linePositions[1] = beginPoint + (perpendicularDirection * 0.5f);
-        linePositions[2] = beginPoint;
-        linePositions[3] = beginPoint + (directionVector * 1f);
-
-        LineRenderer.positionCount = linePositions.Length;
-        LineRenderer.SetPositions(linePositions);
+        arrowGameObjectInput.transform.position = inputPlacementPoint;
+        arrowGameObjectOutput.transform.position = outputPlacementPoint;
     }
 
     void OnDrawGizmos()
