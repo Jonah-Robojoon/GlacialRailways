@@ -30,7 +30,7 @@ public class Building : MonoBehaviour
     private Quaternion BluePrintRotation;
 
 
-    [SerializeField]private ParticleSystem _buildEffect;
+    //[SerializeField]private ParticleSystem _buildEffect;
 
     public Dictionary<Vector3Int, GameObject> Buildings = new Dictionary<Vector3Int, GameObject>();
 
@@ -44,12 +44,10 @@ public class Building : MonoBehaviour
             Debug.LogError("Spawning prefab is null!");
             return;
         }
-        Destroy(BluePrint);
-        BluePrint = null;
         Vector3 help = new Vector3(Postion.x, Postion.y, 0);
         var l = Instantiate(Spawning, help, Rotation);
         Debug.Log($"Spawning building at position: {help} with rotation: {Rotation.eulerAngles.z}");
-        Instantiate(_buildEffect, help, Quaternion.identity);
+        //Instantiate(_buildEffect, help, Quaternion.identity);
 
         Buildings[GridManager.instance.grid.WorldToCell(help)] = l;
     }
@@ -104,6 +102,8 @@ public class Building : MonoBehaviour
             {
                 _buildingDone = true;
                 GridManager.instance.GetTileData(Tilepos).occupied = true;
+                Destroy(BluePrint);
+                BluePrint = null;
                 SpawnStation(Placing, Rotation, spawnpos);
             }
             else
@@ -112,17 +112,17 @@ public class Building : MonoBehaviour
             }
         }
     }
-    private void DestroyMode()
-    {
-        Vector2 Mouseworldpos = Camera.main.ScreenToWorldPoint(Mouse.current.position.ReadValue());
-        Vector3Int Tilepos = GridManager.instance.grid.WorldToCell(Mouseworldpos);
+    //private void DestroyMode()
+    //{
+    //    Vector2 Mouseworldpos = Camera.main.ScreenToWorldPoint(Mouse.current.position.ReadValue());
+    //    Vector3Int Tilepos = GridManager.instance.grid.WorldToCell(Mouseworldpos);
 
-        if (Mouse.current.leftButton.wasPressedThisFrame)
-        {
-            _destroyDone = true;
-            DestroyBuilding(Tilepos);
-        }
-    }
+    //    if (Mouse.current.leftButton.wasPressedThisFrame)
+    //    {
+    //        _destroyDone = true;
+    //        DestroyBuilding(Tilepos);
+    //    }
+    //}
     public GameObject GetBuilding(Vector3Int pos)
     {
         Buildings.TryGetValue(pos, out GameObject data);
@@ -144,14 +144,14 @@ public class Building : MonoBehaviour
         {
             StopBuilding();
         }
-        if (Keyboard.current.dKey.isPressed)
-        {
-            _destroyDone = false;
-        }
-        if (_destroyDone == false)
-        {
-            DestroyMode();
-        }
+        //if (Keyboard.current.dKey.isPressed)
+        //{
+        //    _destroyDone = false;
+        //}
+        //if (_destroyDone == false)
+        //{
+        //    //DestroyMode();
+        //}
     }
     public void StopBuilding()
     {
