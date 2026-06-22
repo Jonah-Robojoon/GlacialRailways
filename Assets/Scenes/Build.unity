@@ -4040,7 +4040,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3566471550604239663, guid: 61e7d6e75ab46f14c8d52b168347e99e, type: 3}
       propertyPath: m_SortingOrder
-      value: 1
+      value: 999
       objectReference: {fileID: 0}
     - target: {fileID: 3566471550604239663, guid: 61e7d6e75ab46f14c8d52b168347e99e, type: 3}
       propertyPath: m_Positions.Array.size
@@ -7118,6 +7118,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 3566471550604239663, guid: 61e7d6e75ab46f14c8d52b168347e99e, type: 3}
+      propertyPath: m_SortingOrder
+      value: 999
+      objectReference: {fileID: 0}
     - target: {fileID: 4888459799821628040, guid: 61e7d6e75ab46f14c8d52b168347e99e, type: 3}
       propertyPath: m_Name
       value: LineRenderer (1)
@@ -9347,7 +9351,7 @@ LineRenderer:
   m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: 0
   m_SortingLayer: 0
-  m_SortingOrder: 0
+  m_SortingOrder: 99
   m_MaskInteraction: 0
   m_Positions:
   - {x: 0, y: 0, z: 0}
