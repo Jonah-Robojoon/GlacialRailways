@@ -30,8 +30,10 @@ public class Resourcemapmaker : MonoBehaviour
     {
         LoadOreData();
     }
+   
     void Update()
     {
+        Debug.Log(resourceMap.Count);
         if (IsActive == true)
         {
             if (Mouse.current.leftButton.wasPressedThisFrame)
@@ -49,6 +51,10 @@ public class Resourcemapmaker : MonoBehaviour
             if (Keyboard.current.bKey.wasPressedThisFrame)
             {
                 BakeToAsset(ResourceBakingAsset);
+            }
+            if (Keyboard.current.lKey.wasPressedThisFrame)
+            {
+                resourceMap.Clear();
             }
         }
     }
@@ -96,6 +102,7 @@ public class Resourcemapmaker : MonoBehaviour
 
         foreach (var kvp in resourceMap)
         {
+            Debug.Log($"Tile Position: {kvp.Key}, Resource: {kvp.Value.resource.name}, Spawnrate: {kvp.Value.Spawnrate}");
             ResourcemapsaveData saveData = new ResourcemapsaveData
             {
                 Vertor3Tilepos = new List<int> { kvp.Key.x, kvp.Key.y, kvp.Key.z },
