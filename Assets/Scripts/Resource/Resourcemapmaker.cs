@@ -33,7 +33,6 @@ public class Resourcemapmaker : MonoBehaviour
    
     void Update()
     {
-        Debug.Log(resourceMap.Count);
         if (IsActive == true)
         {
             if (Mouse.current.leftButton.wasPressedThisFrame)
