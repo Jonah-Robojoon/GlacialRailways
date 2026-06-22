@@ -25,6 +25,16 @@ public class StationManager : MonoBehaviour
     }
     void Update()
     {
+        if (Keyboard.current.qKey.wasPressedThisFrame)
+        {
+            foreach (var station in Stations.Values)
+            {
+                Debug.Log(station.StationName);
+            }
+        }
+
+
+
         if (_selectingStation)
         {
             Vector2 mouseWorld = Camera.main.ScreenToWorldPoint(Mouse.current.position.ReadValue());
@@ -65,6 +75,7 @@ public class StationManager : MonoBehaviour
 
     public void AddStation(Vector2 position, StationData stationData)
     {
+        Debug.Log($"Adding station at position: {position} with name: {stationData.StationName}");
         StationDataMap.Add(position, stationData);
     }
     public void RemoveStation(Vector2 position)
