@@ -39,12 +39,19 @@ public class Building : MonoBehaviour
 
     private void SpawnStation(GameObject Spawning, Quaternion Rotation, Vector3 Postion)
     {
+        if (Spawning == null)
+        {
+            Debug.LogError("Spawning prefab is null!");
+            return;
+        }
         Destroy(BluePrint);
         BluePrint = null;
         Vector3 help = new Vector3(Postion.x, Postion.y, 0);
         var l = Instantiate(Spawning, help, Rotation);
-        Buildings[GridManager.instance.grid.WorldToCell(help)] = l;
+        Debug.Log($"Spawning building at position: {help} with rotation: {Rotation.eulerAngles.z}");
         Instantiate(_buildEffect, help, Quaternion.identity);
+
+        Buildings[GridManager.instance.grid.WorldToCell(help)] = l;
     }
     private void DestroyBuilding(Vector3Int pos)
     {
