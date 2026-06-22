@@ -71,10 +71,12 @@ public class TrackBuilder : MonoBehaviour
         {
             if (selectedPoint.position != Vector2.zero && endSelecedPoint.position != Vector2.zero)
             {
+                Debug.Log("end point is selected point");
                 MakeFinalPath(selectedPoint.position, selectedPoint.rotation, endSelecedPoint.position, endSelecedPoint.rotation, true, true);
             }
             else if (AllowedToBuild(selectedPoint.position, MousePos))
             {
+                Debug.Log("end point is mouse");
                 MakeFinalPath(selectedPoint.position, selectedPoint.rotation, MousePos, 0f, false, true);
             }
         }
@@ -233,8 +235,11 @@ public class TrackBuilder : MonoBehaviour
         {
             if (hasRotation)
             {
+                Debug.Log("Requesting path with rotation constraints || from: " + beginPoint + "  to: " + endPoint + "  with beginrotation: " + beginrotation + "  and endrotation: " + endrotation);
                 oldEndPoint = endPoint;
                 oldEnRotation = endrotation;
+
+
 
                 ResetPathFindingGridNodes();
                 DisablePathfindingGridNodesAtInvalidAngle(endPoint, endrotation);
@@ -250,6 +255,7 @@ public class TrackBuilder : MonoBehaviour
             }
         }
     }
+
 
     private void DisablePathfindingGridNodesAtInvalidAngle(Vector2 Point, float rotation)
     {

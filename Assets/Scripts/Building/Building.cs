@@ -57,7 +57,7 @@ public class Building : MonoBehaviour
         {
             Destroy(building);
             Buildings.Remove(pos);
-            GridManager.instance.GetTileData(pos).occupied = false;
+            //GridManager.instance.GetTileData(pos).occupied = false;
         }
     }
     private void Blueprint(GameObject Prefab, Quaternion Rotation, Vector3 Position)
@@ -101,7 +101,7 @@ public class Building : MonoBehaviour
             if (GridManager.instance.GetTileData(Tilepos).occupied == false)
             {
                 _buildingDone = true;
-                GridManager.instance.GetTileData(Tilepos).occupied = true;
+                //GridManager.instance.GetTileData(Tilepos).occupied = true;
                 Destroy(BluePrint);
                 BluePrint = null;
                 SpawnStation(Placing, Rotation, spawnpos);

@@ -29,20 +29,20 @@ public class TrainManager : MonoBehaviour
 
     private void Update()
     {
-        if (Keyboard.current.tKey.wasPressedThisFrame)
-        {
-            AddTrain(0);
-        }
+        //if (Keyboard.current.tKey.wasPressedThisFrame)
+        //{
+        //    AddTrain(0);
+        //}
 
-        if (Keyboard.current.gKey.wasPressedThisFrame)
-        {
-            AddTrain(1);
-        }
+        //if (Keyboard.current.gKey.wasPressedThisFrame)
+        //{
+        //    AddTrain(1);
+        //}
 
         MoveTrains();
     }
 
-    private void AddTrain(int TrackID)
+    public void AddTrain(int TrackID)
     {
         Debug.Log("Adding Train");
         nextTrainId++;

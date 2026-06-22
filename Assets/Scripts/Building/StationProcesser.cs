@@ -115,7 +115,7 @@ public class StationProcesser : MonoBehaviour
             _storage.AddResource(_buildingPrefab.outputResources[0]);
             _ghostStorage.AddResource(_buildingPrefab.outputResources[0]);
             oreQueue.Enqueue(orePos);
-            Debug.Log($"Mined {_buildingPrefab.outputResources[0].amount} {_buildingPrefab.outputResources[0].resource.resourceName} from {orePos}. Remaining: {oreData.amount}");
+            // Debug.Log($"Mined {_buildingPrefab.outputResources[0].amount} {_buildingPrefab.outputResources[0].resource.resourceName} from {orePos}. Remaining: {oreData.amount}");
         }
 
     }

@@ -31,6 +31,7 @@ public class RouteBuilder : MonoBehaviour
     private void Update()
     {
         if (!Enabled) return;
+        if (StationManager.Instance.Stations.Count == 0) return;
         Vector3 MouseScreenPos = Mouse.current.position.ReadValue();
         Vector2 MousePos = Camera.main.ScreenToWorldPoint(MouseScreenPos);
         debugMousePos = MousePos;
