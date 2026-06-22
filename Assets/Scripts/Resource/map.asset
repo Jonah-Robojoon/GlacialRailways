@@ -13,33 +13,153 @@ MonoBehaviour:
   m_Name: map
   m_EditorClassIdentifier: Assembly-CSharp::ResourceBakingAsset
   ResourceBakingMap:
-  - Vertor3Tilepos: 000000000000000000000000
+  - Vertor3Tilepos: ffffffff0000000000000000
     ResourceID: IronOre
     Spawnrate: 1
-  - Vertor3Tilepos: 100000000b00000000000000
+  - Vertor3Tilepos: feffffff0000000000000000
+    ResourceID: IronOre
+    Spawnrate: 2
+  - Vertor3Tilepos: ffffffffffffffff00000000
     ResourceID: IronOre
     Spawnrate: 1
-  - Vertor3Tilepos: 010000000000000000000000
+  - Vertor3Tilepos: feffffffffffffff00000000
     ResourceID: IronOre
-    Spawnrate: 3
-  - Vertor3Tilepos: 01000000ffffffff00000000
+    Spawnrate: 2
+  - Vertor3Tilepos: fefffffffeffffff00000000
+    ResourceID: IronOre
+    Spawnrate: 1
+  - Vertor3Tilepos: fffffffffeffffff00000000
+    ResourceID: IronOre
+    Spawnrate: 1
+  - Vertor3Tilepos: 00000000feffffff00000000
     ResourceID: IronOre
     Spawnrate: 1
   - Vertor3Tilepos: 00000000ffffffff00000000
     ResourceID: IronOre
     Spawnrate: 1
-  - Vertor3Tilepos: 010000000100000000000000
+  - Vertor3Tilepos: 000000000000000000000000
     ResourceID: IronOre
     Spawnrate: 1
-  - Vertor3Tilepos: 020000000000000000000000
+  - Vertor3Tilepos: fdffffffffffffff00000000
     ResourceID: IronOre
     Spawnrate: 1
-  - Vertor3Tilepos: 020000000100000000000000
+  - Vertor3Tilepos: fdffffff0000000000000000
     ResourceID: IronOre
     Spawnrate: 1
-  - Vertor3Tilepos: 02000000ffffffff00000000
+  - Vertor3Tilepos: feffffff0100000000000000
     ResourceID: IronOre
     Spawnrate: 1
+  - Vertor3Tilepos: ffffffff0100000000000000
+    ResourceID: IronOre
+    Spawnrate: 2
+  - Vertor3Tilepos: ffffffff0200000000000000
+    ResourceID: IronOre
+    Spawnrate: 2
   - Vertor3Tilepos: 000000000100000000000000
+    ResourceID: IronOre
+    Spawnrate: 1
+  - Vertor3Tilepos: 000000000200000000000000
+    ResourceID: IronOre
+    Spawnrate: 1
+  - Vertor3Tilepos: 000000000300000000000000
+    ResourceID: IronOre
+    Spawnrate: 2
+  - Vertor3Tilepos: ffffffff0300000000000000
+    ResourceID: IronOre
+    Spawnrate: 1
+  - Vertor3Tilepos: feffffff0300000000000000
+    ResourceID: IronOre
+    Spawnrate: 1
+  - Vertor3Tilepos: feffffff0200000000000000
+    ResourceID: IronOre
+    Spawnrate: 1
+  - Vertor3Tilepos: fdffffff0100000000000000
+    ResourceID: IronOre
+    Spawnrate: 1
+  - Vertor3Tilepos: 010000000200000000000000
+    ResourceID: IronOre
+    Spawnrate: 1
+  - Vertor3Tilepos: 010000000400000000000000
+    ResourceID: IronOre
+    Spawnrate: 2
+  - Vertor3Tilepos: 000000000400000000000000
+    ResourceID: IronOre
+    Spawnrate: 1
+  - Vertor3Tilepos: 010000000300000000000000
+    ResourceID: IronOre
+    Spawnrate: 1
+  - Vertor3Tilepos: fdfffffffdffffff00000000
+    ResourceID: IronOre
+    Spawnrate: 2
+  - Vertor3Tilepos: fcfffffffcffffff00000000
+    ResourceID: IronOre
+    Spawnrate: 3
+  - Vertor3Tilepos: fcfffffffbffffff00000000
+    ResourceID: IronOre
+    Spawnrate: 2
+  - Vertor3Tilepos: fdfffffffeffffff00000000
+    ResourceID: IronOre
+    Spawnrate: 2
+  - Vertor3Tilepos: fcfffffffdffffff00000000
+    ResourceID: IronOre
+    Spawnrate: 3
+  - Vertor3Tilepos: fbfffffffeffffff00000000
+    ResourceID: IronOre
+    Spawnrate: 1
+  - Vertor3Tilepos: fbfffffffdffffff00000000
+    ResourceID: IronOre
+    Spawnrate: 2
+  - Vertor3Tilepos: fbfffffffcffffff00000000
+    ResourceID: IronOre
+    Spawnrate: 2
+  - Vertor3Tilepos: fcfffffffeffffff00000000
+    ResourceID: IronOre
+    Spawnrate: 2
+  - Vertor3Tilepos: fdfffffffcffffff00000000
+    ResourceID: IronOre
+    Spawnrate: 1
+  - Vertor3Tilepos: fdfffffffbffffff00000000
+    ResourceID: IronOre
+    Spawnrate: 2
+  - Vertor3Tilepos: fbfffffffaffffff00000000
+    ResourceID: IronOre
+    Spawnrate: 1
+  - Vertor3Tilepos: fbfffffffbffffff00000000
+    ResourceID: IronOre
+    Spawnrate: 1
+  - Vertor3Tilepos: fcfffffffaffffff00000000
+    ResourceID: IronOre
+    Spawnrate: 1
+  - Vertor3Tilepos: fefffffffbffffff00000000
+    ResourceID: IronOre
+    Spawnrate: 1
+  - Vertor3Tilepos: fefffffffdffffff00000000
+    ResourceID: IronOre
+    Spawnrate: 1
+  - Vertor3Tilepos: fefffffffcffffff00000000
+    ResourceID: IronOre
+    Spawnrate: 1
+  - Vertor3Tilepos: fcfffffff9ffffff00000000
+    ResourceID: IronOre
+    Spawnrate: 1
+  - Vertor3Tilepos: fdfffffffaffffff00000000
+    ResourceID: IronOre
+    Spawnrate: 1
+  - Vertor3Tilepos: fafffffffbffffff00000000
+    ResourceID: IronOre
+    Spawnrate: 1
+  - Vertor3Tilepos: fafffffffcffffff00000000
+    ResourceID: IronOre
+    Spawnrate: 1
+  - Vertor3Tilepos: fafffffffdffffff00000000
+    ResourceID: IronOre
+    Spawnrate: 1
+  - Vertor3Tilepos: fbffffffffffffff00000000
+    ResourceID: IronOre
+    Spawnrate: 1
+  - Vertor3Tilepos: fcffffffffffffff00000000
+    ResourceID: IronOre
+    Spawnrate: 1
+  - Vertor3Tilepos: fcffffff0000000000000000
     ResourceID: IronOre
     Spawnrate: 1
