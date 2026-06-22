@@ -263,6 +263,11 @@ public class RouteUIManager : MonoBehaviour
         UpdateItemContainer();
     }
 
+    public void AddTrainToRoute()
+    {
+        TrainManager.instance.AddTrain(currentSelectedRouteID);
+    }
+
     public void UpdateItem(ResourceAmount resourceAmount, ResourceAmount newResourceAmount, bool give, bool changeGiveTake)
     {
         Debug.Log("Updating item " + resourceAmount.resource.name + " with amount " + resourceAmount.amount + " to " + newResourceAmount.resource.name + " with amount " + newResourceAmount.amount + " for station " + currentSelectedStationIndex + " in route " + currentSelectedRouteID);
@@ -283,7 +288,7 @@ public class RouteUIManager : MonoBehaviour
                 ResourceScript newItem;
 
                 if (startStationProcesser == null) { newItem = ResourceManager.Instance.resources.FirstOrDefault(); }
-                else { newItem = startStationProcesser.GetOutputs().FirstOrDefault(); }
+                else { newItem = startStationProcesser.GetInputs().FirstOrDefault(); }
 
                 newResourceAmount.resource = newItem;
 

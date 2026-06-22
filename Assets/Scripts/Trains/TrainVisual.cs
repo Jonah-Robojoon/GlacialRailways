@@ -19,7 +19,6 @@ public class TrainVisual : MonoBehaviour
     }
     public void SetVisualAngle(float angle)
     {
-        Debug.Log(angle);
         // Normalize to 0-360
         angle = (angle % 360 + 360) % 360;
 
