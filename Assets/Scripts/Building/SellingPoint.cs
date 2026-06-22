@@ -30,7 +30,7 @@ public class SellingPoint : MonoBehaviour
             {
                 int money = Mathf.FloorToInt(resource.amount * resource.resource.Sellingprice);
 
-                Money.Instance.AddMoney(money);
+                Money.Instance.AddMoney(money * 4);
                 storage.RemoveResource(resource);
                 Debug.Log($"Sold {resource.amount} of {resource.resource}");
             }

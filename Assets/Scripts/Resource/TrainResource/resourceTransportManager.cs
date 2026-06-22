@@ -66,9 +66,9 @@ public class resourceTransportManager : MonoBehaviour
                     {
                         int amountToGiveClampted = Mathf.Min(give.amount, resource.amount);
                         ResourceAmount amountToGiveStoage = new ResourceAmount { amount = amountToGiveClampted, resource = resource.resource };
-                        stationGameobject.GetComponent<Storage>().AddResource(amountToGiveStoage);
+                        stationGameobject.GetComponentInChildren<Storage>().AddResource(amountToGiveStoage);
                         // remove the resource from the list of RequestGive
-                        stationGameobject.GetComponent<Storage>().RequestGive.Remove(trainID);
+                        stationGameobject.GetComponentInChildren<Storage>().RequestGive.Remove(trainID);
                         givenResources.Add(amountToGiveStoage);
                     }
                 }
@@ -173,7 +173,7 @@ public class resourceTransportManager : MonoBehaviour
                 }
                 else
                 {
-                    Storage giveStationStorage = giveStationGameobject.GetComponent<Storage>();
+                    Storage giveStationStorage = giveStationGameobject.GetComponentInChildren<Storage>();
 
                     foreach (ResourceAmount Give in RouteManager.instance.routes[routeID].SubRoutes[SubdataIndex].resourceGive)
                     {

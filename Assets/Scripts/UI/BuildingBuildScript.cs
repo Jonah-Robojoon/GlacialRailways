@@ -31,6 +31,8 @@ public class BuildingBuildScript : MonoBehaviour
 
     public void PlaceBuilding()
     {
+
+        TrackBuilder.instance.Active = false;
         if (Money.Instance.CanAfford(BuildingPrefab.GetComponent<StationProcesser>()._buildingPrefab.BuildingCost) == true)
         {
             Money.Instance.RemoveMoney(BuildingPrefab.GetComponent<StationProcesser>()._buildingPrefab.BuildingCost);
