@@ -2,6 +2,7 @@ using Mono.Cecil;
 using System.Collections.Generic;
 using System.Linq;
 using TMPro;
+using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -10,6 +11,11 @@ public class ItemButton : MonoBehaviour
     [SerializeField] private TMP_InputField InputField;
     [SerializeField] private TMP_Dropdown Dropdown;
     [SerializeField] private Toggle Toggle;
+
+    [SerializeField] private Sprite inportSprite;
+    [SerializeField] private Sprite exportSprite;
+
+    [SerializeField] private Image icon;
 
     public bool AllowChanged = false;
 
@@ -37,6 +43,7 @@ public class ItemButton : MonoBehaviour
             }
         }
         Toggle.isOn = Add;
+        SetSprite(Add);
 
         //if (resource.resource != allowedResources.FirstOrDefault())
         //{`
@@ -70,5 +77,17 @@ public class ItemButton : MonoBehaviour
         newResource.resource = ResourceManager.Instance.GetResourceByName(Dropdown.options[Dropdown.value].text);
         Debug.Log("Selected resource: " + newResource.resource.name);
         RouteUIManager.instance.UpdateItem(resourceAmount, newResource, Toggle, false);
+    }
+
+    public void SetSprite(bool toggle)
+    {
+        if (toggle)
+        {
+            icon.sprite = inportSprite;
+        }
+        else
+        {
+            icon.sprite = exportSprite;
+        }
     }
 }
