@@ -1,5 +1,8 @@
+using System.Collections;
 using System.Collections.Generic;
+using Unity.VisualScripting;
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 public class RouteManager : MonoBehaviour
 {
@@ -35,11 +38,27 @@ public class RouteManager : MonoBehaviour
         //    int ID = AddRoute();
         //    RecalculateRoute(stationList, 1);
         //}
-        //if (Keyboard.current.fKey.wasPressedThisFrame)
-        //{
-        //    int ID = AddRoute();
-        //    RecalculateRoute(stationList2, 2);
-        //}
+        if (Keyboard.current.fKey.wasPressedThisFrame)
+        {
+            foreach (RouteData route in routes.Values)
+            {
+                for (int i = 0; i < route.SubRoutes.Count; i++)
+                {
+                    List<string> takeStrings = new List<string>();
+                    List<string> giveStrings = new List<string>();
+                    foreach (var item in route.SubRoutes[i].resourceTake)
+                    {
+                        takeStrings.Add(item.resource.name);
+                    }
+                    foreach (var item in route.SubRoutes[i].resourceGive)
+                    {
+                        giveStrings.Add(item.resource.name);
+                    }
+
+                    Debug.Log($"Route ID: {route.ID}, SubRoute {i}: Start Station: {route.SubRoutes[i].startStation} - with items to take: {string.Join(", ", takeStrings)}, End Station: {route.SubRoutes[i].endStation} - with items to give: {string.Join(", ", giveStrings)}, Waypoints: {string.Join(", ", route.SubRoutes[i].waypoints)}");
+                }
+            }
+        }
     }
 
     public SubRouteData AddStationToRoute(int routeID, Station station, float exitAngle)
@@ -241,7 +260,12 @@ public class RouteManager : MonoBehaviour
                             Vector2 exitPoint;
                             List<Vector2> subPathPoints = CalculateSubPathInTile(startPoint, currentData, current.EntryPoint, neighbor, out isPathValid, out exitPoint);
 
-                            if (!isPathValid) continue;
+                            
+                            if (!isPathValid)
+                            {
+                                Debug.LogWarning($"Sub-path from {current.Position} to {neighbor} is invalid. Skipping this path branch.");
+                                continue;
+                            }
 
                             Debug.Log($"Calculated sub-path within tile from {current.Position} to {neighbor}: {string.Join(" -> ", subPathPoints)}. Path valid: {isPathValid}, exit point: {exitPoint}");
 

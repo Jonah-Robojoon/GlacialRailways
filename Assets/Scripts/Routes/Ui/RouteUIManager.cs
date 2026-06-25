@@ -270,9 +270,10 @@ public class RouteUIManager : MonoBehaviour
 
     public void UpdateItem(ResourceAmount resourceAmount, ResourceAmount newResourceAmount, bool give, bool changeGiveTake)
     {
-        Debug.Log("Updating item " + resourceAmount.resource.name + " with amount " + resourceAmount.amount + " to " + newResourceAmount.resource.name + " with amount " + newResourceAmount.amount + " for station " + currentSelectedStationIndex + " in route " + currentSelectedRouteID);
         SubRouteData takeSubroute = currentEdditedRouteData.SubRoutes[currentSelectedStationIndex];
         SubRouteData giveSubroute = currentEdditedRouteData.SubRoutes[currentSelectedGiveStationIndex];
+        Debug.Log("Updating item " + "Change?: " + changeGiveTake + " is the new one giving?: " + give + "  || old resource: " + resourceAmount.resource.name + " with amount " + resourceAmount.amount + " to new resource: " + newResourceAmount.resource.name + " with amount " + newResourceAmount.amount + " || current Take startStation:  " + takeSubroute.startStation + " current Give startStation: " + giveSubroute.startStation + " ||  in route " + currentSelectedRouteID);
+
         if (changeGiveTake)
         {
             if (give)
@@ -318,6 +319,19 @@ public class RouteUIManager : MonoBehaviour
 
 
                 if (takeSubroute.resourceTake == null) takeSubroute.resourceTake = new List<ResourceAmount>();
+                takeSubroute.resourceTake.Add(newResourceAmount);
+            }
+        }
+        else
+        {
+            if (give)
+            {
+                giveSubroute.resourceGive.Remove(resourceAmount);
+                giveSubroute.resourceGive.Add(newResourceAmount);
+            }
+            else
+            {
+                takeSubroute.resourceTake.Remove(resourceAmount);
                 takeSubroute.resourceTake.Add(newResourceAmount);
             }
         }

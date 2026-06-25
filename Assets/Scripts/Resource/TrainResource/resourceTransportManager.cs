@@ -79,6 +79,7 @@ public class resourceTransportManager : MonoBehaviour
 
     public List<ResourceAmount> TakeResourceFromStation(int routeID, int trainID, int SubdataIndex)
     {
+        Debug.Log("Taking resources from station for routeID: " + routeID + " trainID: " + trainID + " SubdataIndex: " + SubdataIndex);
         List<ResourceAmount> takenResources = new List<ResourceAmount>();
 
         // use startStation of the subdata
@@ -98,10 +99,11 @@ public class resourceTransportManager : MonoBehaviour
         {
             loopProtector++;
             int loopProtector2 = 0;
-            for (int i = SubdataIndex + 1; ; i = (i + 1) % RouteManager.instance.routes[routeID].SubRoutes.Count)
+            for (int i = SubdataIndex; ; i = (i + 1) % RouteManager.instance.routes[routeID].SubRoutes.Count)
             {
+                Debug.Log("Checking station " + i + " for resource " + resource.resource.name);
                 loopProtector2++;
-                Vector2 giveStationPos = RouteManager.instance.routes[routeID].SubRoutes[i].startStation;
+                Vector2 giveStationPos = RouteManager.instance.routes[routeID].SubRoutes[i].endStation;
                 Station startStaionScript = StationManager.Instance.Stations[giveStationPos];
                 GameObject giveStationGameobject = startStaionScript.gameObject;
 
@@ -110,7 +112,7 @@ public class resourceTransportManager : MonoBehaviour
                     // if its a station
                     StationProcesser giveStationProcesser = giveStationGameobject.GetComponent<StationProcesser>();
 
-                    foreach (ResourceAmount Give in RouteManager.instance.routes[routeID].SubRoutes[SubdataIndex].resourceGive)
+                    foreach (ResourceAmount Give in RouteManager.instance.routes[routeID].SubRoutes[i].resourceGive)
                     {
 
                         if (takeAdder == resource.amount)
@@ -121,6 +123,7 @@ public class resourceTransportManager : MonoBehaviour
                         Debug.Log(giveStationProcesser + "checked resource: " + Give.resource.name + "with amount to take: " + Give.amount + "    wanted resource: " + resource.resource + " amount: " + resource.amount);
                         if (Give.resource == resource.resource)
                         {
+                            Debug.Log("Checked resource is correct");
                             // check if the train has already given the required amount of resource to the station
                             giveStationProcesser._storage.RequestGive.TryGetValue(trainID, out List<ResourceAmount> alreaddyGaveAmount);
                             int alreaddyGaveAmountTotal = 0;

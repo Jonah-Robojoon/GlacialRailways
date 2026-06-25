@@ -9,6 +9,7 @@ public class SellingPoint : MonoBehaviour
     void Start()
     {
         storage.AddWagons(1,0,100000);
+        Money.Instance.AddMoney(100000);
     }
 
     // Update is called once per frame
