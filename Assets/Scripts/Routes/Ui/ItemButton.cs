@@ -57,26 +57,27 @@ public class ItemButton : MonoBehaviour
         if (!AllowChanged) return;
         Debug.Log("Toggle: " + toggle);
 
-        ResourceAmount newResource = resourceAmount;
+        ResourceAmount newResource = new ResourceAmount() {amount = resourceAmount.amount, resource = resourceAmount.resource} ;
         RouteUIManager.instance.UpdateItem(resourceAmount, newResource, toggle, true);
     }
 
     public void UpdateAmount(string amount)
     {
         if (!AllowChanged) return;
-        resourceAmount.amount = amount == "" ? 0 : int.Parse(amount);
 
-        ResourceAmount newResource = resourceAmount;
-        RouteUIManager.instance.UpdateItem(resourceAmount, newResource, Toggle, false);
+        ResourceAmount newResource = new ResourceAmount() { amount = resourceAmount.amount, resource = resourceAmount.resource };
+        newResource.amount = amount == "" ? 0 : int.Parse(amount);
+
+        RouteUIManager.instance.UpdateItem(resourceAmount, newResource, Toggle.isOn, false);
     }
     
     public void UpdateType()
     {
         if (!AllowChanged) return;
-        ResourceAmount newResource = resourceAmount;
+        ResourceAmount newResource = new ResourceAmount() { amount = resourceAmount.amount, resource = resourceAmount.resource };
         newResource.resource = ResourceManager.Instance.GetResourceByName(Dropdown.options[Dropdown.value].text);
         Debug.Log("Selected resource: " + newResource.resource.name);
-        RouteUIManager.instance.UpdateItem(resourceAmount, newResource, Toggle, false);
+        RouteUIManager.instance.UpdateItem(resourceAmount, newResource, Toggle.isOn, false);
     }
 
     public void SetSprite(bool toggle)
