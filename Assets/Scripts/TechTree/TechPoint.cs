@@ -24,6 +24,8 @@ public class TechPoint : MonoBehaviour
         // Update the visual representation of the tech point
 
 
+
+
         // add the benefits of the tech point to the player1
 
 
