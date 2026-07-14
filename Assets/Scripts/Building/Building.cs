@@ -1,7 +1,10 @@
+using System.Collections.Generic;
+using System.Linq;
 using Unity.VisualScripting;
+using UnityEditor;
 using UnityEngine;
 using UnityEngine.InputSystem;
-using System.Collections.Generic;
+using static UnityEditor.FilePathAttribute;
 public class Building : MonoBehaviour
 {
     public static Building instance;
@@ -9,7 +12,7 @@ public class Building : MonoBehaviour
 
     [SerializeField] private GameObject _buildingBlueprint;
 
-
+    private List<Vector2> showTiles = new List<Vector2>();
 
     void Awake()
     {
@@ -37,28 +40,31 @@ public class Building : MonoBehaviour
     private bool _buildingDone = true;
     private bool _destroyDone = true;
 
-    private void SpawnStation(GameObject Spawning, Quaternion Rotation, Vector3 Postion)
+    private void SpawnStation(GameObject Spawning, Quaternion Rotation, Vector3 Postion, List<Vector2> tilePlacements)
     {
         if (Spawning == null)
         {
             Debug.LogError("Spawning prefab is null!");
             return;
         }
-        Vector3 help = new Vector3(Postion.x, Postion.y, 0);
-        var l = Instantiate(Spawning, help, Rotation);
-        Debug.Log($"Spawning building at position: {help} with rotation: {Rotation.eulerAngles.z}");
+        GameObject spawnedBuilding = Instantiate(Spawning, Postion, Rotation);
+        Debug.Log($"Spawning building at position: {Postion} with rotation: {Rotation.eulerAngles.z}");
         //Instantiate(_buildEffect, help, Quaternion.identity);
-
-        Buildings[GridManager.instance.grid.WorldToCell(help)] = l;
-    }
-    private void DestroyBuilding(Vector3Int pos)
-    {
-        if (Buildings.TryGetValue(pos, out GameObject building))
+        spawnedBuilding.GetComponent<Station>().occupiedTiles = tilePlacements;
+        foreach (Vector2 tile in tilePlacements)
         {
-            Destroy(building);
-            Buildings.Remove(pos);
-            //GridManager.instance.GetTileData(pos).occupied = false;
+            Buildings[GridManager.instance.grid.WorldToCell(tile)] = spawnedBuilding;
         }
+    }
+    private void DestroyBuilding(GameObject building)
+    {
+        List<Vector2> occupiedTiles = building.GetComponent<Station>().occupiedTiles;
+        foreach (Vector2 tile in occupiedTiles)
+        {
+            Buildings.Remove(GridManager.instance.grid.WorldToCell(tile));
+            GridManager.instance.GetTileData(GridManager.instance.grid.WorldToCell(tile)).occupied = false;
+        }
+        Destroy(building);
     }
     private void Blueprint(GameObject Prefab, Quaternion Rotation, Vector3 Position)
     {
@@ -74,55 +80,86 @@ public class Building : MonoBehaviour
     }
     private void BuildMode(GameObject Placing)
     {
-
+        List<Vector2> occupiedTiles = _buildingPrefab.GetComponent<StationProcesser>()._buildingPrefab.occupiedTiles;
+        List<Vector2> updatedTiles = new List<Vector2>();
+        Vector2 pivitPoint = _buildingPrefab.GetComponent<StationProcesser>()._buildingPrefab.pivitPoint;
         Vector2 Mouseworldpos = Camera.main.ScreenToWorldPoint(Mouse.current.position.ReadValue());
-        Vector3Int Tilepos = GridManager.instance.grid.WorldToCell(Mouseworldpos);
-        Vector3 spawnpos = GridManager.instance.grid.GetCellCenterWorld(Tilepos);
-        Quaternion Rotation = BluePrintRotation;
 
-        Sprite blueprintsprite = Placing.GetComponent<SpriteRenderer>().sprite;
-        if (blueprintsprite != null)
+        Vector2 updatedPivitPoint = pivitPoint + Mouseworldpos;
+
+        for (int i = 0; i < occupiedTiles.Count; i++)
         {
-            _buildingBlueprint.GetComponent<SpriteRenderer>().sprite = blueprintsprite;
-        }
-        
+            // go to cursor
+            Vector2 updatedTile = occupiedTiles[i] + Mouseworldpos - pivitPoint;
 
-        Blueprint(_buildingBlueprint, Rotation, spawnpos);
+            Vector2 rotatedTile = RotatePointAroundPivot(updatedTile, Mouseworldpos, BluePrintRotation.eulerAngles.z);
+            updatedTiles.Add(rotatedTile);
+        }
         if (Keyboard.current.eKey.wasPressedThisFrame)
         {
-            BluePrintRotation = Quaternion.Euler(0, 0, BluePrintRotation.eulerAngles.z + 45);
+            BluePrintRotation = Quaternion.Euler(0, 0, BluePrintRotation.eulerAngles.z + 90);
         }
-        if (Keyboard.current.qKey.wasPressedThisFrame)
+
+        Vector3Int snapTile = GridManager.instance.grid.WorldToCell(updatedTiles.FirstOrDefault());
+        Vector3 offset = GridManager.instance.grid.GetCellCenterWorld(snapTile) - new Vector3(updatedTiles.FirstOrDefault().x, updatedTiles.FirstOrDefault().y, 0);
+
+        Vector2 placementPos = Mouseworldpos + new Vector2(offset.x, offset.y);
+
+        Blueprint(Placing, BluePrintRotation, placementPos);
+
+        showTiles = updatedTiles;
+
+        foreach (Vector2 tile in updatedTiles)
         {
-            BluePrintRotation = Quaternion.Euler(0, 0, BluePrintRotation.eulerAngles.z - 45);
+            if (GridManager.instance.GetTileData(GridManager.instance.grid.WorldToCell(tile)).occupied)
+            {
+                return; 
+            }
         }
+
         if (Mouse.current.leftButton.wasPressedThisFrame)
         {
-            if (GridManager.instance.GetTileData(Tilepos).occupied == false)
+            List<Vector2> finalTilePlacements = new List<Vector2>();
+            foreach (Vector2 tile in updatedTiles)
             {
-                _buildingDone = true;
-                //GridManager.instance.GetTileData(Tilepos).occupied = true;
-                Destroy(BluePrint);
-                BluePrint = null;
-                SpawnStation(Placing, Rotation, spawnpos);
+                GridManager.instance.GetTileData(GridManager.instance.grid.WorldToCell(tile)).occupied = true;
+                finalTilePlacements.Add(GridManager.instance.grid.CellToWorld(GridManager.instance.grid.WorldToCell(tile)));
             }
-            else
+
+            _buildingDone = true;
+            SpawnStation(Placing, BluePrintRotation, placementPos, finalTilePlacements);
+        }
+    }
+
+    private Vector2 RotatePointAroundPivot(Vector2 point, Vector2 pivot, float angle)
+    {
+        float rad = angle * Mathf.Deg2Rad;
+        float cos = Mathf.Cos(rad);
+        float sin = Mathf.Sin(rad);
+        Vector2 dir = point - pivot;
+        Vector2 rotatedDir = new Vector2(dir.x * cos - dir.y * sin, dir.x * sin + dir.y * cos);
+        return rotatedDir + pivot;
+    }
+
+    private void DestroyMode()
+    {
+        Vector2 Mouseworldpos = Camera.main.ScreenToWorldPoint(Mouse.current.position.ReadValue());
+
+        if (Mouseworldpos != null)
+        {
+
+            Vector3Int Tilepos = GridManager.instance.grid.WorldToCell(Mouseworldpos);
+            GameObject building = GetBuilding(Tilepos);
+            if (building != null)
             {
-                Debug.Log("Tile is already occupied!");
+                if (Mouse.current.leftButton.wasPressedThisFrame)
+                {
+                    _destroyDone = true;
+                    DestroyBuilding(building);
+                }
             }
         }
     }
-    //private void DestroyMode()
-    //{
-    //    Vector2 Mouseworldpos = Camera.main.ScreenToWorldPoint(Mouse.current.position.ReadValue());
-    //    Vector3Int Tilepos = GridManager.instance.grid.WorldToCell(Mouseworldpos);
-
-    //    if (Mouse.current.leftButton.wasPressedThisFrame)
-    //    {
-    //        _destroyDone = true;
-    //        DestroyBuilding(Tilepos);
-    //    }
-    //}
     public GameObject GetBuilding(Vector3Int pos)
     {
         Buildings.TryGetValue(pos, out GameObject data);
@@ -130,8 +167,14 @@ public class Building : MonoBehaviour
     }
     public void BuildModeCaller(GameObject Placing)
     {
+        StopDestroying();
         _buildingPrefab = Placing;
         _buildingDone = false;
+    }
+    public void DestroyModeCaller()
+    {
+        StopBuilding();
+        _destroyDone = false;
     }
     private void Update()
     {
@@ -143,21 +186,33 @@ public class Building : MonoBehaviour
         if (Keyboard.current.xKey.isPressed)
         {
             StopBuilding();
+            StopDestroying();
         }
-        //if (Keyboard.current.dKey.isPressed)
-        //{
-        //    _destroyDone = false;
-        //}
-        //if (_destroyDone == false)
-        //{
-        //    //DestroyMode();
-        //}
+        if (_destroyDone == false)
+        {
+            DestroyMode();
+        }
     }
     public void StopBuilding()
     {
         _buildingDone = true;
         Destroy(BluePrint);
         BluePrint = null;
+    }
+    public void StopDestroying()
+    {
+        _destroyDone = true;
+    }
+
+    private void OnDrawGizmos()
+    {
+        foreach (Vector2 tile in showTiles)
+        {
+            Vector3 worldPos = new Vector3(tile.x, tile.y, 0);
+            Gizmos.color = Color.green;
+            Gizmos.DrawCube(worldPos, new Vector3(0.1f,0.1f, 0));
+        }
+
     }
 
 }
