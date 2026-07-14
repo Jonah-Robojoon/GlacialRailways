@@ -37,14 +37,14 @@ public class Storage : MonoBehaviour
             }
         }
 
-        StringBuilder sb = new StringBuilder();
+        //StringBuilder sb = new StringBuilder();
 
-        foreach (var item in ResourceCount)
-        {
-            sb.AppendLine($"name: {item.Key.name}  amount: {item.Value}");
-        }
+        //foreach (var item in ResourceCount)
+        //{
+        //    sb.AppendLine($"name: {item.Key.name}  amount: {item.Value}");
+        //}
 
-        display.text = sb.ToString();
+        //display.text = sb.ToString();
 
     }
     

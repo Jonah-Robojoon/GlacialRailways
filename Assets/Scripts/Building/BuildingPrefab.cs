@@ -7,6 +7,7 @@ public class BuildingPrefab : ScriptableObject
     public int BuildingCost;
 
     public bool extractor;
+    public Sprite uiSprite;
     public Sprite buildingSprite;
 
     public List<ResourceAmount> inputResources;
@@ -14,4 +15,7 @@ public class BuildingPrefab : ScriptableObject
 
     public float productionSpeed;
     public float baseProductionTime;
+
+    public List<Vector2> occupiedTiles;
+    public Vector2 pivitPoint;
 }

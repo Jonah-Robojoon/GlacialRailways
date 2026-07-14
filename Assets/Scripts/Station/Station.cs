@@ -6,6 +6,8 @@ public class Station : MonoBehaviour
     [SerializeField] public GameObject Object;
     [SerializeField] private GameObject _outLine;
 
+    public List<Vector2> occupiedTiles = new List<Vector2>();
+
     public string StationName;
     void Start()
     {

@@ -15,6 +15,7 @@ public class TrainManager : MonoBehaviour
 
     public static TrainManager instance;
 
+
     void Awake()
     {
         if (instance == null)
