@@ -1,20 +1,24 @@
 <ui:UXML xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" noNamespaceSchemaLocation="../../UIElementsSchema/UIElements.xsd" editor-extension-mode="True">
     <Style src="project://database/Assets/EditorUI/GridToolStyle.uss?fileID=7433441132597879392&amp;guid=d0a285488ffdb994c9fe6d477d20848a&amp;type=3#GridToolStyle"/>
-    <ui:VisualElement style="flex-grow: 1;">
+    <ui:VisualElement name="Top" style="flex-grow: 1; height: auto; flex-basis: 20%;">
         <ui:VisualElement name="CreateGridStorage" class="Section" style="flex-grow: 1;">
             <ui:VisualElement name="CreateStorage" style="flex-grow: 1; flex-direction: row; justify-content: space-evenly; align-items: center;">
-                <ui:Label text="CreateGridObjects" class="CreateObjectLabel" style="white-space: nowrap; -unity-text-align: middle-center; font-size: 16px; height: 100%; width: 48px; left: 2%;"/>
-                <ui:Button text="Create" class="button" style="height: 100%; width: 50%; left: 7%;"/>
+                <ui:Label text="CreateGrid" class="CreateObjectLabel" style="white-space: nowrap; -unity-text-align: middle-center; font-size: 16px; height: 100%; width: 48px; left: 2%;"/>
+                <ui:Button text="Create" name="CreateGrid" class="button" style="height: 100%; width: 50%; left: 7%;"/>
             </ui:VisualElement>
             <ui:VisualElement name="ShowStorage" class="Section" style="flex-grow: 1; justify-content: center; align-items: center; flex-direction: row; align-self: stretch;">
-                <uie:ObjectField label="Object Field" style="margin-top: 3px; margin-right: 3px; margin-bottom: 3px; margin-left: 3px; padding-top: 3px; padding-right: 3px; padding-bottom: 3px; padding-left: 3px; width: 90%; height: 80%;"/>
+                <uie:PropertyField binding-path="Grid" class="CreateObjectLabel"/>
             </ui:VisualElement>
         </ui:VisualElement>
         <ui:VisualElement name="GridSizeInts" class="Section" style="flex-grow: 1; flex-direction: column; align-items: stretch; justify-content: space-around;">
-            <ui:IntegerField label="Integer Field" value="42" class="IntField"/>
-            <ui:IntegerField label="Integer Field" value="42" class="IntField"/>
+            <ui:IntegerField label="GridHeight" value="42" name="GridHeight" class="IntField"/>
+            <ui:IntegerField label="GridLength" value="42" data-source-path="" name="GridLength" class="IntField"/>
         </ui:VisualElement>
     </ui:VisualElement>
-    <ui:VisualElement name="Grid" class="Section" style="flex-grow: 1; width: 387px; height: 50%;"/>
-    <ui:VisualElement name="Bottom" class="Section" style="flex-grow: 1; height: 10%;"/>
+    <ui:VisualElement name="Grid" class="Section" style="flex-grow: 1; width: 98%; height: 50%; align-items: center;">
+        <ui:ScrollView name="ScrollView">
+            <ui:VisualElement name="GridContent" style="flex-grow: 1; flex-basis: auto;"/>
+        </ui:ScrollView>
+    </ui:VisualElement>
+    <ui:VisualElement name="Bottom" class="Section" style="flex-grow: 1; height: auto; flex-basis: 10%;"/>
 </ui:UXML>
