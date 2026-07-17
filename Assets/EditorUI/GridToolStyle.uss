@@ -72,3 +72,17 @@
     width: 100%;
     height: 50%;
 }
+
+.FinishedButton {
+    background-color: var(--unity-colors-default-background);
+    margin-top: 3px;
+    margin-right: 3px;
+    margin-bottom: 3px;
+    margin-left: 3px;
+    padding-top: 3px;
+    padding-right: 3px;
+    padding-bottom: 3px;
+    padding-left: 3px;
+    width: 98%;
+    height: 98%;
+}

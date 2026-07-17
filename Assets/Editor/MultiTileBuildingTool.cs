@@ -11,11 +11,12 @@ public class MultiTileBuildingTool : EditorWindow
 
     List<ButtonData> Grid = new List<ButtonData>();
 
-    private Action<GridData> onFinished;
+    private Action<List<GridData>> onFinished;
 
     //ui elements
 
     private Button CreateGrid;
+    private Button Finishedbut;
 
     private IntegerField GridHeight;
     private IntegerField GridLength;
@@ -24,13 +25,14 @@ public class MultiTileBuildingTool : EditorWindow
 
 
 
-    [MenuItem("Tools/Building Maker")]
-    public static void Open()
+    public static void Open(Action<List<GridData>> Callback)
     {
         MultiTileBuildingTool window = CreateWindow<MultiTileBuildingTool>();
 
         window.titleContent = new GUIContent("Grid Maker");
         window.minSize = new Vector2(400, 300);
+
+        window.onFinished = Callback;
 
         window.Show();
     }
@@ -47,6 +49,8 @@ public class MultiTileBuildingTool : EditorWindow
         CreateGrid = root.Q<Button>("CreateGrid");
         CreateGrid.RegisterCallback<ClickEvent>(BuildGrid);
 
+        Finishedbut = root.Q<Button>("FinishButton");
+        Finishedbut.RegisterCallback<ClickEvent>(Finished);
 
         GridHeight = root.Q<IntegerField>("GridHeight");
         GridLength = root.Q<IntegerField>("GridLength");
@@ -90,6 +94,7 @@ public class MultiTileBuildingTool : EditorWindow
                     }
                     else
                     {
+                        tog.IsActive = true;
                         button.style.backgroundColor = Color.green;
                     }
                 };
@@ -97,6 +102,25 @@ public class MultiTileBuildingTool : EditorWindow
                 GridContent.Add(button);
             }
         }
+    }
+    private void Finished(ClickEvent dd)
+    {
+        List<GridData> templist = new List<GridData>();
+        foreach(var Data in Grid)
+        {
+            if (Data.IsActive == true)
+            {
+                GridData cords = new GridData(
+                    Data.withCord * 0.25f,
+                    Data.HeightCord * 0.25f
+                );
+                templist.Add(cords);
+            }
+        }
+        onFinished?.Invoke(templist);
+        Grid.Clear();
+        GridContent.Clear();
+        Close();
     }
 
 
@@ -113,8 +137,13 @@ public class MultiTileBuildingTool : EditorWindow
 [System.Serializable]
 public class GridData
 {
-    float withCord;
-    float HeightCord;
+    public GridData(float x,float y){
+        withCord = x;
+        HeightCord = y;
+    }
+
+    public float withCord;
+    public float HeightCord;
 }
 [System.Serializable]
 public class ButtonData
@@ -128,8 +157,8 @@ public class ButtonData
 
     public bool IsActive = true;
     Button button;
-    float withCord;
-    float HeightCord;
+    public float withCord;
+    public float HeightCord;
 }
 
 

@@ -20,5 +20,7 @@
             <ui:VisualElement name="GridContent" style="flex-grow: 1; flex-basis: auto;"/>
         </ui:ScrollView>
     </ui:VisualElement>
-    <ui:VisualElement name="Bottom" class="Section" style="flex-grow: 1; height: auto; flex-basis: 10%;"/>
+    <ui:VisualElement name="Bottom" class="Section" style="flex-grow: 1; height: auto; flex-basis: 10%; justify-content: center;">
+        <ui:Button text="Finish" name="FinishButton" class="FinishedButton" style="height: 68px;"/>
+    </ui:VisualElement>
 </ui:UXML>
