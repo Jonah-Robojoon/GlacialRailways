@@ -3171,7 +3171,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 1797691553206573885, guid: 1c127ac85793d43479001941c6b563cb, type: 3}
       propertyPath: m_Name
-      value: Arrow
+      value: Arrow Track Builder
       objectReference: {fileID: 0}
     - target: {fileID: 3618727781562382391, guid: 1c127ac85793d43479001941c6b563cb, type: 3}
       propertyPath: m_SortingOrder
@@ -4459,6 +4459,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Building
   _buildingBlueprint: {fileID: 173038746406179666, guid: cadbced7b8e60a343b2417d406bf11bf, type: 3}
   _buildingPrefab: {fileID: 5903882511232629335, guid: b32ecc8288f3e9644a03d044acb72000, type: 3}
+  _destroyDone: 1
 --- !u!1 &412304167
 GameObject:
   m_ObjectHideFlags: 0
@@ -13434,7 +13435,7 @@ Transform:
   m_GameObject: {fileID: 1026170280}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -5.25, y: -1.25, z: 0}
+  m_LocalPosition: {x: 5.5, y: 4.5, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -14881,6 +14882,7 @@ GameObject:
   - component: {fileID: 1182938526}
   - component: {fileID: 1182938529}
   - component: {fileID: 1182938530}
+  - component: {fileID: 1182938531}
   m_Layer: 0
   m_Name: TrackManager
   m_TagString: Untagged
@@ -15053,6 +15055,18 @@ MonoBehaviour:
   diagonaArtlTrackPrefab: {fileID: 5632984168020959992, guid: f34d1fd6dfa242b43b42901dd3085b48, type: 3}
   CurvedArtFTrackPrefab: {fileID: 0}
   gridSize: 0.25
+--- !u!114 &1182938531
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1182938525}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3187980342bb63f408108725c516fe68, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TrackDeletion
 --- !u!1 &1189587138
 GameObject:
   m_ObjectHideFlags: 0
@@ -18269,6 +18283,7 @@ GameObject:
   - component: {fileID: 1423391470}
   - component: {fileID: 1423391469}
   - component: {fileID: 1423391468}
+  - component: {fileID: 1423391471}
   m_Layer: 0
   m_Name: TrackBuilder
   m_TagString: Untagged
@@ -18416,6 +18431,25 @@ Transform:
   m_Children: []
   m_Father: {fileID: 397543546}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1423391471
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1423391467}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 15091b1aafbd78e49b548a264ae67bbc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TrackUpgrader
+  trackArtTiers:
+  - StraightArtTrackPrefab: {fileID: 3556731070262549108, guid: 3ec6a52d1843b4f44b3ebc7d2e5f2055, type: 3}
+    CurvedArtTrackPrefab: {fileID: 2753232127671584174, guid: 8eb9b213b0f91d54dac054ebdccbb522, type: 3}
+    diagonaArtlTrackPrefab: {fileID: 5632984168020959992, guid: f34d1fd6dfa242b43b42901dd3085b48, type: 3}
+  - StraightArtTrackPrefab: {fileID: 3556731070262549108, guid: 5854d3e45b906da41aacd051c60877ea, type: 3}
+    CurvedArtTrackPrefab: {fileID: 2753232127671584174, guid: 75d1f934abc6eb74aa83cf163ba2fe1b, type: 3}
+    diagonaArtlTrackPrefab: {fileID: 5632984168020959992, guid: 4c3dd44dcab5a0645a48d7dd7bd3e731, type: 3}
 --- !u!1 &1441083297
 GameObject:
   m_ObjectHideFlags: 0
@@ -32779,7 +32813,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: -0.9999695, y: 0}
+  m_AnchoredPosition: {x: -0.9999542, y: 0}
   m_SizeDelta: {x: 2, y: 0}
   m_Pivot: {x: 0, y: 1}
 --- !u!114 &1769674235
@@ -33875,10 +33909,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BuildingSelectioButton
   buildingcards:
-  - {fileID: 2771403047476524361, guid: 53d5b640da85efe4c89dba0a202685bd, type: 3}
-  - {fileID: 2771403047476524361, guid: 6f3b3bad67475734da6d77c9cf0af3e3, type: 3}
-  - {fileID: 3100224298515382015, guid: e0eb1f36e2148054785eceaa56ab86ba, type: 3}
-  - {fileID: 3100224298515382015, guid: 1330b4ad6e7639949aedc316dfcc2050, type: 3}
+  - {fileID: 2771403047476524361, guid: a469449c59ca48242a3e9261763c97e1, type: 3}
 --- !u!114 &1819846812
 MonoBehaviour:
   m_ObjectHideFlags: 0

@@ -98,6 +98,10 @@ public class TrainManager : MonoBehaviour
             }
 
             RouteManager.instance.routes.TryGetValue(trainDataMap[i].routeID, out RouteData currentRoute);
+
+            if (currentRoute.paused) return;
+            
+
             SubRouteData currentSubroute = currentRoute.SubRoutes[trainDataMap[i].currentSubRouteIndex];
             if (currentSubroute.waypoints[trainDataMap[i].nextWaypointIndex] != null) // then lot of problem
             {

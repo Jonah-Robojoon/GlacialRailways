@@ -18,13 +18,13 @@ public class TrackCalculator : MonoBehaviour
     [SerializeField] GameObject stationDiagonalTrackPrefab;
 
     [Header("Track ART Prefabs")]
-    [SerializeField] GameObject StraightArtTrackPrefab;
-    [SerializeField] GameObject CurvedArtTrackPrefab;
-    [SerializeField] GameObject diagonaArtlTrackPrefab;
-    [SerializeField] GameObject CurvedArtFTrackPrefab;
+    public GameObject StraightArtTrackPrefab;
+    public GameObject CurvedArtTrackPrefab;
+    public GameObject diagonaArtlTrackPrefab;
+    public GameObject CurvedArtFTrackPrefab;
 
     [Header("Grid Size")]
-    [SerializeField] float gridSize = 0.25f;
+    public float gridSize = 0.25f;
 
     private bool flippedCurve = false;
     private TrackData fromData = default;
@@ -73,12 +73,14 @@ public class TrackCalculator : MonoBehaviour
         }
         else if (trackData.connections.Count == 1)
         {
-            if (trackData.rotation == 45 || trackData.rotation == 135 || trackData.rotation == 225 || trackData.rotation == 315 || trackData.rotation == -45 || trackData.rotation == -135 || trackData.rotation == -225 || trackData.rotation == -315)
+            int roundedRotation = Mathf.RoundToInt(trackData.rotation);
+            if (roundedRotation == 45 || roundedRotation == 135 || roundedRotation == 225 || roundedRotation == 315 || roundedRotation == -45 || roundedRotation == -135 || roundedRotation == -225 || roundedRotation == -315)
             {
                 return Type.diagonal;
             }
             else
             {
+                Debug.Log(trackData.rotation);
                 return Type.straight;
             }
         }
@@ -202,6 +204,7 @@ public class TrackCalculator : MonoBehaviour
             rotation = trackData.rotation,
             isStation = trackData.isStation,
             subTracks = new Dictionary<Vector2, SubTrackData>(),
+            placePoints = new List<SelectedPoint>()
         };
 
         if (prefabToInstantiate != null)
@@ -219,7 +222,24 @@ public class TrackCalculator : MonoBehaviour
                 {
                     artTrackobject.transform.localScale = new Vector3(1, 1, 1) * gridSize * 2;
                 }
-                trackData.trackObject = artTrackobject;
+                if (trackData.trackObjects == null)
+                {
+                    trackData.trackObjects = new List<GameObject>();
+                }
+                trackData.trackObjects.Add(artTrackobject);
+                trackData.trackTier = 0;
+
+                if (trackData.trackObjectData == null)
+                {
+                    trackData.trackObjectData = new List<TrackObjectData>();
+                }
+
+                trackData.trackObjectData.Add(new TrackObjectData
+                {
+                    flippedCurve = flippedCurve,
+                    rotation = direction,
+                    type = type
+                });
             }
                 
             trackObject.transform.rotation = Quaternion.Euler(0, 0, direction);
@@ -259,6 +279,17 @@ public class TrackCalculator : MonoBehaviour
                         Debug.Log("setting start station point 2 to " + child.position);
                         trackData.startStationpoint2 = child.position;
                     }
+                }
+
+                if (child.gameObject.name == "placePoint")
+                {
+                    SelectedPoint point = new SelectedPoint() { position = child.position, rotation = child.rotation.eulerAngles.z };
+
+                    if (trackData.placePoints == null)
+                    {
+                        trackData.placePoints = new List<SelectedPoint>();
+                    }
+                    trackData.placePoints.Add(point);
                 }
             }
             Destroy(trackObject);
