@@ -1,0 +1,14 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+[CreateAssetMenu(fileName = "ScriptableStationData", menuName = "BuildingMenu/ScriptableStationData")]
+public class ScriptableStationData : ScriptableObject
+{
+    public int BuildingCost;
+
+    public Sprite uiSprite;
+    public Sprite buildingSprite;
+
+    public List<Vector2> occupiedTiles;
+    public Vector2 pivitPoint;
+}

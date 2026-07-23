@@ -265,10 +265,7 @@ public class RouteUIManager : MonoBehaviour
 
     public void AddTrainToRoute()
     {
-        for (int i = 0; i < 100; i++)
-        {
-            TrainManager.instance.AddTrain(currentSelectedRouteID);
-        }
+        TrainManager.instance.AddTrain(currentSelectedRouteID);
     }
 
     public void UpdateItem(ResourceAmount resourceAmount, ResourceAmount newResourceAmount, bool give, bool changeGiveTake)

@@ -8,6 +8,7 @@ public struct RouteData
     public int ID;
     public List<SubRouteData> SubRoutes;
     public List<int> TrainIDs;
+    public bool paused;
 }
 
 public struct SubRouteData

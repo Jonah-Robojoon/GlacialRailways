@@ -38,7 +38,12 @@ public class Building : MonoBehaviour
     public Dictionary<Vector3Int, GameObject> Buildings = new Dictionary<Vector3Int, GameObject>();
 
     private bool _buildingDone = true;
-    private bool _destroyDone = true;
+    public bool _destroyDone = true;
+
+    private void Start()
+    {
+        BluePrint = Instantiate(_buildingBlueprint, Vector3.zero, Quaternion.identity);
+    }
 
     private void SpawnStation(GameObject Spawning, Quaternion Rotation, Vector3 Postion, List<Vector2> tilePlacements)
     {
@@ -68,21 +73,15 @@ public class Building : MonoBehaviour
     }
     private void Blueprint(GameObject Prefab, Quaternion Rotation, Vector3 Position)
     {
-        if (BluePrint == null)
-        {
-            BluePrint = Instantiate(Prefab, Position, Rotation);
-        }
-        else
-        {
+            BluePrint.GetComponent<SpriteRenderer>().sprite = Prefab.GetComponent<SpriteRenderer>().sprite;
             BluePrint.transform.position = Position;
             BluePrint.transform.rotation = Rotation;
-        }
     }
     private void BuildMode(GameObject Placing)
     {
-        List<Vector2> occupiedTiles = _buildingPrefab.GetComponent<StationProcesser>()._buildingPrefab.occupiedTiles;
+        List<Vector2> occupiedTiles = _buildingPrefab.GetComponent<Station>().stationData.occupiedTiles;
         List<Vector2> updatedTiles = new List<Vector2>();
-        Vector2 pivitPoint = _buildingPrefab.GetComponent<StationProcesser>()._buildingPrefab.pivitPoint;
+        Vector2 pivitPoint = _buildingPrefab.GetComponent<Station>().stationData.pivitPoint;
         Vector2 Mouseworldpos = Camera.main.ScreenToWorldPoint(Mouse.current.position.ReadValue());
 
         Vector2 updatedPivitPoint = pivitPoint + Mouseworldpos;
@@ -124,11 +123,60 @@ public class Building : MonoBehaviour
             {
                 GridManager.instance.GetTileData(GridManager.instance.grid.WorldToCell(tile)).occupied = true;
                 finalTilePlacements.Add(GridManager.instance.grid.CellToWorld(GridManager.instance.grid.WorldToCell(tile)));
+
+                if (_buildingPrefab.name == "dispersePoint")
+                {
+                    Vector2 tilePos = GridManager.instance.grid.GetCellCenterWorld(GridManager.instance.grid.WorldToCell(tile));
+                    if (TrackManager.Instance.TrackDataMap.TryGetValue(tilePos, out TrackData track))
+                    {
+                        track.isStation = true;
+                        TrackManager.Instance.ChangeTrack(tilePos, track);
+                    }
+
+                    float rotation = BluePrintRotation.eulerAngles.z;
+                    TrackManager.Instance.AddTrack(transform.position, PlaceTrackPiece(tilePos, rotation));
+                }
+            }
+            if (_buildingPrefab.name == "dispersePoint")
+            {
+                StationData stationData = new StationData
+                {
+                    angle = transform.rotation.eulerAngles.z,
+                    position = transform.position,
+                    StationName = _buildingPrefab.name,
+                };
+                StationManager.Instance.AddStation(transform.position, stationData);
             }
 
             _buildingDone = true;
             SpawnStation(Placing, BluePrintRotation, placementPos, finalTilePlacements);
         }
+    }
+
+    private TrackData PlaceTrackPiece(Vector2 TilePos, float rotation)
+    {
+        TrackData trackData = new TrackData
+        {
+            position = TilePos,
+            connections = new List<Vector2>(),
+            trackObjects = new List<GameObject>(),
+            rotation = rotation,
+            isStation = true,
+        };
+
+        float rotationZ = rotation + -90;
+        float AbsRotationZ = Mathf.Abs(rotationZ);
+
+        if (AbsRotationZ == 0 || AbsRotationZ == 180 || AbsRotationZ == 90 || AbsRotationZ == 270 || AbsRotationZ == 360)
+        {
+            trackData = TrackCalculator.Instance.GetNewTrackData(TilePos, trackData, TrackCalculator.Type.stationStraight, rotationZ);
+        }
+        else
+        {
+            trackData = TrackCalculator.Instance.GetNewTrackData(TilePos, trackData, TrackCalculator.Type.stationDiagnal, ((rotationZ + 135) % 360));
+        }
+
+        return trackData;
     }
 
     private Vector2 RotatePointAroundPivot(Vector2 point, Vector2 pivot, float angle)
@@ -154,7 +202,6 @@ public class Building : MonoBehaviour
             {
                 if (Mouse.current.leftButton.wasPressedThisFrame)
                 {
-                    _destroyDone = true;
                     DestroyBuilding(building);
                 }
             }
