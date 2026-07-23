@@ -1,0 +1,15 @@
+<ui:UXML xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" noNamespaceSchemaLocation="../../UIElementsSchema/UIElements.xsd" editor-extension-mode="True">
+    <Style src="project://database/Assets/EditorUI/BuildingWindow.uss?fileID=7433441132597879392&amp;guid=4bdfe5e36ba8d52458a8d53a9eac61ee&amp;type=3#BuildingWindow"/>
+    <ui:VisualElement class="section" style="flex-grow: 1;">
+        <ui:TextField label="Name" placeholder-text="filler text" name="Name" class="Info"/>
+        <ui:IntegerField label="Cost" value="42" name="Cost" class="Info"/>
+        <uie:ObjectField label="BuildingSprite" name="BuildingSprite" class="Info"/>
+        <uie:ObjectField label="UISprite" name="UISprite" class="Info"/>
+    </ui:VisualElement>
+    <ui:VisualElement class="section" style="flex-grow: 1;">
+        <ui:Button text="CreateGrid" name="CreateGrid" class="button"/>
+    </ui:VisualElement>
+    <ui:VisualElement class="section" style="flex-grow: 1; flex-direction: column-reverse;">
+        <ui:Button text="CreateBuilding" name="CreateBuilding" class="button"/>
+    </ui:VisualElement>
+</ui:UXML>

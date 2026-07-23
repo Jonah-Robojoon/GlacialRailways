@@ -11,7 +11,8 @@ public class MultiTileBuildingTool : EditorWindow
 
     List<ButtonData> Grid = new List<ButtonData>();
 
-    private Action<List<GridData>> onFinished;
+    private Action<List<Vector2>> onFinished;
+    private Action<Vector2> PivotonFinished;
 
     //ui elements
 
@@ -25,7 +26,7 @@ public class MultiTileBuildingTool : EditorWindow
 
 
 
-    public static void Open(Action<List<GridData>> Callback)
+    public static void Open(Action<List<Vector2>> Callback, Action<Vector2> PivotCallback)
     {
         MultiTileBuildingTool window = CreateWindow<MultiTileBuildingTool>();
 
@@ -33,6 +34,7 @@ public class MultiTileBuildingTool : EditorWindow
         window.minSize = new Vector2(400, 300);
 
         window.onFinished = Callback;
+        window.PivotonFinished = PivotCallback;
 
         window.Show();
     }
@@ -105,46 +107,29 @@ public class MultiTileBuildingTool : EditorWindow
     }
     private void Finished(ClickEvent dd)
     {
-        List<GridData> templist = new List<GridData>();
+        List<Vector2> templist = new List<Vector2>();
         foreach(var Data in Grid)
         {
             if (Data.IsActive == true)
             {
-                GridData cords = new GridData(
-                    Data.withCord * 0.25f,
-                    Data.HeightCord * 0.25f
+                Vector2 cords = new Vector2(
+                    Data.withCord * 0.5f,
+                    Data.HeightCord * 0.5f
                 );
                 templist.Add(cords);
             }
         }
+
+        var pivot = new Vector2(((GridLength.value - 1) * 0.5f) / 2f, ((GridHeight.value - 1) * 0.5f) / 2f);
+
         onFinished?.Invoke(templist);
+        PivotonFinished?.Invoke(pivot);
         Grid.Clear();
         GridContent.Clear();
         Close();
     }
-
-
-
-
-
-
-
-
-
-
 }
 
-[System.Serializable]
-public class GridData
-{
-    public GridData(float x,float y){
-        withCord = x;
-        HeightCord = y;
-    }
-
-    public float withCord;
-    public float HeightCord;
-}
 [System.Serializable]
 public class ButtonData
 {

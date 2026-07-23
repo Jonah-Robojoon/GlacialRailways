@@ -12,14 +12,14 @@ public class Buildingcollective : MonoBehaviour
 
     private int SelectedTier;
 
-    private void BeginBuilding()
-    {
-        BuildingPrefab selectedtier = BuildingTiers[SelectedTier];
-        StationProcesser sta = standartBuilding.GetComponent<StationProcesser>();
-        SpriteRenderer render = standartBuilding.GetComponent<SpriteRenderer>();
-        render.sprite = selectedtier.uiSprite;
-        sta._buildingPrefab = selectedtier;
-    }
+    //private void BeginBuilding()
+    //{
+    //    BuildingPrefab selectedtier = BuildingTiers[SelectedTier];
+    //    StationProcesser sta = standartBuilding.GetComponent<StationProcesser>();
+    //    SpriteRenderer render = standartBuilding.GetComponent<SpriteRenderer>();
+    //    render.sprite = selectedtier.uiSprite;
+    //    sta._buildingPrefab = selectedtier;
+    //}
 
 
     //public void Update()
