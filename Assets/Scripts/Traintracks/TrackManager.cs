@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using UnityEngine;
 
 public class TrackManager : MonoBehaviour
@@ -27,6 +28,7 @@ public class TrackManager : MonoBehaviour
         if (StationManager.Instance.StationDataMap.ContainsKey(position) || TrackDataMap.ContainsKey(position) && TrackDataMap[position].isStation)
         {
             TrackDataMap[position].connections.AddRange(trackData.connections);
+            TrackDataMap[position].trackObjects.AddRange(trackData.trackObjects);
 
             if (trackData.connections.Count != 0)
             {
@@ -43,7 +45,7 @@ public class TrackManager : MonoBehaviour
         {
             TrackData newTrackdata = TrackDataMap[position];
             newTrackdata.connections.AddRange(trackData.connections);
-            foreach(var subtrack in trackData.subTracks)
+            foreach (var subtrack in trackData.subTracks)
             {
                 if (!newTrackdata.subTracks.ContainsKey(subtrack.Key))
                 {
@@ -55,6 +57,32 @@ public class TrackManager : MonoBehaviour
                     existingSubTrack.connections.AddRange(subtrack.Value.connections);
                     newTrackdata.subTracks[subtrack.Key] = existingSubTrack;
                 }
+            }
+
+            // check for objects
+            bool alreaddyIn = false;
+            foreach (TrackObjectData objectData in TrackDataMap[position].trackObjectData)
+            {
+                if (objectData.flippedCurve == trackData.trackObjectData[0].flippedCurve)
+                {
+                    if (objectData.rotation == trackData.trackObjectData[0].rotation)
+                    {
+                        if (objectData.type == trackData.trackObjectData[0].type)
+                        {
+                            alreaddyIn = true;
+                            break;
+                        }
+                    }
+                }
+            }
+            if (alreaddyIn)
+            {
+                Destroy(trackData.trackObjects.LastOrDefault());
+            }
+            else
+            {
+                newTrackdata.trackObjects.AddRange(trackData.trackObjects);
+                newTrackdata.trackObjectData.AddRange(trackData.trackObjectData);
             }
 
             TrackDataMap[position] = newTrackdata;
@@ -135,6 +163,12 @@ public class TrackManager : MonoBehaviour
                 {
                     Gizmos.DrawLine(new Vector3(subTrack.Key.x, subTrack.Key.y, 0), new Vector3(connection.x, connection.y, 0));
                 }
+            }
+
+            foreach (var point in kvp.Value.placePoints)
+            {
+                Gizmos.color = Color.green;
+                Gizmos.DrawSphere(new Vector3(point.position.x, point.position.y, 0), 0.02f);
             }
         }
 

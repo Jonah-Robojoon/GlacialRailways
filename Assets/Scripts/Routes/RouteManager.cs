@@ -31,13 +31,9 @@ public class RouteManager : MonoBehaviour
         instance = this;
     }
 
+    private float timer = 0;
     private void Update()
     {
-        //if (Keyboard.current.rKey.wasPressedThisFrame)
-        //{
-        //    int ID = AddRoute();
-        //    RecalculateRoute(stationList, 1);
-        //}
         if (Keyboard.current.fKey.wasPressedThisFrame)
         {
             foreach (RouteData route in routes.Values)
@@ -58,6 +54,20 @@ public class RouteManager : MonoBehaviour
                     Debug.Log($"Route ID: {route.ID}, SubRoute {i}: Start Station: {route.SubRoutes[i].startStation} - with items to take: {string.Join(", ", takeStrings)}, End Station: {route.SubRoutes[i].endStation} - with items to give: {string.Join(", ", giveStrings)}, Waypoints: {string.Join(", ", route.SubRoutes[i].waypoints)}");
                 }
             }
+        }
+
+        timer += Time.deltaTime;
+        if (timer >= 2f)
+        {
+            for (int i = 0; i < routes.Values.Count; i++)
+            {
+                RouteData route = routes[i];
+                if (route.paused)
+                {
+                    RecalculateRoute(route.ID);
+                }
+            }
+            timer = 0;
         }
     }
 
@@ -113,6 +123,7 @@ public class RouteManager : MonoBehaviour
             TrainIDs = new List<int>()
         };
 
+        bool isPathValid = true;
         for (int i = 0; i < StationPoints.Count - 1; i++)
         {
             Vector2 start = StationPoints[i].station;
@@ -131,6 +142,11 @@ public class RouteManager : MonoBehaviour
 
             List<Vector2> path = CalculateTrainPath(start, end, startAngle, endAngle);
 
+            if (path == null || path.Count <= 0)
+            {
+                isPathValid = false;
+            }
+
             Debug.Log(i);
             newRoute.SubRoutes.Add(new SubRouteData
             {
@@ -148,6 +164,7 @@ public class RouteManager : MonoBehaviour
         }
         Debug.Log($"Added route with ID {routeIDCounter} connecting stations: {string.Join(" -> ", StationPoints)}");
 
+        newRoute.paused = !isPathValid;
         routes[routeID] = newRoute;
         TrainManager.instance.UpdateTrainsOnRoute(routeID);
     }

@@ -6,12 +6,7 @@ using UnityEngine.Windows;
 
 public class StationProcesser : MonoBehaviour
 {
-    public BuildingPrefab _buildingPrefab;
-
-
-    public Storage _storage;
-    public Storage _ghostStorage;
-
+    public ScriptableProcesser scriptableProcesser;
 
     private List<Vector3Int> orePositions = new List<Vector3Int>();
     private Queue<Vector3Int> oreQueue = new Queue<Vector3Int>();
@@ -22,17 +17,15 @@ public class StationProcesser : MonoBehaviour
     public float productionSpeed;
     public int upgradeLevel = 1;
 
+    private Storage _storage;
+    private Storage _ghostStorage;
 
-    void Awake()
-    {
-        if (_storage == null)
-        {
-            Debug.LogError("Storage component not assigned in the inspector.");
-        }
-    }
+
 
     void Start()
     {
+        _storage = GetComponent<StorageManager>().storage;
+        _ghostStorage = GetComponent<StorageManager>().ghostStorage;
         SetTilePos();
         MakeStorage();
         ReCalculateProductionSpeed();
@@ -42,14 +35,14 @@ public class StationProcesser : MonoBehaviour
     {
         timeSinceLastMine += Time.deltaTime * productionSpeed;
 
-        if (_buildingPrefab.extractor == true)
+        if (scriptableProcesser.extractor == true)
         {
-            if (timeSinceLastMine >= _buildingPrefab.baseProductionTime)
+            if (timeSinceLastMine >= scriptableProcesser.baseProductionTime)
             {
                 if (orePositions.Count == 0)
                 {
                     timeSinceLastMine = 0f;
-                    orePositions = GridManager.instance.ListOfOre(_buildingPrefab.inputResources[0].resource, _mineTilePos);
+                    orePositions = GridManager.instance.ListOfOre(scriptableProcesser.inputResources[0].resource, _mineTilePos);
 
                     foreach (var pos in orePositions)
                     {
@@ -63,7 +56,7 @@ public class StationProcesser : MonoBehaviour
                 }
                 if (oreQueue.Count > 0)
                 {
-                    if (_storage.CheckSpace(_buildingPrefab.outputResources[0]))
+                    if (_storage.CheckSpace(scriptableProcesser.outputResources[0]))
                     {
                         mineOres();
                         timeSinceLastMine = 0f;
@@ -76,9 +69,9 @@ public class StationProcesser : MonoBehaviour
                 }
             }
         }
-        if (_buildingPrefab.extractor == false)
+        if (scriptableProcesser.extractor == false)
         {
-            if (timeSinceLastMine >= _buildingPrefab.baseProductionTime)
+            if (timeSinceLastMine >= scriptableProcesser.baseProductionTime)
             {
                 if (CheckingStorage())
                 {
@@ -93,12 +86,12 @@ public class StationProcesser : MonoBehaviour
     private void Production()
     {
         Debug.Log("production");
-        foreach (var input in _buildingPrefab.inputResources)
+        foreach (var input in scriptableProcesser.inputResources)
         {
             _storage.RemoveResource(input);
             _ghostStorage.RemoveResource(input);
         }
-        foreach (var output in _buildingPrefab.outputResources)
+        foreach (var output in scriptableProcesser.outputResources)
         {
             _storage.AddResource(output );
             _ghostStorage.AddResource(output);
@@ -109,13 +102,13 @@ public class StationProcesser : MonoBehaviour
     {
         Vector3Int orePos = oreQueue.Dequeue();
         ResourceAmount oreData = GridManager.instance.GetOreData(orePos);
-        if ((oreData.amount -= _buildingPrefab.inputResources[0].amount) > 0)
+        if ((oreData.amount -= scriptableProcesser.inputResources[0].amount) > 0)
         {
-            oreData.amount -= _buildingPrefab.inputResources[0].amount;
-            _storage.AddResource(_buildingPrefab.outputResources[0]);
-            _ghostStorage.AddResource(_buildingPrefab.outputResources[0]);
+            oreData.amount -= scriptableProcesser.inputResources[0].amount;
+            _storage.AddResource(scriptableProcesser.outputResources[0]);
+            _ghostStorage.AddResource(scriptableProcesser.outputResources[0]);
             oreQueue.Enqueue(orePos);
-            // Debug.Log($"Mined {_buildingPrefab.outputResources[0].amount} {_buildingPrefab.outputResources[0].resource.resourceName} from {orePos}. Remaining: {oreData.amount}");
+            // Debug.Log($"Mined {scriptableProcesser.outputResources[0].amount} {scriptableProcesser.outputResources[0].resource.resourceName} from {orePos}. Remaining: {oreData.amount}");
         }
 
     }
@@ -128,7 +121,7 @@ public class StationProcesser : MonoBehaviour
     }
     private bool CheckingStorage()
     {
-        foreach (var input in _buildingPrefab.inputResources)
+        foreach (var input in scriptableProcesser.inputResources)
         {
             if (_storage.GetResourceAmount(input.resource) < input.amount)
             {
@@ -136,7 +129,7 @@ public class StationProcesser : MonoBehaviour
                 return false;
             }
         }
-        foreach (var output in _buildingPrefab.outputResources)
+        foreach (var output in scriptableProcesser.outputResources)
         {
             if (!_storage.CheckSpace(output))
             {
@@ -149,12 +142,12 @@ public class StationProcesser : MonoBehaviour
     }
     public List<ResourceScript>GetInputs()
     {
-        return _buildingPrefab.inputResources.ConvertAll(input => input.resource);
+        return scriptableProcesser.inputResources.ConvertAll(input => input.resource);
     }
 
     public List<ResourceScript>GetOutputs()
     {
-        return _buildingPrefab.outputResources.ConvertAll(output => output.resource);
+        return scriptableProcesser.outputResources.ConvertAll(output => output.resource);
     }
     public void UpgradeBuiling()
     {
@@ -164,7 +157,7 @@ public class StationProcesser : MonoBehaviour
 
     private void ReCalculateProductionSpeed()
     {
-        productionSpeed = _buildingPrefab.productionSpeed + (upgradeLevel * 0.1f);
+        productionSpeed = scriptableProcesser.productionSpeed + (upgradeLevel * 0.1f);
     }
     private void SetTilePos()
     {

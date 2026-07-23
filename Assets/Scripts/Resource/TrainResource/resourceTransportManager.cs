@@ -48,9 +48,9 @@ public class resourceTransportManager : MonoBehaviour
                     {
                         int amountToGiveClampted = Mathf.Min(give.amount, resource.amount);
                         ResourceAmount amountToGiveStoage = new ResourceAmount { amount = amountToGiveClampted, resource = resource.resource };
-                        stationGameobject.GetComponent<StationProcesser>()._storage.AddResource(amountToGiveStoage);
+                        stationGameobject.GetComponent<StorageManager>().storage.AddResource(amountToGiveStoage);
                         // remove the resource from the list of RequestGive
-                        stationGameobject.GetComponent<StationProcesser>()._storage.RequestGive.Remove(trainID);
+                        stationGameobject.GetComponent<StorageManager>().storage.RequestGive.Remove(trainID);
                         givenResources.Add(amountToGiveStoage);
                     }
                 }
@@ -110,7 +110,7 @@ public class resourceTransportManager : MonoBehaviour
                 if (giveStationGameobject.GetComponent<StationProcesser>() != null)
                 {
                     // if its a station
-                    StationProcesser giveStationProcesser = giveStationGameobject.GetComponent<StationProcesser>();
+                    StorageManager giveStationStorage = giveStationGameobject.GetComponent<StorageManager>();
 
                     foreach (ResourceAmount Give in RouteManager.instance.routes[routeID].SubRoutes[i].resourceGive)
                     {
@@ -120,12 +120,12 @@ public class resourceTransportManager : MonoBehaviour
                             break;
                         }
 
-                        Debug.Log(giveStationProcesser + "checked resource: " + Give.resource.name + "with amount to take: " + Give.amount + "    wanted resource: " + resource.resource + " amount: " + resource.amount);
+                        Debug.Log(giveStationStorage + "checked resource: " + Give.resource.name + "with amount to take: " + Give.amount + "    wanted resource: " + resource.resource + " amount: " + resource.amount);
                         if (Give.resource == resource.resource)
                         {
                             Debug.Log("Checked resource is correct");
                             // check if the train has already given the required amount of resource to the station
-                            giveStationProcesser._storage.RequestGive.TryGetValue(trainID, out List<ResourceAmount> alreaddyGaveAmount);
+                            giveStationStorage.storage.RequestGive.TryGetValue(trainID, out List<ResourceAmount> alreaddyGaveAmount);
                             int alreaddyGaveAmountTotal = 0;
                             if (alreaddyGaveAmount != null)
                             {
@@ -145,12 +145,12 @@ public class resourceTransportManager : MonoBehaviour
                             }
                             else if (alreaddyGaveAmountTotal > Give.amount)
                             {
-                                Debug.LogError("Train " + trainID + " has already given more than the required amount of " + Give.resource.name + " to station " + giveStationProcesser._buildingPrefab.name);
+                                Debug.LogError("Train " + trainID + " has already given more than the required amount of " + Give.resource.name + " to station ");
                                 break;
                             }
 
-                            int avalableToTake = stationGameobject.GetComponent<StationProcesser>()._storage.GetResourceAmount(resource.resource);
-                            int avalableToGive = giveStationProcesser._ghostStorage.GetAvailableSpace(resource);
+                            int avalableToTake = stationGameobject.GetComponent<StorageManager>().storage.GetResourceAmount(resource.resource);
+                            int avalableToGive = giveStationStorage.ghostStorage.GetAvailableSpace(resource);
                             int avalable = Mathf.Min(avalableToTake, avalableToGive);
                             int amountToGive = Mathf.Min(avalable, (Give.amount - alreaddyGaveAmountTotal));
                             int amountToGiveClampted = Mathf.Clamp(amountToGive, 0, resource.amount);
@@ -160,15 +160,15 @@ public class resourceTransportManager : MonoBehaviour
                             // Debug.Log("Train " + trainID + " is taking " + amountToGiveClampted + " of " + resource.resource.name + " to station " + giveStationProcesser._buildingPrefab.name);
                             ResourceAmount amountToGiveGhostStorage = new ResourceAmount { amount = amountToGiveClampted, resource = resource.resource };
 
-                            giveStationProcesser._ghostStorage.AddResource(amountToGiveGhostStorage);
+                            giveStationStorage.ghostStorage.AddResource(amountToGiveGhostStorage);
 
-                            if (!giveStationProcesser._storage.RequestGive.ContainsKey(trainID))
+                            if (!giveStationStorage.storage.RequestGive.ContainsKey(trainID))
                             {
                                 List<ResourceAmount> newList = new List<ResourceAmount>();
-                                giveStationProcesser._storage.RequestGive.Add(trainID, newList);
+                                giveStationStorage.storage.RequestGive.Add(trainID, newList);
                             }
 
-                            giveStationProcesser._storage.RequestGive.TryGetValue(trainID, out List<ResourceAmount> ListToAdd);
+                            giveStationStorage.storage.RequestGive.TryGetValue(trainID, out List<ResourceAmount> ListToAdd);
                             ListToAdd.Add(amountToGiveGhostStorage);
                         }
                     }
@@ -207,7 +207,7 @@ public class resourceTransportManager : MonoBehaviour
                                 break;
                             }
 
-                            int avalableToTake = stationGameobject.GetComponent<StationProcesser>()._storage.GetResourceAmount(resource.resource);
+                            int avalableToTake = stationGameobject.GetComponent<StorageManager>().storage.GetResourceAmount(resource.resource);
                             int amountToGive = Mathf.Min(avalableToTake, (Give.amount - alreaddyGaveAmountTotal));
                             int amountToGiveClampted = Mathf.Clamp(amountToGive, 0, resource.amount);
 
@@ -255,8 +255,8 @@ public class resourceTransportManager : MonoBehaviour
             if (stationGameobject.GetComponent<StationProcesser>() != null)
             {
                 // Debug.Log("Station " + stationGameobject.GetComponent<StationProcesser>()._buildingPrefab.name + " is giving " + amountToTake.amount + " of " + amountToTake.resource.name);
-                stationGameobject.GetComponent<StationProcesser>()._storage.RemoveResource(amountToTake);
-                stationGameobject.GetComponent<StationProcesser>()._ghostStorage.RemoveResource(amountToTake);
+                stationGameobject.GetComponent<StorageManager>().storage.RemoveResource(amountToTake);
+                stationGameobject.GetComponent<StorageManager>().ghostStorage.RemoveResource(amountToTake);
                 takenResources.Add(amountToTake);
 
                 takeAdder = 0;
