@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using Unity.Mathematics;
+using UnityEditor.Search;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using static UnityEngine.RuleTile.TilingRuleOutput;
@@ -18,6 +19,8 @@ public class GridManager : MonoBehaviour
     public GameObject GameObject;
 
     [SerializeField]private ResourceBakingAsset _orePreset;
+
+    [SerializeField]private List<GameObject> _oreSprites;
 
 
     void Awake()
@@ -137,6 +140,7 @@ public class GridManager : MonoBehaviour
             ResourceAmount resourceData = new ResourceAmount { resource = ResourceManager.Instance.GetResourceByName(kvp.ResourceID), amount = OreRange(kvp.Spawnrate) };
             UnderGround[tilePos] = resourceData;
         }
+        DisplayOreSprites();
     }
 
     public ResourceAmount GetOreData(Vector3Int pos)
@@ -145,9 +149,13 @@ public class GridManager : MonoBehaviour
         return data;
     }
 
-
-
-
+    private void DisplayOreSprites()
+    {
+        foreach (var tilepos in UnderGround){
+            Vector3 plasePos = grid.GetCellCenterWorld(tilepos.Key);
+            Instantiate(_oreSprites[0], plasePos, Quaternion.identity);
+        }
+    }
     public int OreRange(int AmountID)
     {
         switch (AmountID)
@@ -169,11 +177,20 @@ public class GridManager : MonoBehaviour
     void OnDrawGizmos()
     {
 
-        foreach (var key in UnderGround)
+        //foreach (var key in UnderGround)
+        //{
+        //    Vector3 worldPos = grid.GetCellCenterWorld(key.Key);
+        //    Gizmos.color = Color.red;
+        //    Gizmos.DrawSphere(worldPos, 0.2f);
+        //}
+        foreach (var key in GridDataMap)
         {
-            Vector3 worldPos = grid.GetCellCenterWorld(key.Key);
-            Gizmos.color = Color.red;
-            Gizmos.DrawSphere(worldPos, 0.2f);
+            if (key.Value.occupied)
+            {
+                Vector3 worldPos = grid.GetCellCenterWorld(key.Key);
+                Gizmos.color = Color.red;
+                Gizmos.DrawSphere(worldPos, 0.2f);
+            }
         }
     }
 

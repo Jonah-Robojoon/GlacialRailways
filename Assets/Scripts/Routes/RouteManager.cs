@@ -1,13 +1,8 @@
-using NUnit.Framework.Interfaces;
+using System.Collections;
 using System.Collections.Generic;
-using System.Drawing;
-using System.IO;
-using System.Linq;
-using System.Net;
-using System.Runtime.InteropServices.WindowsRuntime;
+using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.InputSystem;
-using static UnityEngine.RuleTile.TilingRuleOutput;
 
 public class RouteManager : MonoBehaviour
 {
@@ -23,8 +18,7 @@ public class RouteManager : MonoBehaviour
     }
 
     [SerializeField] private List<RouteInfoData> stationList;
-    [SerializeField] private List<RouteInfoData> stationList2;
-
+    
     [SerializeField] bool DebugMode = false;
 
     public Dictionary<int, RouteData> routes = new Dictionary<int, RouteData>();
@@ -37,18 +31,44 @@ public class RouteManager : MonoBehaviour
         instance = this;
     }
 
+    private float timer = 0;
     private void Update()
     {
-        //if (Keyboard.current.rKey.wasPressedThisFrame)
-        //{
-        //    int ID = AddRoute();
-        //    RecalculateRoute(stationList, 1);
-        //}
-        //if (Keyboard.current.fKey.wasPressedThisFrame)
-        //{
-        //    int ID = AddRoute();
-        //    RecalculateRoute(stationList2, 2);
-        //}
+        if (Keyboard.current.fKey.wasPressedThisFrame)
+        {
+            foreach (RouteData route in routes.Values)
+            {
+                for (int i = 0; i < route.SubRoutes.Count; i++)
+                {
+                    List<string> takeStrings = new List<string>();
+                    List<string> giveStrings = new List<string>();
+                    foreach (var item in route.SubRoutes[i].resourceTake)
+                    {
+                        takeStrings.Add(item.resource.name);
+                    }
+                    foreach (var item in route.SubRoutes[i].resourceGive)
+                    {
+                        giveStrings.Add(item.resource.name);
+                    }
+
+                    Debug.Log($"Route ID: {route.ID}, SubRoute {i}: Start Station: {route.SubRoutes[i].startStation} - with items to take: {string.Join(", ", takeStrings)}, End Station: {route.SubRoutes[i].endStation} - with items to give: {string.Join(", ", giveStrings)}, Waypoints: {string.Join(", ", route.SubRoutes[i].waypoints)}");
+                }
+            }
+        }
+
+        timer += Time.deltaTime;
+        if (timer >= 2f)
+        {
+            for (int i = 0; i < routes.Values.Count; i++)
+            {
+                RouteData route = routes[i];
+                if (route.paused)
+                {
+                    RecalculateRoute(route.ID);
+                }
+            }
+            timer = 0;
+        }
     }
 
     public SubRouteData AddStationToRoute(int routeID, Station station, float exitAngle)
@@ -103,6 +123,7 @@ public class RouteManager : MonoBehaviour
             TrainIDs = new List<int>()
         };
 
+        bool isPathValid = true;
         for (int i = 0; i < StationPoints.Count - 1; i++)
         {
             Vector2 start = StationPoints[i].station;
@@ -121,6 +142,11 @@ public class RouteManager : MonoBehaviour
 
             List<Vector2> path = CalculateTrainPath(start, end, startAngle, endAngle);
 
+            if (path == null || path.Count <= 0)
+            {
+                isPathValid = false;
+            }
+
             Debug.Log(i);
             newRoute.SubRoutes.Add(new SubRouteData
             {
@@ -138,6 +164,7 @@ public class RouteManager : MonoBehaviour
         }
         Debug.Log($"Added route with ID {routeIDCounter} connecting stations: {string.Join(" -> ", StationPoints)}");
 
+        newRoute.paused = !isPathValid;
         routes[routeID] = newRoute;
         TrainManager.instance.UpdateTrainsOnRoute(routeID);
     }
@@ -250,7 +277,12 @@ public class RouteManager : MonoBehaviour
                             Vector2 exitPoint;
                             List<Vector2> subPathPoints = CalculateSubPathInTile(startPoint, currentData, current.EntryPoint, neighbor, out isPathValid, out exitPoint);
 
-                            if (!isPathValid) continue;
+                            
+                            if (!isPathValid)
+                            {
+                                Debug.LogWarning($"Sub-path from {current.Position} to {neighbor} is invalid. Skipping this path branch.");
+                                continue;
+                            }
 
                             Debug.Log($"Calculated sub-path within tile from {current.Position} to {neighbor}: {string.Join(" -> ", subPathPoints)}. Path valid: {isPathValid}, exit point: {exitPoint}");
 
@@ -506,32 +538,6 @@ public class RouteManager : MonoBehaviour
     public List<SubRouteData> GetRouteForTrain(int RouteID)
     {
         return routes[RouteID].SubRoutes;
-    }
-
-    public List<ResourceAmount> GetResourceToTake(int routeID, int StationIndex)
-    {
-        RouteData route = routes[routeID];
-        if (route.SubRoutes[StationIndex].resourceTake != null)
-        {
-            return route.SubRoutes[StationIndex].resourceTake;
-        }
-        else
-        {
-            return new List<ResourceAmount>();
-        }
-    }
-
-    public List<ResourceAmount> GetResourceToGive(int routeID, Vector2 Station)
-    {
-        RouteData route = routes[routeID];
-        foreach (var subRoute in route.SubRoutes)
-        {
-            if (subRoute.startStation == Station) 
-            {
-                return subRoute.resourceGive;
-            }
-        }
-        return new List<ResourceAmount>();
     }
     private void OnDrawGizmos()
     {

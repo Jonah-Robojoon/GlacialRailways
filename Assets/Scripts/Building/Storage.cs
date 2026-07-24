@@ -1,6 +1,9 @@
-using UnityEngine;
-using System.Collections.Generic;
 using System;
+using System.Collections.Generic;
+using System.Text;
+using TMPro;
+using Unity.VisualScripting;
+using UnityEngine;
 using UnityEngine.InputSystem;
 
 
@@ -8,6 +11,44 @@ public class Storage : MonoBehaviour
 {
     public List<SubStorage> Wagons = new List<SubStorage>();
     public Dictionary<ResourceScript, int> ResourceCount = new Dictionary<ResourceScript, int>();
+    public Dictionary<int, List<ResourceAmount>> RequestTake = new Dictionary<int, List<ResourceAmount>>();
+    public Dictionary<int, List<ResourceAmount>> RequestGive = new Dictionary<int, List<ResourceAmount>>();
+
+
+
+    [SerializeField]private ResourceScript resourceScript;
+
+    [SerializeField] private TextMeshPro display; // remove later
+
+    public bool SpawnStuff;
+
+    private void Update()
+    {
+        if (SpawnStuff)
+        {
+            SpawnStuff = false;
+            AddResource(new ResourceAmount { resource = resourceScript, amount = 200 });
+        }
+        if (Keyboard.current.tKey.wasPressedThisFrame)
+        {
+            foreach (var item in ResourceCount)
+            {
+                Debug.Log("item: " + item.Key + "  amount: " + item.Value);
+            }
+        }
+
+        //StringBuilder sb = new StringBuilder();
+
+        //foreach (var item in ResourceCount)
+        //{
+        //    sb.AppendLine($"name: {item.Key.name}  amount: {item.Value}");
+        //}
+
+        //display.text = sb.ToString();
+
+    }
+    
+
 
 
 
@@ -55,7 +96,7 @@ public class Storage : MonoBehaviour
     }
 
     //dicanary that holds the amount of each resource in the storage, if a resource is not in the storage it will not be in the dictionary
-    public int ResourceAmount(ResourceScript resource)
+    public int GetResourceAmount(ResourceScript resource)
     {
         if (!ResourceCount.ContainsKey(resource))
         {
@@ -63,10 +104,90 @@ public class Storage : MonoBehaviour
         }
         return ResourceCount[resource];
     }
+    public List<ResourceAmount> GetAllResources()
+    {
+        List<ResourceAmount> resources = new List<ResourceAmount>();
+        foreach (KeyValuePair<ResourceScript, int> resource in ResourceCount)
+        {
+            resources.Add(new ResourceAmount { resource = resource.Key, amount = resource.Value });
+        }
+        return resources;
+    }
+
+    //checks if there is space for the resource in the storage, returns true if there is space, false if not
+    public bool CheckSpace(ResourceAmount resource)
+    {
+        int amountLeft = resource.amount;
+        
+        foreach (SubStorage wagon in Wagons)
+        {
+            if (!wagon.isFull && wagon.resources.Exists(r => r.resource == resource.resource))
+            {
+                amountLeft -= wagon.GetAmountThatCanBeAdded(new ResourceAmount { resource = resource.resource, amount = amountLeft });
+                if (amountLeft <= 0)
+                {
+                    return true;
+                }
+            }
+        }
+        
+        if (amountLeft > 0)
+        {
+            foreach (SubStorage wagon in Wagons)
+            {
+                if (!wagon.isFull)
+                {
+                    amountLeft -= wagon.GetAmountThatCanBeAdded(new ResourceAmount { resource = resource.resource, amount = amountLeft });
+                    if (amountLeft <= 0)
+                    {
+                        return true;
+                    }
+                }
+            }
+        }
+        
+        return false;
+    }
+    public int GetAvailableSpace(ResourceAmount resource)
+    {
+        int amountLeft = resource.amount;
+        
+        foreach (SubStorage wagon in Wagons)
+        {
+            if (!wagon.isFull && wagon.resources.Exists(r => r.resource == resource.resource))
+            {
+                amountLeft -= wagon.GetAmountThatCanBeAdded(new ResourceAmount { resource = resource.resource, amount = amountLeft });
+                if (amountLeft <= 0)
+                {
+                    return resource.amount;
+                }
+            }
+        }
+        
+        if (amountLeft > 0)
+        {
+            foreach (SubStorage wagon in Wagons)
+            {
+                if (!wagon.isFull)
+                {
+                    amountLeft -= wagon.GetAmountThatCanBeAdded(new ResourceAmount { resource = resource.resource, amount = amountLeft });
+                    if (amountLeft <= 0)
+                    {
+                        return resource.amount;
+                    }
+                }
+            }
+        }
+        
+        return resource.amount - amountLeft;
+    }
+
+
+
     // Returns the amount of resource that could not be added
     public int AddResource(ResourceAmount resource)
     {
-        if (ResourceCount.ContainsKey(resource.resource))
+        if (!ResourceCount.ContainsKey(resource.resource))
         {
             ResourceCount.Add(resource.resource,0);
         }
@@ -127,6 +248,10 @@ public class Storage : MonoBehaviour
                 if (amountLeft == 0)
                 {
                     ResourceCount[resource.resource] -= resource.amount;
+                    if (ResourceCount[resource.resource] <= 0)
+                    {
+                        ResourceCount.Remove(resource.resource);
+                    }
                     CalculateWeight();
                     return 0;
                 }

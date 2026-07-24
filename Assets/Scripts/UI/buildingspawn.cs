@@ -39,6 +39,16 @@ public class buildingspawn : MonoBehaviour
             building.transform.SetParent(Spawnplace.transform);
         }
     }
+    private void Update()
+    {
+        foreach (GameObject building in buildingcardsawned)
+        {
+            if (building != null)
+            {
+                building.transform.localScale = Vector3.one;
+            }
+        }
+    }
 
 
 }

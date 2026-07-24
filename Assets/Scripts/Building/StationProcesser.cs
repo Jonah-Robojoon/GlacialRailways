@@ -6,12 +6,7 @@ using UnityEngine.Windows;
 
 public class StationProcesser : MonoBehaviour
 {
-    public BuildingPrefab _buildingPrefab;
-
-
-    public Storage _storage;
-    public Storage _ghostStorage;
-
+    public ScriptableProcesser scriptableProcesser;
 
     private List<Vector3Int> orePositions = new List<Vector3Int>();
     private Queue<Vector3Int> oreQueue = new Queue<Vector3Int>();
@@ -22,100 +17,101 @@ public class StationProcesser : MonoBehaviour
     public float productionSpeed;
     public int upgradeLevel = 1;
 
+    private Storage _storage;
+    private Storage _ghostStorage;
 
-    void Awake()
-    {
-        if (_storage == null)
-        {
-            Debug.LogError("Storage component not assigned in the inspector.");
-        }
-    }
+
 
     void Start()
     {
+        _storage = GetComponent<StorageManager>().storage;
+        _ghostStorage = GetComponent<StorageManager>().ghostStorage;
         SetTilePos();
-        //MakeStorage();
+        MakeStorage();
         ReCalculateProductionSpeed();
     }
 
-    //private void Update()
-    //{
-    //    timeSinceLastMine += Time.deltaTime * productionSpeed;
+    private void Update()
+    {
+        timeSinceLastMine += Time.deltaTime * productionSpeed;
 
-    //    if (_buildingPrefab.extractor == true)
-    //    {
-    //        if (timeSinceLastMine >= _buildingPrefab.baseProductionTime)
-    //        {
-    //            if (orePositions.Count == 0)
-    //            {
-    //                timeSinceLastMine = 0f;
-    //                orePositions = GridManager.instance.ListOfOre(_buildingPrefab.inputResources[0].resource, _mineTilePos);
+        if (scriptableProcesser.extractor == true)
+        {
+            if (timeSinceLastMine >= scriptableProcesser.baseProductionTime)
+            {
+                if (orePositions.Count == 0)
+                {
+                    timeSinceLastMine = 0f;
+                    orePositions = GridManager.instance.ListOfOre(scriptableProcesser.inputResources[0].resource, _mineTilePos);
 
-    //                foreach (var pos in orePositions)
-    //                {
-    //                    if (pos == _mineTilePos)
-    //                    {
-    //                        oreQueue.Enqueue(pos);
-    //                    }
-    //                    oreQueue.Enqueue(pos);
-    //                }
+                    foreach (var pos in orePositions)
+                    {
+                        if (pos == _mineTilePos)
+                        {
+                            oreQueue.Enqueue(pos);
+                        }
+                        oreQueue.Enqueue(pos);
+                    }
 
-    //            }
-    //            if (oreQueue.Count > 0)
-    //            {
-    //                if (_storage.HasEmptySpace(_buildingPrefab.outputResources[0].resource, _buildingPrefab.outputResources[0].amount))
-    //                {
-    //                    mineOres();
-    //                    timeSinceLastMine = 0f;
-    //                }
-    //                else
-    //                {
-    //                    Debug.Log("Storage is full. Cannot mine more ores.");
-    //                    timeSinceLastMine = 0f;
-    //                }
-    //            }
-    //        }
-    //    }
-    //    if (_buildingPrefab.extractor == false)
-    //    {
-    //        if (timeSinceLastMine >= _buildingPrefab.baseProductionTime)
-    //        {
-    //            if (CheckingStorage())
-    //            {
-    //                Production();
-    //            }
-    //        }
+                }
+                if (oreQueue.Count > 0)
+                {
+                    if (_storage.CheckSpace(scriptableProcesser.outputResources[0]))
+                    {
+                        mineOres();
+                        timeSinceLastMine = 0f;
+                    }
+                    else
+                    {
+                        Debug.Log("Storage is full. Cannot mine more ores.");
+                        timeSinceLastMine = 0f;
+                    }
+                }
+            }
+        }
+        if (scriptableProcesser.extractor == false)
+        {
+            if (timeSinceLastMine >= scriptableProcesser.baseProductionTime)
+            {
+                if (CheckingStorage())
+                {
+                    timeSinceLastMine = 0f;
+                    Production();
+                }
+            }
 
-    //    }
-    //}
+        }
+    }
 
-    //private void Production()
-    //{
-    //    foreach (var input in _buildingPrefab.inputResources)
-    //        {
-    //            _storage.RemoveResource(input.resource, input.amount);
-    //            _ghostStorage.RemoveResource(input.resource, input.amount);
-    //    }
-    //        foreach (var output in _buildingPrefab.outputResources)
-    //        {
-    //           _storage.AddResource(output.resource, output.amount);
-    //           _ghostStorage.AddResource(output.resource, output.amount);
-    //    }
-    //}
+    private void Production()
+    {
+        Debug.Log("production");
+        foreach (var input in scriptableProcesser.inputResources)
+        {
+            _storage.RemoveResource(input);
+            _ghostStorage.RemoveResource(input);
+        }
+        foreach (var output in scriptableProcesser.outputResources)
+        {
+            _storage.AddResource(output );
+            _ghostStorage.AddResource(output);
+        }
+    }
 
-    //private void mineOres()
-    //{
-    //        Vector3Int orePos = oreQueue.Dequeue();
-    //        ResourceAmount oreData = GridManager.instance.GetOreData(orePos);
-    //        if ((oreData.amount -= _buildingPrefab.inputResources[0].amount) > 0)
-    //        {
-    //        oreData.amount -= _buildingPrefab.inputResources[0].amount;
-    //        _storage.AddResource(_buildingPrefab.outputResources[0].resource, _buildingPrefab.outputResources[0].amount);
-    //        oreQueue.Enqueue(orePos);
-    //        Debug.Log($"Mined {_buildingPrefab.outputResources[0].amount} {_buildingPrefab.outputResources[0].resource.resourceName} from {orePos}. Remaining: {oreData.amount}");
-    //    }
+    private void mineOres()
+    {
+        Vector3Int orePos = oreQueue.Dequeue();
+        ResourceAmount oreData = GridManager.instance.GetOreData(orePos);
+        if ((oreData.amount -= scriptableProcesser.inputResources[0].amount) > 0)
+        {
+            oreData.amount -= scriptableProcesser.inputResources[0].amount;
+            _storage.AddResource(scriptableProcesser.outputResources[0]);
+            _ghostStorage.AddResource(scriptableProcesser.outputResources[0]);
+            oreQueue.Enqueue(orePos);
+            // Debug.Log($"Mined {scriptableProcesser.outputResources[0].amount} {scriptableProcesser.outputResources[0].resource.resourceName} from {orePos}. Remaining: {oreData.amount}");
+        }
 
-    //}
+    }
 
 
     private void MakeStorage()
@@ -123,28 +119,36 @@ public class StationProcesser : MonoBehaviour
         _storage.AddWagons(1,0,1000);
         _ghostStorage.AddWagons(1, 0, 1000);
     }
-    //private bool CheckingStorage()
-    //{
-    //    foreach (var input in _buildingPrefab.inputResources)
-    //    {
-    //        if (!_storage.HasResource(input.resource, input.amount))
-    //        {
-    //            Debug.Log($"Not enough {input.resource.resourceName} in storage.");
-    //            return false;
-    //        }
-    //    }
-    //    foreach (var output in _buildingPrefab.outputResources)
-    //    {
-    //        if (!_storage.HasEmptySpace(output.resource, output.amount))
-    //        {
-    //            Debug.Log($"Not enough space for {output.resource.resourceName} in storage.");
-    //            return false;
-    //        }
-    //    }
+    private bool CheckingStorage()
+    {
+        foreach (var input in scriptableProcesser.inputResources)
+        {
+            if (_storage.GetResourceAmount(input.resource) < input.amount)
+            {
+                //Debug.Log($"Not enough {input.resource.resourceName} in storage.");
+                return false;
+            }
+        }
+        foreach (var output in scriptableProcesser.outputResources)
+        {
+            if (!_storage.CheckSpace(output))
+            {
+                Debug.Log($"Not enough space for {output.resource.resourceName} in storage.");
+                return false;
+            }
+        }
 
-    //    return true;
-    //}
+        return true;
+    }
+    public List<ResourceScript>GetInputs()
+    {
+        return scriptableProcesser.inputResources.ConvertAll(input => input.resource);
+    }
 
+    public List<ResourceScript>GetOutputs()
+    {
+        return scriptableProcesser.outputResources.ConvertAll(output => output.resource);
+    }
     public void UpgradeBuiling()
     {
         upgradeLevel++;
@@ -153,14 +157,8 @@ public class StationProcesser : MonoBehaviour
 
     private void ReCalculateProductionSpeed()
     {
-        productionSpeed = _buildingPrefab.productionSpeed + (upgradeLevel * 0.1f);
+        productionSpeed = scriptableProcesser.productionSpeed + (upgradeLevel * 0.1f);
     }
-
-
-
-
-
-
     private void SetTilePos()
     {
         _mineTilePos = GridManager.instance.grid.WorldToCell(transform.position);

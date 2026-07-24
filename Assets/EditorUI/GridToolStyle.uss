@@ -1,0 +1,88 @@
+:root {
+}
+
+.button {
+    height: 100%;
+    width: 40%;
+    padding-top: 4px;
+    padding-right: 4px;
+    padding-bottom: 4px;
+    padding-left: 4px;
+    margin-top: 4px;
+    margin-right: 4px;
+    margin-bottom: 4px;
+    margin-left: 4px;
+    background-color: var(--unity-colors-default-background);
+    border-top-width: 2px;
+    border-right-width: 2px;
+    border-bottom-width: 2px;
+    border-left-width: 2px;
+    border-top-left-radius: 3px;
+    border-top-right-radius: 3px;
+    border-bottom-right-radius: 3px;
+    border-bottom-left-radius: 3px;
+    border-left-color: rgb(173, 167, 167);
+    border-right-color: rgb(173, 167, 167);
+    border-top-color: rgb(173, 167, 167);
+    border-bottom-color: rgb(173, 167, 167);
+}
+
+.CreateObjectLabel {
+    max-width: 40px;
+    min-width: 48px;
+    width: 40%;
+    margin-top: 4px;
+    margin-right: 4px;
+    margin-bottom: 4px;
+    margin-left: 4px;
+    padding-top: 4px;
+    padding-right: 4px;
+    padding-bottom: 4px;
+    padding-left: 4px;
+    background-color: var(--unity-colors-default-background);
+}
+
+.Section {
+    margin-top: 5px;
+    margin-right: 5px;
+    margin-bottom: 5px;
+    margin-left: 5px;
+    padding-top: 4px;
+    padding-right: 4px;
+    padding-bottom: 4px;
+    padding-left: 4px;
+    background-color: var(--unity-colors-default-background);
+    text-overflow: clip;
+    border-top-left-radius: 6px;
+    border-top-right-radius: 6px;
+    border-bottom-right-radius: 6px;
+    border-bottom-left-radius: 6px;
+    border-left-color: rgb(166, 165, 165);
+    border-right-color: rgb(166, 165, 165);
+    border-top-color: rgb(166, 165, 165);
+    border-bottom-color: rgb(166, 165, 165);
+    border-top-width: 2px;
+    border-right-width: 2px;
+    border-bottom-width: 2px;
+    border-left-width: 2px;
+}
+
+.IntField {
+    background-color: var(--unity-colors-default-background);
+    width: 100%;
+    height: 50%;
+}
+
+.FinishedButton {
+    background-color: var(--unity-colors-default-background);
+    margin-top: 3px;
+    margin-right: 3px;
+    margin-bottom: 3px;
+    margin-left: 3px;
+    padding-top: 3px;
+    padding-right: 3px;
+    padding-bottom: 3px;
+    padding-left: 3px;
+    width: 98%;
+    height: 98%;
+}

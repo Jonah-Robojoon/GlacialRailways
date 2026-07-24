@@ -1,0 +1,12 @@
+fileFormatVersion: 2
+guid: 06e39dd36e28f104ca76bf60447c1c51
+MonoImporter:
+  externalObjects: {}
+  serializedVersion: 2
+  defaultReferences:
+  - VisualTree: {fileID: 9197481963319205126, guid: eb91e9f135e112b4299a8cc15c9689dc, type: 3}
+  executionOrder: 0
+  icon: {instanceID: 0}
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

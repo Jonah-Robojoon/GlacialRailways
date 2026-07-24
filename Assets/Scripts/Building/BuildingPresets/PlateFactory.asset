@@ -12,13 +12,18 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4fb9152b951d2ba40bce38c80a2e7886, type: 3}
   m_Name: PlateFactory
   m_EditorClassIdentifier: Assembly-CSharp::BuildingPrefab
+  BuildingCost: 800
   extractor: 0
-  buildingSprite: {fileID: -7032610649058417597, guid: 9011bfb1d3b4adb42a711834657298f1, type: 3}
+  uiSprite: {fileID: 21300000, guid: a98f3f8e031b78e438410795a228107c, type: 3}
+  buildingSprite: {fileID: 21300000, guid: 59bb8153a758c6049b291d665a3b7487, type: 3}
   inputResources:
-  - resource: {fileID: 11400000, guid: ca4d42d549ec024469aa2c4342d5bc87, type: 2}
+  - resource: {fileID: 11400000, guid: fe1392a8bc28bee42b809c2467a27e60, type: 2}
     amount: 3
   outputResources:
-  - resource: {fileID: 11400000, guid: c7c55a671907f344db525440c37c2373, type: 2}
+  - resource: {fileID: 11400000, guid: f92f1b64a9699234380440c4c5f87668, type: 2}
     amount: 3
   productionSpeed: 1
   baseProductionTime: 2
+  occupiedTiles:
+  - {x: 0, y: 0}
+  pivitPoint: {x: 0, y: 0}
