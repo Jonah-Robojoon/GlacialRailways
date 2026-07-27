@@ -469,7 +469,8 @@ GameObject:
   - component: {fileID: 7375561667747681745}
   - component: {fileID: 5827357658018399656}
   - component: {fileID: 7864363100806741242}
-  - component: {fileID: 1713757812017107314}
+  - component: {fileID: 5880899516977279367}
+  - component: {fileID: 6047733799469964055}
   m_Layer: 0
   m_Name: dispersePoint
   m_TagString: Untagged
@@ -567,11 +568,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1643da863b45be94f9c757365b35af2c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Station
-  Object: {fileID: 0}
-  _outLine: {fileID: 0}
+  stationData: {fileID: 11400000, guid: 7462b3f44e96d4844b9085e09250d0d0, type: 2}
   occupiedTiles: []
   StationName: StationA
---- !u!114 &1713757812017107314
+--- !u!114 &5880899516977279367
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -580,11 +580,20 @@ MonoBehaviour:
   m_GameObject: {fileID: 8559644278514135137}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: f7cc581896b1f4749a52a3bce2b99254, type: 3}
+  m_Script: {fileID: 11500000, guid: e33460c351cb2784fa71bdcae7d763ff, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::StationProcesser
-  _buildingPrefab: {fileID: 11400000, guid: d3a9e6648140f7f47a04a17be52f2015, type: 2}
-  _storage: {fileID: 89091258569501597}
-  _ghostStorage: {fileID: 2032813506743480651}
-  productionSpeed: 1
-  upgradeLevel: 1
+  m_EditorClassIdentifier: Assembly-CSharp::StorageManager
+  storage: {fileID: 89091258569501597}
+  ghostStorage: {fileID: 2032813506743480651}
+--- !u!114 &6047733799469964055
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8559644278514135137}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 05f9243301b7860428eeff2c89a1c3e4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::dispersePoint

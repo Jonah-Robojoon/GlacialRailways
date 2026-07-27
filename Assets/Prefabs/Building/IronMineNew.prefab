@@ -546,7 +546,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 6
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 21300000, guid: a98f3f8e031b78e438410795a228107c, type: 3}
+  m_Sprite: {fileID: 21300000, guid: 1dcd82557ea1614418d74c9b21f368fd, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -582,8 +582,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1643da863b45be94f9c757365b35af2c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Station
-  Object: {fileID: 0}
-  _outLine: {fileID: 0}
   stationData: {fileID: 11400000, guid: 9dd7892087d091a4aaac09367db03e51, type: 2}
   occupiedTiles: []
   StationName: StationA
@@ -600,7 +598,5 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::StationProcesser
   scriptableProcesser: {fileID: 11400000, guid: d5cd59630db63684e842f2ea624a8717, type: 2}
-  _storage: {fileID: 89091258569501597}
-  _ghostStorage: {fileID: 2032813506743480651}
   productionSpeed: 1
   upgradeLevel: 1
