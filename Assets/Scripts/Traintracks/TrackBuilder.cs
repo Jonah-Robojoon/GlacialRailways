@@ -24,6 +24,8 @@ public class TrackBuilder : MonoBehaviour
 
     public static TrackBuilder instance;
 
+    private float rotationOverride = 0f;
+
     void Awake()
     {
         if (instance != null && instance != this)
@@ -75,6 +77,18 @@ public class TrackBuilder : MonoBehaviour
                 Debug.Log("end point is mouse");
                 MakeFinalPath(selectedPoint.position, selectedPoint.rotation, MousePos, 0f, false, true);
             }
+        }
+
+        //rotation
+        if (Keyboard.current.eKey.wasPressedThisFrame)
+        {
+            rotationOverride += 45f;
+            rotationOverride = rotationOverride % 360f;
+        }
+        if (Keyboard.current.qKey.wasPressedThisFrame)
+        {
+            rotationOverride -= 45f;
+            rotationOverride = rotationOverride % 360f;
         }
     }
 
@@ -132,6 +146,8 @@ public class TrackBuilder : MonoBehaviour
                         TrackCalculator.Instance.AddTrack(current, trackData);
                     }
                 }
+
+                selectedPoint = new SelectedPoint { position = endSelecedPoint.position, rotation = (endSelecedPoint.rotation + 180f) % 360 };
             }
         }
     }
@@ -162,6 +178,11 @@ public class TrackBuilder : MonoBehaviour
                 Vector3Int cellPosition = GridManager.instance.grid.WorldToCell(endPos);
                 endPos = GridManager.instance.grid.GetCellCenterWorld(cellPosition);
             }
+        }
+        else
+        {
+            endPos =  GridManager.instance.grid.GetCellCenterWorld(GridManager.instance.grid.WorldToCell(mousePos));
+            endRotation = rotationOverride;
         }
 
         endSelecedPoint = new SelectedPoint { position = endPos, rotation = endRotation };
@@ -331,6 +352,7 @@ public class TrackBuilder : MonoBehaviour
         Vector2Int directionInt = new Vector2Int(Mathf.RoundToInt(direction.x), Mathf.RoundToInt(direction.y));
         Vector2Int perpendicularDirectionInt = new Vector2Int(Mathf.RoundToInt(perpendicularDirection.x), Mathf.RoundToInt(perpendicularDirection.y));
 
+        Debug.Log(rotation);
 
         Vector3Int adjacentPoint;
 

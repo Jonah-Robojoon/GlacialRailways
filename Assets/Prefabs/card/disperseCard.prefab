@@ -281,7 +281,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::BuildingBuildScript
   BuildingPrice: {fileID: 2155550049937667896}
   BuildingSprite: {fileID: 2506790759644908719}
-  BuildingPrefab: {fileID: 8559644278514135137, guid: 17f55c80eef5a7e47a677cf4b581eda0, type: 3}
+  BuildingPrefab: {fileID: 8559644278514135137, guid: 3749b7178a30f6b4b80659d6548f8e52, type: 3}
 --- !u!1 &4592898653192324305
 GameObject:
   m_ObjectHideFlags: 0
