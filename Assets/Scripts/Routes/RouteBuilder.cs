@@ -2,6 +2,7 @@ using System.IO;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.UIElements;
+using static System.Collections.Specialized.BitVector32;
 
 public class RouteBuilder : MonoBehaviour
 {
@@ -70,8 +71,21 @@ public class RouteBuilder : MonoBehaviour
         }
         if (closestStation != null)
         {
+            closestDistance = Mathf.Infinity;
+            Vector2 closestTrackPiece = Vector2.zero;
+            TrackData stationTrack = TrackManager.Instance.TrackDataMap[closestStation.transform.position];
+            foreach (Vector2 track in stationTrack.connections)
+            {
+                float distance = Vector2.Distance(MousePos, track);
+                if (distance < closestDistance)
+                {
+                    closestDistance = distance;
+                    closestTrackPiece = track;
+                }
+            }
+
             float angle = GetAngleBetweenPoints(closestStation.transform.position, MousePos);
-            float stationAngle = closestStation.transform.rotation.eulerAngles.z;
+            float stationAngle = GetAngleBetweenPoints(closestStation.transform.position, closestTrackPiece);
 
             if (Mathf.Abs(Mathf.DeltaAngle(angle, stationAngle)) > 90)
             {

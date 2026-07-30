@@ -18534,7 +18534,7 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 17.5
+  m_fontSize: 18
   m_fontSizeBase: 36
   m_fontWeight: 400
   m_enableAutoSizing: 1
@@ -33910,6 +33910,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::BuildingSelectioButton
   buildingcards:
   - {fileID: 2771403047476524361, guid: a469449c59ca48242a3e9261763c97e1, type: 3}
+  - {fileID: 3100224298515382015, guid: 356bc51d33fb2b24ea866b41e3d592af, type: 3}
 --- !u!114 &1819846812
 MonoBehaviour:
   m_ObjectHideFlags: 0
