@@ -101,6 +101,15 @@ public class TrackManager : MonoBehaviour
             }
         }
     }
+    public void ConnectTracks(Vector2 position1, Vector2 position2)
+    {
+        if (TrackDataMap.ContainsKey(position1) && TrackDataMap.ContainsKey(position2))
+        {
+            TrackDataMap[position1].connections.Add(position2);
+            TrackDataMap[position2].connections.Add(position1);
+            AddLineSegment(position1, position2, 0.03f);
+        }
+    }
     public void RemoveTrack(Vector2 position)
     {
         if (TrackDataMap.ContainsKey(position))
