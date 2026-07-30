@@ -1,0 +1,18 @@
+<ui:UXML xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" noNamespaceSchemaLocation="../../UIElementsSchema/UIElements.xsd" editor-extension-mode="True">
+    <Style src="project://database/Assets/EditorUI/MoneyInspectorStyle.uss?fileID=7433441132597879392&amp;guid=92e4630de3773fe4e874016eaa310215&amp;type=3#MoneyInspectorStyle"/>
+    <ui:VisualElement name="Panel1" style="flex-grow: 1; flex-direction: row;">
+        <ui:VisualElement name="Vars" class="sector" style="flex-grow: 1; width: 60%;">
+            <ui:Label text="Property&apos;s" name="Property" style="align-self: flex-start; font-size: 16px; -unity-font-style: bold;"/>
+            <uie:PropertyField binding-path="amountOfMoneyText" name="TextMesh"/>
+            <uie:PropertyField binding-path="EditorCurrentMoney" name="MoneyAmount"/>
+        </ui:VisualElement>
+    </ui:VisualElement>
+    <ui:VisualElement name="Panel2" style="flex-grow: 1; border-top-left-radius: 0; border-top-right-radius: 0; border-bottom-right-radius: 0; border-bottom-left-radius: 0; transition-duration: 0.1s; flex-direction: row;">
+        <ui:VisualElement name="addMoney" class="sector" style="flex-grow: 1; justify-content: space-around; align-content: center; width: 40px; flex-direction: row; align-items: center;">
+            <ui:Button text="AddMoney" name="Add" class="button" style="font-size: 12px;"/>
+            <ui:IntegerField label="AmountToAdd" value="42" name="amountToAdd" class="background" style="min-height: auto; min-width: auto; max-width: 60%;"/>
+            <ui:Button text="DeleteMoney" name="Delete" class="button" style="font-size: 12px;"/>
+        </ui:VisualElement>
+    </ui:VisualElement>
+    <ui:VisualElement name="Panel3" style="flex-grow: 1;"/>
+</ui:UXML>
