@@ -4,6 +4,7 @@ using UnityEngine;
 
 public class ScriptableProcesser : ScriptableObject
 {
+    public bool Locked = false;
     public bool extractor;
 
     public List<ResourceAmount> inputResources;
