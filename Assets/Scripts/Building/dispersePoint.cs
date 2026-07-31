@@ -5,9 +5,12 @@ using System.Runtime.CompilerServices;
 using Unity.VisualScripting;
 using UnityEngine;
 
-public class dispersePoint : MonoBehaviour
+public class DispersePoint : MonoBehaviour
 {
     public List<StorageManager> connectedStorages = new List<StorageManager>();
+
+    public List<ResourceScript> totalTakeItems = new List<ResourceScript>();
+    public List<ResourceScript> totalGiveItems = new List<ResourceScript>();
 
     private Station StationScript;
     private void Start()
@@ -42,5 +45,38 @@ public class dispersePoint : MonoBehaviour
 
         }
         connectedStorages = newConnectedStorages;
+
+        CheckStorageItems();
+    }
+
+    private void CheckStorageItems()
+    {
+        foreach (StorageManager storage in connectedStorages)
+        {
+            if (storage.TryGetComponent<StationProcesser>(out StationProcesser stationprocesser))
+            {
+                foreach (ResourceScript item in stationprocesser.GetOutputs())
+                {
+                    if (!totalTakeItems.Contains(item))
+                    {
+                        totalTakeItems.Add(item);
+                    }
+                }
+
+                foreach (ResourceScript item in stationprocesser.GetInputs())
+                {
+                    if (!totalGiveItems.Contains(item))
+                    {
+                        totalGiveItems.Add(item);
+                    }
+                }
+            }
+            else
+            {
+                totalTakeItems = ResourceManager.Instance.resources;
+                totalGiveItems = ResourceManager.Instance.resources;
+                break;
+            }
+        }
     }
 }
