@@ -222,7 +222,7 @@ GameObject:
   - component: {fileID: 967666843497836694}
   - component: {fileID: 1162447371654828698}
   m_Layer: 5
-  m_Name: IronMineNewCard
+  m_Name: IronSmelterCard
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -321,7 +321,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::BuildingBuildScript
   BuildingPrice: {fileID: 4385265664320487913}
   BuildingSprite: {fileID: 891288048593732058}
-  BuildingPrefab: {fileID: 8559644278514135137, guid: 62a12d97dd6ea5a4ea6420859c44d28a, type: 3}
+  BuildingPrefab: {fileID: 8559644278514135137, guid: 8db249ca5573ecc48af6cee4cfd1b428, type: 3}
 --- !u!1 &6438922621624365162
 GameObject:
   m_ObjectHideFlags: 0

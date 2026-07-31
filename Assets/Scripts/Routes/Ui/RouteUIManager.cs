@@ -1,3 +1,4 @@
+using Mono.Cecil;
 using System.Collections.Generic;
 using System.Linq;
 using System.Runtime.CompilerServices;
@@ -173,21 +174,11 @@ public class RouteUIManager : MonoBehaviour
         }
 
         SubRouteData subroute = currentEdditedRouteData.SubRoutes[currentSelectedStationIndex];
-        StationProcesser startStationProcesser = StationManager.Instance.Stations[subroute.startStation].gameObject.GetComponent<StationProcesser>();
 
-        List<ResourceScript> takeItems;
-        List<ResourceScript> giveItems;
-
-        if (startStationProcesser == null)
-        {
-            takeItems = ResourceManager.Instance.resources;
-            giveItems = ResourceManager.Instance.resources;
-        }
-        else 
-        { 
-            takeItems = startStationProcesser.GetOutputs();
-            giveItems = startStationProcesser.GetInputs();
-        }
+        // Get the DispersePoint and the totalTakeItems and totalGiveItems lists
+        DispersePoint dispersePoint = StationManager.Instance.Stations[subroute.startStation].gameObject.GetComponent<DispersePoint>();
+        List<ResourceScript> takeItems = dispersePoint.totalTakeItems;
+        List<ResourceScript> giveItems = dispersePoint.totalGiveItems;
 
         if (currentEdditedRouteData.SubRoutes[currentSelectedGiveStationIndex].resourceGive != null)
         {
@@ -219,12 +210,9 @@ public class RouteUIManager : MonoBehaviour
     {
         SubRouteData subroute = currentEdditedRouteData.SubRoutes[currentSelectedStationIndex];
 
-        StationProcesser startStationProcesser = StationManager.Instance.Stations[subroute.startStation].gameObject.GetComponent<StationProcesser>();
+        DispersePoint dispersePoint = StationManager.Instance.Stations[subroute.startStation].gameObject.GetComponent<DispersePoint>();
 
-        ResourceScript startitem;
-
-        if (startStationProcesser == null) { startitem = ResourceManager.Instance.resources.FirstOrDefault(); }
-        else                               { startitem = startStationProcesser.GetOutputs().FirstOrDefault(); }
+        ResourceScript startitem = dispersePoint.totalTakeItems.FirstOrDefault();
 
         ResourceAmount StartResource = new ResourceAmount
         {
@@ -285,11 +273,9 @@ public class RouteUIManager : MonoBehaviour
                 // ADD
 
                 SubRouteData subroute = currentEdditedRouteData.SubRoutes[currentSelectedStationIndex];
-                StationProcesser startStationProcesser = StationManager.Instance.Stations[subroute.startStation].gameObject.GetComponent<StationProcesser>();
-                ResourceScript newItem;
 
-                if (startStationProcesser == null) { newItem = ResourceManager.Instance.resources.FirstOrDefault(); }
-                else { newItem = startStationProcesser.GetInputs().FirstOrDefault(); }
+                DispersePoint dispersePoint = StationManager.Instance.Stations[subroute.startStation].gameObject.GetComponent<DispersePoint>();
+                ResourceScript newItem = dispersePoint.totalTakeItems.FirstOrDefault(); ;
 
                 newResourceAmount.resource = newItem;
 
@@ -307,11 +293,9 @@ public class RouteUIManager : MonoBehaviour
                 // ADD
 
                 SubRouteData subroute = currentEdditedRouteData.SubRoutes[currentSelectedStationIndex];
-                StationProcesser startStationProcesser = StationManager.Instance.Stations[subroute.startStation].gameObject.GetComponent<StationProcesser>();
-                ResourceScript newItem;
 
-                if (startStationProcesser == null) { newItem = ResourceManager.Instance.resources.FirstOrDefault(); }
-                else { newItem = startStationProcesser.GetOutputs().FirstOrDefault(); }
+                DispersePoint dispersePoint = StationManager.Instance.Stations[subroute.startStation].gameObject.GetComponent<DispersePoint>();
+                ResourceScript newItem = dispersePoint.totalTakeItems.FirstOrDefault(); ;
 
                 newResourceAmount.resource = newItem;
 

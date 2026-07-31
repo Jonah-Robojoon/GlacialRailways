@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
 using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -370,30 +371,59 @@ public class RouteManager : MonoBehaviour
         Vector2 startStationPoint = beginSubPoint;
         bool isEndStation = false;
 
-        if (currentTileData.isStation)
+
+        if (StationManager.Instance.StationDataMap.TryGetValue(currentTileData.position, out StationData neighborStationData))
         {
             if (currentTileData.position == startPoint)
             {
                 float nextAngle = Mathf.Atan2(neighborPos.y - currentTileData.position.y, neighborPos.x - currentTileData.position.x) * Mathf.Rad2Deg;
 
                 Vector2 forward = new Vector2(Mathf.Cos(nextAngle * Mathf.Deg2Rad), Mathf.Sin(nextAngle * Mathf.Deg2Rad)).normalized;
+                Vector2 right = new Vector2(-forward.y, forward.x);
 
+                // train start point \/
+                startStationPoint = currentTileData.position + right * 0.2f;
 
                 if (TrackManager.Instance.TrackDataMap.TryGetValue(currentTileData.position, out TrackData currentData))
                 {
-                    Vector2 toStationPoint1 = (currentTileData.position - currentData.startStationpoint1).normalized;
-
-                    float dot = Vector2.Dot(forward, toStationPoint1);
-
-                    if (dot >= 0)
+                    Vector2 closestPoint = Vector2.zero;
+                    float closestDistance = Mathf.Infinity;
+                    foreach (SubTrackData point in currentData.subTracks.Values)
                     {
-                        startStationPoint = currentData.startStationpoint2;
+                        float distance = Vector2.Distance(point.position, currentData.position);
+                        if (distance < closestDistance)
+                        {
+                            //check if the angle to the connected point is close enough the the angle we want
+
+                            float angleToPoint = Mathf.Atan2(point.position.y - point.connections.FirstOrDefault().y, point.position.x - point.connections.FirstOrDefault().x) * Mathf.Rad2Deg;
+                            float angleDiff = Mathf.Abs(Mathf.DeltaAngle(nextAngle, angleToPoint));
+                            if (angleDiff < 20) continue;
+
+
+                            closestDistance = distance;
+                            closestPoint = point.position;
+                        }
                     }
-                    else
-                    {
-                        startStationPoint = currentData.startStationpoint1;
-                    }
+                    startStationPoint = closestPoint;
                 }
+
+                Debug.Log($"Calculated start station point for tile at {currentTileData.position}: {startStationPoint} based on next angle {nextAngle} and forward vector {forward}");
+
+                //if (TrackManager.Instance.TrackDataMap.TryGetValue(currentTileData.position, out TrackData currentData))
+                //{
+                //    Vector2 toStationPoint1 = (currentTileData.position - currentData.startStationpoint1).normalized;
+
+                //    float dot = Vector2.Dot(forward, toStationPoint1);
+
+                //    if (dot >= 0)
+                //    {
+                //        startStationPoint = currentData.startStationpoint2;
+                //    }
+                //    else
+                //    {
+                //        startStationPoint = currentData.startStationpoint1;
+                //    }
+                //}
             }
             else
             {

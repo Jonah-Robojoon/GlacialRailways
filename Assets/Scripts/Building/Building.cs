@@ -122,7 +122,7 @@ public class Building : MonoBehaviour
             foreach (Vector2 tile in updatedTiles)
             {
                 GridManager.instance.GetTileData(GridManager.instance.grid.WorldToCell(tile)).occupied = true;
-                finalTilePlacements.Add(GridManager.instance.grid.CellToWorld(GridManager.instance.grid.WorldToCell(tile)));
+                finalTilePlacements.Add(GridManager.instance.grid.GetCellCenterWorld(GridManager.instance.grid.WorldToCell(tile)));
 
                 if (_buildingPrefab.name == "dispersePoint")
                 {
@@ -132,9 +132,6 @@ public class Building : MonoBehaviour
                         track.isStation = true;
                         TrackManager.Instance.ChangeTrack(tilePos, track);
                     }
-
-                    float rotation = BluePrintRotation.eulerAngles.z;
-                    TrackManager.Instance.AddTrack(transform.position, PlaceTrackPiece(tilePos, rotation));
                 }
             }
             if (_buildingPrefab.name == "dispersePoint")
@@ -145,7 +142,7 @@ public class Building : MonoBehaviour
                     position = transform.position,
                     StationName = _buildingPrefab.name,
                 };
-                StationManager.Instance.AddStation(transform.position, stationData);
+                StationManager.Instance.AddStation(placementPos, stationData);
             }
 
             _buildingDone = true;
@@ -153,31 +150,31 @@ public class Building : MonoBehaviour
         }
     }
 
-    private TrackData PlaceTrackPiece(Vector2 TilePos, float rotation)
-    {
-        TrackData trackData = new TrackData
-        {
-            position = TilePos,
-            connections = new List<Vector2>(),
-            trackObjects = new List<GameObject>(),
-            rotation = rotation,
-            isStation = true,
-        };
+    //private TrackData PlaceTrackPiece(Vector2 TilePos, float rotation)
+    //{
+    //    TrackData trackData = new TrackData
+    //    {
+    //        position = TilePos,
+    //        connections = new List<Vector2>(),
+    //        trackObjects = new List<GameObject>(),
+    //        rotation = rotation,
+    //        isStation = true,
+    //    };
 
-        float rotationZ = rotation + -90;
-        float AbsRotationZ = Mathf.Abs(rotationZ);
+    //    float rotationZ = rotation + -90;
+    //    float AbsRotationZ = Mathf.Abs(rotationZ);
 
-        if (AbsRotationZ == 0 || AbsRotationZ == 180 || AbsRotationZ == 90 || AbsRotationZ == 270 || AbsRotationZ == 360)
-        {
-            trackData = TrackCalculator.Instance.GetNewTrackData(TilePos, trackData, TrackCalculator.Type.stationStraight, rotationZ);
-        }
-        else
-        {
-            trackData = TrackCalculator.Instance.GetNewTrackData(TilePos, trackData, TrackCalculator.Type.stationDiagnal, ((rotationZ + 135) % 360));
-        }
+    //    if (AbsRotationZ == 0 || AbsRotationZ == 180 || AbsRotationZ == 90 || AbsRotationZ == 270 || AbsRotationZ == 360)
+    //    {
+    //        trackData = TrackCalculator.Instance.GetNewTrackData(TilePos, trackData, TrackCalculator.Type.stationStraight, rotationZ);
+    //    }
+    //    else
+    //    {
+    //        trackData = TrackCalculator.Instance.GetNewTrackData(TilePos, trackData, TrackCalculator.Type.stationDiagnal, ((rotationZ + 135) % 360));
+    //    }
 
-        return trackData;
-    }
+    //    return trackData;
+    //}
 
     private Vector2 RotatePointAroundPivot(Vector2 point, Vector2 pivot, float angle)
     {
@@ -197,10 +194,11 @@ public class Building : MonoBehaviour
         {
 
             Vector3Int Tilepos = GridManager.instance.grid.WorldToCell(Mouseworldpos);
+            Debug.Log($"deleting tile pos building: {Tilepos}");
             GameObject building = GetBuilding(Tilepos);
             if (building != null)
             {
-                if (Mouse.current.leftButton.wasPressedThisFrame)
+                if (Mouse.current.leftButton.isPressed)
                 {
                     DestroyBuilding(building);
                 }
@@ -243,8 +241,6 @@ public class Building : MonoBehaviour
     public void StopBuilding()
     {
         _buildingDone = true;
-        Destroy(BluePrint);
-        BluePrint = null;
     }
     public void StopDestroying()
     {
