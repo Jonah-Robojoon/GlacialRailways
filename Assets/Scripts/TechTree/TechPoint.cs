@@ -8,11 +8,11 @@ public class TechPoint : MonoBehaviour
     public bool IsUnlocked { get; private set; } = false;
     public bool Bought { get; private set; } = false;
 
-
     public GameObject boughtSprite;
     public GameObject unlockedSprite;
 
     [SerializeField] private List<TechPoint> After = new List<TechPoint>();
+
 
     public void IsBought()
     {

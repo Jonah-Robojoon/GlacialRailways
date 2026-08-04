@@ -56,6 +56,8 @@ public class ModifierManager : MonoBehaviour
         UpdateData?.Invoke();
     }
 }
+
+[System.Serializable]
 public class ModifierData 
 {
     public float ExtraProducionModifier;
