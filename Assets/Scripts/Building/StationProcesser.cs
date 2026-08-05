@@ -196,6 +196,7 @@ public class StationProcesser : MonoBehaviour
     }
     private void UpdateModifier()
     {
+        Debug.Log("UpdateModifier called");
         ModifierData data = ModifierManager.Instance.GetModifier(scriptableProcesser);
 
               ResetModifier();

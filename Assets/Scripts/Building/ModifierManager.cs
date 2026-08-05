@@ -19,8 +19,6 @@ public class ModifierManager : MonoBehaviour
             Modifiers.Add(key, data);
         }
     }
-    public List<ScriptableProcesser> allProsecesrs = new List<ScriptableProcesser>();
-
     private Dictionary<ScriptableProcesser, ModifierData> Modifiers = new Dictionary<ScriptableProcesser, ModifierData>();
 
     private void Awake()
@@ -34,13 +32,6 @@ public class ModifierManager : MonoBehaviour
             Instance = this;
         }
     }
-    private void Start()
-    {
-        foreach(var i in allProsecesrs)
-        {
-            AddModifier(i);
-        }
-    }
 
     public ModifierData GetModifier(ScriptableProcesser key)
     {
@@ -49,6 +40,10 @@ public class ModifierManager : MonoBehaviour
     }
     public void AddModifierLater(ScriptableProcesser key,float extra,float amount,float speed,float time)
     {
+        if (!Modifiers.ContainsKey(key))
+        {
+            AddModifier(key);
+        }
         Modifiers[key].ExtraProducionModifier += extra;
         Modifiers[key].ExtraProducionModifier += amount;
         Modifiers[key].ExtraProducionModifier += speed;
