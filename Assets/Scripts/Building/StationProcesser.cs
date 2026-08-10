@@ -23,13 +23,16 @@ public class StationProcesser : MonoBehaviour
 
     private float _productionSpeedModifier = 1f;
     private float _productionAmountModifier = 1f;
-    private float _productionTimeModifier = 1f;
+    private float _productionTimeModifier = 0f;
     private float _extraProductionModifier = 0f;
 
     private float _extraProductionProgress = 0f;
 
+
+
     void Start()
     {
+
         ModifierManager.UpdateData += UpdateModifier;
         _storage = GetComponent<StorageManager>().storage;
         _ghostStorage = GetComponent<StorageManager>().ghostStorage;
@@ -45,11 +48,13 @@ public class StationProcesser : MonoBehaviour
 
     private void Update()
     {
-        timeSinceLastMine += Time.deltaTime * productionSpeed * _productionSpeedModifier;
+        float productionTime = scriptableProcesser.baseProductionTime / _productionTimeModifier;
+
+        timeSinceLastMine += Time.deltaTime * (productionSpeed * _productionSpeedModifier);
 
         if (_extraProductionProgress >= 1f)
         {
-            while(_extraProductionProgress >= 1f)
+            while (_extraProductionProgress >= 1f)
             {
                 _extraProductionProgress -= 1f;
                 ExtraProduction();
@@ -61,7 +66,7 @@ public class StationProcesser : MonoBehaviour
 
         if (scriptableProcesser.extractor == true)
         {
-            if (timeSinceLastMine >= (scriptableProcesser.baseProductionTime -= _productionTimeModifier))
+            if (timeSinceLastMine > productionTime)
             {
                 if (orePositions.Count == 0)
                 {
@@ -96,7 +101,7 @@ public class StationProcesser : MonoBehaviour
         }
         if (scriptableProcesser.extractor == false)
         {
-            if (timeSinceLastMine >= (scriptableProcesser.baseProductionTime -= _productionTimeModifier))
+            if (timeSinceLastMine > productionTime)
             {
                 if (CheckingStorage())
                 {
@@ -211,7 +216,7 @@ public class StationProcesser : MonoBehaviour
     {
         _productionSpeedModifier = 1f;
         _productionAmountModifier = 1f;
-        _productionTimeModifier = 1f;
+        _productionTimeModifier = 0f;
         _extraProductionModifier = 0f;
     }
     public List<ResourceScript>GetInputs()

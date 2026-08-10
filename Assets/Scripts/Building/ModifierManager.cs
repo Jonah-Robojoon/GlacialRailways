@@ -35,6 +35,10 @@ public class ModifierManager : MonoBehaviour
 
     public ModifierData GetModifier(ScriptableProcesser key)
     {
+        if (!Modifiers.ContainsKey(key))
+        {
+            AddModifier(key);
+        }
         ModifierData data = Modifiers[key];
         return data;
     }
