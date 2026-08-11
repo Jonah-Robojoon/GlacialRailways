@@ -10,14 +10,14 @@ public class BuildingDataManager : MonoBehaviour
         Instance = this;
     }
 
-    public Dictionary<BuildingPrefab, BuildingData> buildinginfo = new Dictionary<BuildingPrefab, BuildingData>();
+    public Dictionary<ScriptableStationData, BuildingData> buildinginfo = new Dictionary<ScriptableStationData, BuildingData>();
 
-    public void AddDefaultData(BuildingPrefab key)
+    public void AddDefaultData(ScriptableStationData key)
     {
         BuildingData filler = new BuildingData { isUnlocked = false };
         buildinginfo.Add(key, filler);
     }
-    public BuildingData GetBuildingData(BuildingPrefab key)
+    public BuildingData GetBuildingData(ScriptableStationData key)
     {
         if (!buildinginfo.ContainsKey(key))
         {
@@ -26,13 +26,17 @@ public class BuildingDataManager : MonoBehaviour
         BuildingData d  = buildinginfo[key];
         return d;
     }
-    public void ChangeBuildingData(BuildingPrefab key,BuildingData data)
+    public void ChangeBuildingData(ScriptableStationData key,BuildingData data)
     {
         if (!buildinginfo.ContainsKey(key))
         {
             AddDefaultData(key);
         }
         buildinginfo[key] = data;
+        if (buildinginfo[key].isUnlocked == true)
+        {
+            BuildingManager.Instance.BuildingUnLocked(key);
+        }
     }
 }
 
@@ -40,4 +44,5 @@ public class BuildingDataManager : MonoBehaviour
 public class BuildingData
 {
     public bool isUnlocked = false;
+
 }

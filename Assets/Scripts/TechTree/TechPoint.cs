@@ -52,5 +52,5 @@ public class TechPointModifierData
 public class TechPointBuildingData
 {
     public BuildingData buildingData;
-    public BuildingPrefab buildingPrefab;
+    public ScriptableStationData buildingPrefab;
 }

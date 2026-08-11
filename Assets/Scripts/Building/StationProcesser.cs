@@ -23,7 +23,7 @@ public class StationProcesser : MonoBehaviour
 
     private float _productionSpeedModifier = 1f;
     private float _productionAmountModifier = 1f;
-    private float _productionTimeModifier = 0f;
+    private float _productionTimeModifier = 1f;
     private float _extraProductionModifier = 0f;
 
     private float _extraProductionProgress = 0f;
@@ -155,21 +155,20 @@ public class StationProcesser : MonoBehaviour
     {
         Vector3Int orePos = oreQueue.Dequeue();
         ResourceAmount oreData = GridManager.instance.GetOreData(orePos);
-        if ((oreData.amount -= (int)(scriptableProcesser.inputResources[0].amount * _productionAmountModifier))    > 0)
-        {
-            oreData.amount -= (int)(scriptableProcesser.inputResources[0].amount * _productionAmountModifier);
+        
+        int amountToRemove = (int)(scriptableProcesser.inputResources[0].amount * _productionAmountModifier);
 
+        if (oreData.amount >= amountToRemove)
+        {
+            oreData.amount -= amountToRemove;
 
             int amountToAdd = (int)(scriptableProcesser.outputResources[0].amount * _productionAmountModifier);
             ResourceAmount output = new ResourceAmount { resource = scriptableProcesser.outputResources[0].resource, amount = amountToAdd };
 
-
             _storage.AddResource(output);
             _ghostStorage.AddResource(output);
             oreQueue.Enqueue(orePos);
-            // Debug.Log($"Mined {scriptableProcesser.outputResources[0].amount} {scriptableProcesser.outputResources[0].resource.resourceName} from {orePos}. Remaining: {oreData.amount}");
         }
-
     }
     private void MakeStorage()
     {
@@ -216,7 +215,7 @@ public class StationProcesser : MonoBehaviour
     {
         _productionSpeedModifier = 1f;
         _productionAmountModifier = 1f;
-        _productionTimeModifier = 0f;
+        _productionTimeModifier = 1f;
         _extraProductionModifier = 0f;
     }
     public List<ResourceScript>GetInputs()
