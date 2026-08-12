@@ -14,7 +14,7 @@ public class StationProcesser : MonoBehaviour
     private Vector3Int _mineTilePos;
 
 
-    private float timeSinceLastMine = 0f;
+    public float timeSinceLastMine = 0f;
     public float productionSpeed;
     public int upgradeLevel = 1;
 

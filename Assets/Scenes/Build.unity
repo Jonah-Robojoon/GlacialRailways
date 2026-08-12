@@ -38068,6 +38068,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ClickedStorage
   storageDisplayPrefab: {fileID: 8882591113191167903, guid: 85d84d691bab3384597b606128085688, type: 3}
   itemDisplayPrefab: {fileID: 4733368463686860444, guid: 8219322dbde7bc641b2cdf714b61dad9, type: 3}
+  trainMakerPrefab: {fileID: 4867112070652523530, guid: f9039461b4ca93e429374c2dfe11d277, type: 3}
 --- !u!1 &2103413113
 GameObject:
   m_ObjectHideFlags: 0

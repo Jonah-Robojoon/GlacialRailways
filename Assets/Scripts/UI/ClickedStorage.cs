@@ -12,6 +12,10 @@ public class ClickedStorage : MonoBehaviour
     [SerializeField] private GameObject storageDisplayPrefab;
     [SerializeField] private GameObject itemDisplayPrefab;
 
+    [SerializeField] private GameObject trainMakerPrefab;
+
+    private Dictionary<int, GameObject> trainMakers = new Dictionary<int, GameObject>();
+
     private GameObject oldStorageDisplay;
     private GameObject currentBuilding;
     private List<ResourceScript> inputResources = new List<ResourceScript>();
@@ -23,7 +27,7 @@ public class ClickedStorage : MonoBehaviour
 
         if (Mouse.current.leftButton.wasPressedThisFrame)
         {
-            InstantiateStorageDisplay(MousePos);
+            InstantiateStorageDisplay(MousePos);    
         }
         else
         {
@@ -46,8 +50,17 @@ public class ClickedStorage : MonoBehaviour
                 {
                     return;
                 }
+
                 currentBuilding = building;
                 inputResources.Clear();
+                foreach (GameObject trainMaker in trainMakers.Values)
+                {
+                    Destroy(trainMaker);
+                }
+                trainMakers.Clear();
+
+                spawnTrainMakers(building);
+
                 GameObject storageDisplay = Instantiate(storageDisplayPrefab, building.transform.position + Vector3.up * 0.3f, new Quaternion(0f, 0f, 0f, 1f));
                 storageDisplay.transform.SetParent(building.transform, true);
 
@@ -102,6 +115,12 @@ public class ClickedStorage : MonoBehaviour
             {
                 Destroy(oldStorageDisplay);
                 inputResources.Clear();
+
+                foreach (GameObject trainMaker in trainMakers.Values)
+                {
+                    Destroy(trainMaker);
+                }
+                trainMakers.Clear();
             }
         }
     }
@@ -113,9 +132,11 @@ public class ClickedStorage : MonoBehaviour
 
         StationProcesser stationProcesser = currentBuilding.GetComponent<StationProcesser>();
 
+        Transform progressBar = oldStorageDisplay.transform.Find("Canvas/Input/ProgressBar/Slider");
+        progressBar.GetComponent<Slider>().value = stationProcesser.timeSinceLastMine / stationProcesser.scriptableProcesser.baseProductionTime;
+
         currentBuilding.GetComponent<StorageManager>().storage.GetAllResources().ForEach(resourceAmount =>
         {
-            bool resourceFound = false;
             if (!stationProcesser.scriptableProcesser.extractor)
             {
                 for (int i = 0; i < stationProcesser.scriptableProcesser.inputResources.Count; i++)
@@ -125,17 +146,11 @@ public class ClickedStorage : MonoBehaviour
                     if (resourceAmount.resource == inputResource.resource)
                     {
                         inputItem.GetChild(0).GetComponent<TextMeshProUGUI>().text = resourceAmount.amount.ToString();
-                        resourceFound = true;
                         break;
                     }
                 }
-                if (!resourceFound)
-                {
-                    Debug.LogWarning($"Resource {resourceAmount.resource.resourceName} not found in input resources.");
-                }
             }
 
-            resourceFound = false;
             for (int i = 0; i < stationProcesser.scriptableProcesser.outputResources.Count; i++)
             {
                 ResourceAmount outputResource = stationProcesser.scriptableProcesser.outputResources[i];
@@ -143,14 +158,83 @@ public class ClickedStorage : MonoBehaviour
                 if (resourceAmount.resource == outputResource.resource)
                 {
                     outputItem.GetChild(0).GetComponent<TextMeshProUGUI>().text = resourceAmount.amount.ToString();
-                    resourceFound = true;
                     break;
                 }
             }
-            if (!resourceFound)
-            {
-                Debug.LogWarning($"Resource {resourceAmount.resource.resourceName} not found in output resources.");
-            }
         });
+
+        updateTrainMarkers();
+    }
+
+    private void updateTrainMarkers()
+    {
+
+        if (currentBuilding.GetComponent<StorageManager>().storage.RequestGive != null)
+        {
+            foreach (int trainID in currentBuilding.GetComponent<StorageManager>().storage.RequestGive.Keys)
+            {
+                TrainManager.instance.trainDataMap.TryGetValue(trainID, out TrainData trainData);
+                if (!trainMakers.ContainsKey(trainID))
+                {
+                    GameObject trainMaker = Instantiate(trainMakerPrefab, trainData.currentPosition + Vector2.up * 0.5f, Quaternion.identity);
+                    trainMakers.Add(trainID, trainMaker);
+                }
+                else
+                {
+                    GameObject trainMaker = trainMakers[trainID];
+                    trainMaker.transform.position = trainData.currentPosition + Vector2.up * 0.5f;
+
+                }
+            }
+        }
+
+        if (trainMakers.Count > 0)
+        {
+            List<int> keysToRemove = new List<int>();
+
+            foreach (int markerKey in trainMakers.Keys)
+            {
+                if (!currentBuilding.GetComponent<StorageManager>().storage.RequestGive.ContainsKey(markerKey))
+                {
+                    keysToRemove.Add(markerKey);
+                }
+            }
+
+            foreach (int key in keysToRemove)
+            {
+                Destroy(trainMakers[key]);
+                trainMakers.Remove(key);
+            }
+        }
+    }
+
+    private void spawnTrainMakers(GameObject building)
+    {
+        StorageManager storageManager = building.GetComponent<StorageManager>();
+
+        if (storageManager.storage.RequestGive != null)
+        {
+            foreach (int trainID in storageManager.storage.RequestGive.Keys)
+            {
+                TrainManager.instance.trainDataMap.TryGetValue(trainID, out TrainData trainData);
+                if (!trainMakers.ContainsKey(trainID))
+                {
+                    GameObject trainMaker = Instantiate(trainMakerPrefab, trainData.currentPosition + Vector2.up * 0.5f, Quaternion.identity);
+                    trainMakers.Add(trainID, trainMaker);
+                }
+            }
+        }
+
+        if (trainMakers.Count > 0)
+        {
+            foreach (int markerKey in trainMakers.Keys)
+            {
+                if (!storageManager.storage.RequestGive.ContainsKey(markerKey))
+                {
+                    Destroy(trainMakers[markerKey]);
+                    trainMakers.Remove(markerKey);
+                }
+            }
+        }
     }
 }
