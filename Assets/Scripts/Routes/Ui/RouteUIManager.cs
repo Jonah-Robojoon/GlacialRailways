@@ -268,6 +268,7 @@ public class RouteUIManager : MonoBehaviour
             {
                 // Debug.Log("set item to Give");
                 // REMOVE
+                Debug.Log("removing item " + resourceAmount.resource.name + " with amount " + resourceAmount.amount + " from take list of station " + currentSelectedStationIndex);
                 takeSubroute.resourceTake.Remove(resourceAmount);
 
                 // ADD
@@ -275,7 +276,7 @@ public class RouteUIManager : MonoBehaviour
                 SubRouteData subroute = currentEdditedRouteData.SubRoutes[currentSelectedStationIndex];
 
                 DispersePoint dispersePoint = StationManager.Instance.Stations[subroute.startStation].gameObject.GetComponent<DispersePoint>();
-                ResourceScript newItem = dispersePoint.totalTakeItems.FirstOrDefault(); ;
+                ResourceScript newItem = dispersePoint.totalGiveItems.FirstOrDefault(); ;
 
                 newResourceAmount.resource = newItem;
 

@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: IronIngot
   m_EditorClassIdentifier: Assembly-CSharp::ResourceScript
   resourceName: IronIngot
-  resourceUISprite: {fileID: 0}
+  resourceUISprite: {fileID: 21300000, guid: 8605dc78a1cb81146b0c772fc4dbdf65, type: 3}
   Weight: 0.3
   Mass: 0.6
   Sellingprice: 4

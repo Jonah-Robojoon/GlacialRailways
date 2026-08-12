@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: IronPlate
   m_EditorClassIdentifier: Assembly-CSharp::ResourceScript
   resourceName: IronPlate
-  resourceUISprite: {fileID: 0}
+  resourceUISprite: {fileID: 21300000, guid: 59bb8153a758c6049b291d665a3b7487, type: 3}
   Weight: 0.2
   Mass: 0.4
   Sellingprice: 6

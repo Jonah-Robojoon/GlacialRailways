@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: IronOre
   m_EditorClassIdentifier: Assembly-CSharp::ResourceScript
   resourceName: IronOre
-  resourceUISprite: {fileID: 0}
+  resourceUISprite: {fileID: 4094737039839134665, guid: 633efa1da05600349b09aed17c0ce792, type: 3}
   Weight: 0.4
   Mass: 0.8
   Sellingprice: 2
