@@ -17,14 +17,14 @@ public class StorageManager : MonoBehaviour
 
     private void Start()
     {
-        storageDisplayInstance = Instantiate(storageDisplayPrefab, transform);
-        ghostStorageDisplay = storageDisplayInstance.transform.Find("GhostStorage").GetComponent<TextMeshPro>();
-        storageDisplay = storageDisplayInstance.transform.Find("Storage").GetComponent<TextMeshPro>();
+        //storageDisplayInstance = Instantiate(storageDisplayPrefab, transform);
+        //ghostStorageDisplay = storageDisplayInstance.transform.Find("GhostStorage").GetComponent<TextMeshPro>();
+        //storageDisplay = storageDisplayInstance.transform.Find("Storage").GetComponent<TextMeshPro>();
     }
 
     private void Update()
     {
-        UpdateStorageDisplay();
+        //UpdateStorageDisplay();
     }
 
     void UpdateStorageDisplay()
@@ -41,11 +41,12 @@ public class StorageManager : MonoBehaviour
                 sb.AppendLine($"{resourceAmount.resource.name}: {resourceAmount.amount}");
             }
 
-            storageDisplay.text = sb.ToString();
+            ghostStorageDisplay.text = sb.ToString();
         }
         else
         {
             ghostStorageDisplay.text = "Ghost Storage: N/A";
+            Debug.LogWarning("Ghost storage is not assigned.");
         }
         if (storage != null)
         {
@@ -64,6 +65,7 @@ public class StorageManager : MonoBehaviour
         else
         {
             storageDisplay.text = "Storage: N/A";
+            Debug.LogWarning("Storage is not assigned.");
         }
     }
 }
