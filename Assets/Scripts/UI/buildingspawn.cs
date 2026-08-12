@@ -34,6 +34,7 @@ public class buildingspawn : MonoBehaviour
         }
         foreach (GameObject buildingcard in buildingcards)
         {
+            StationProcesser l = buildingcard.GetComponent<StationProcesser>();
             GameObject building = Instantiate(buildingcard, Spawnplace.transform.position, Quaternion.identity);
             buildingcardsawned.Add(building);
             building.transform.SetParent(Spawnplace.transform);

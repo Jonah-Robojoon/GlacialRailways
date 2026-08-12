@@ -6,7 +6,7 @@ using UnityEngine.InputSystem;
 public class Buildingcollective : MonoBehaviour
 {
 
-    [SerializeField] private List<BuildingPrefab> BuildingTiers;
+    [SerializeField] private List<ScriptableStationData> BuildingTiers;
 
     [SerializeField] private GameObject standartBuilding;
 
