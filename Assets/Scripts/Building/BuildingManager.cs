@@ -15,7 +15,7 @@ public class BuildingManager : MonoBehaviour
     public static event Action BuildingUnlocked;
 
     // This class are all the unlocked buildings in the game
-    private List<ScriptableStationData> Unlockedbuildings = new List<ScriptableStationData>();
+    public List<ScriptableStationData> Unlockedbuildings = new List<ScriptableStationData>();
 
     public void BuildingUnLocked(ScriptableStationData BuildingToUnlock){
 
