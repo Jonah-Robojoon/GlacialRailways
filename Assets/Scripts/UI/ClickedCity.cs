@@ -74,7 +74,7 @@ public class ClickedCity : MonoBehaviour
                     Debug.Log("a");
                     foreach (ResourceScript resource in city.requestItems.Keys)
                     {
-                        Debug.Log($"Resource: {resource.resourceName}, Amount: {city.requestItems[resource].amountPerMinute}");g
+                        Debug.Log($"Resource: {resource.resourceName}, Amount: {city.requestItems[resource].amountPerMinute}");
                         GameObject itemDisplay = Instantiate(itemDisplayPrefab, requestItems);
                         itemDisplay.transform.SetParent(requestItems, false);
                         itemDisplay.transform.GetChild(2).GetComponent<Image>().sprite = resource.resourceUISprite;
