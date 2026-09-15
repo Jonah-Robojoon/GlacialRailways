@@ -81,6 +81,11 @@ public class SectionsScript : MonoBehaviour
         {
             Destroy(section);
         }
+        foreach (var section in spawnedSections)
+        {
+            Destroy(section);
+        }
+        spawnedSections.Clear();
         spawnedTrains.Clear();
         foreach (var section in sectionMap)
         {
@@ -98,11 +103,16 @@ public class SectionsScript : MonoBehaviour
             ConvertListToDic();
             isInitialized = true;
         }
+        foreach (var section in spawnedTrains)
+        {
+            Destroy(section);
+        }
         foreach (var section in spawnedSections)
         {
             Destroy(section);
         }
         spawnedSections.Clear();
+        spawnedTrains.Clear();
         foreach (var train in trainMap)
         {
             GameObject sectionObj = Instantiate(sectionPrefab, sectionParent);
