@@ -37,7 +37,6 @@ public class StationProcesser : MonoBehaviour
         _storage = GetComponent<StorageManager>().storage;
         _ghostStorage = GetComponent<StorageManager>().ghostStorage;
         SetTilePos();
-        MakeStorage();
         ReCalculateProductionSpeed();
         UpdateModifier();
     }
@@ -169,11 +168,6 @@ public class StationProcesser : MonoBehaviour
             _ghostStorage.AddResource(output);
             oreQueue.Enqueue(orePos);
         }
-    }
-    private void MakeStorage()
-    {
-        _storage.AddWagons(1,0,1000);
-        _ghostStorage.AddWagons(1, 0, 1000);
     }
     private bool CheckingStorage()
     {
