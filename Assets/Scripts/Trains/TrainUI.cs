@@ -17,7 +17,10 @@ public class TrainUI : MonoBehaviour
             Destroy(gameObject);
         }
     }
+
     public static TrainUI Instance;
+
+    [SerializeField] private SaveWindow SaveWindowScript;
 
     [SerializeField] private TMP_Text WeightStats;
     [SerializeField] private TMP_Text PullPowerStats;
@@ -56,7 +59,7 @@ public class TrainUI : MonoBehaviour
         bool Saved = IsBluePrintSaved();
         if (Saved == false)
         {
-            Debug.LogWarning("Current blueprint is not saved. Please save before switching.");
+            SaveWindowScript.OpenWindow(id);
             return;
         }
         else
@@ -65,7 +68,6 @@ public class TrainUI : MonoBehaviour
         }
         if (blueprints.ContainsKey(id))
         {
-            Debug.Log("Selecting blueprint with ID: " + id);
             CurrentBlueprintID = id;
             CopyBlueprint(id);
             UpdateValues();
@@ -89,9 +91,13 @@ public class TrainUI : MonoBehaviour
         };
         if (CopyOfBlueprint.locomotive == null)
         {
-            Debug.Log("Locomotive is null in the copied blueprint. Please add a locomotive.");
             SectionsScript.Instance.SpawnTrain();
         }
+    }
+    public void IgonoreChanges()
+    {
+        CopyBlueprint(CurrentBlueprintID);
+        UpdateValues();
     }
 
 
@@ -132,7 +138,6 @@ public class TrainUI : MonoBehaviour
                 return false;
         }
 
-        Debug.Log("Blueprint is saved.");
         return true;
     }
     public void RemoveBlueprint(int id)
