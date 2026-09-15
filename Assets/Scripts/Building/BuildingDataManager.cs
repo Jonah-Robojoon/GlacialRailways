@@ -28,6 +28,7 @@ public class BuildingDataManager : MonoBehaviour
     }
     public void ChangeBuildingData(ScriptableStationData key,BuildingData data)
     {
+        Debug.Log("ChangeBuildingData: " + key.name + " isUnlocked: " + data.isUnlocked);
         if (!buildinginfo.ContainsKey(key))
         {
             AddDefaultData(key);
@@ -35,6 +36,7 @@ public class BuildingDataManager : MonoBehaviour
         buildinginfo[key] = data;
         if (buildinginfo[key].isUnlocked == true)
         {
+            Debug.Log("Building Unlocked: " + key.name);
             BuildingManager.Instance.BuildingUnLocked(key);
         }
     }

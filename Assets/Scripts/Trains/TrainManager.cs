@@ -52,18 +52,21 @@ public class TrainManager : MonoBehaviour
         newTrain.currentPosition = RouteManager.instance.routes[TrackID].SubRoutes[0].waypoints[0];
 
         GameObject train = Instantiate(trainPrefab, newTrain.currentPosition, Quaternion.identity);
-        train.GetComponent<Storage>().AddWagons(3,100,260);
-        train.name = nextTrainId.ToString();
         trainObjects[nextTrainId] = train;
 
-        newTrain.maxSpeed = 2f;
         newTrain.ID = nextTrainId;
         newTrain.routeID = TrackID;
-        newTrain.acceleration = 0.3f;
         newTrain.nextWaypointIndex = 0;
         newTrain.currentSubRouteIndex = 0;
         newTrain.waitingTimeAtStation = 2f;
-        newTrain.speed = 0.5f;
+        newTrain.speed = 0f;
+
+
+        train.name = nextTrainId.ToString();
+        train.GetComponent<Storage>().AddWagons(3, 100, 260);
+        newTrain.acceleration = 0.03f;
+        newTrain.maxSpeed = 3f;
+
 
         trainDataMap.Add(nextTrainId, newTrain);
 
@@ -130,12 +133,14 @@ public class TrainManager : MonoBehaviour
                         }
                         trainDataMap[i].nextWaypointIndex = 0;
                         trainDataMap[i].waitingTimeAtStation = 3f;
+                        trainDataMap[i].speed = 0f;
                         return;
                     }
                     trainDataMap[i].nextWaypointIndex++;
                 }
                 Vector2 nextWaypoint = currentSubroute.waypoints[trainDataMap[i].nextWaypointIndex]; // one a problem 
                 trainDataMap[i].currentPosition = Vector2.MoveTowards(trainDataMap[i].currentPosition, nextWaypoint, trainDataMap[i].speed * Time.deltaTime);
+                trainDataMap[i].speed = Mathf.Min(trainDataMap[i].speed + trainDataMap[i].acceleration * Time.deltaTime, trainDataMap[i].maxSpeed);
                 trainObjects[i].transform.position = trainDataMap[i].currentPosition;
                 trainObjects[i].GetComponent<TrainVisual>().SetVisualAngle(GetAngle(trainDataMap[i].currentPosition, nextWaypoint));
                 //Debug.Log("Moving train with ID: " + trainDataMap[i].ID + " towards waypoint: " + nextWaypoint);
