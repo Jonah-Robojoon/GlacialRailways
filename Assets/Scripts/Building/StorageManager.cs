@@ -20,11 +20,18 @@ public class StorageManager : MonoBehaviour
         //storageDisplayInstance = Instantiate(storageDisplayPrefab, transform);
         //ghostStorageDisplay = storageDisplayInstance.transform.Find("GhostStorage").GetComponent<TextMeshPro>();
         //storageDisplay = storageDisplayInstance.transform.Find("Storage").GetComponent<TextMeshPro>();
+        MakeStorage();
     }
 
     private void Update()
     {
         //UpdateStorageDisplay();
+    }
+
+    private void MakeStorage()
+    {
+        storage.AddWagons(1, 0, 1000);
+        ghostStorage.AddWagons(1, 0, 1000);
     }
 
     void UpdateStorageDisplay()

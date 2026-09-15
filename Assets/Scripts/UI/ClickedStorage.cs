@@ -46,7 +46,7 @@ public class ClickedStorage : MonoBehaviour
             Building.instance.Buildings.TryGetValue(Tilepos, out GameObject building);
             if (building != null)
             {
-                if (building.GetComponent<StorageManager>() == null)
+                if (building.GetComponent<StorageManager>() == null || building.GetComponent<City>() != null)
                 {
                     return;
                 }

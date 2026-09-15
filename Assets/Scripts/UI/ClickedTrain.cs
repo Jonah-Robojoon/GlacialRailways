@@ -166,7 +166,7 @@ public class ClickedTrain : MonoBehaviour
 
         for (int i = 0; i < inputResourcesIndexNotNotFound.Count; i++)
         {
-            Destroy(storageContainer.transform.GetChild(inputResourcesIndexNotNotFound[i]));
+            Destroy(storageContainer.GetChild(inputResourcesIndexNotNotFound[i]).gameObject);
             inputResources.RemoveAt(inputResourcesIndexNotNotFound[i]);
 
             RectTransform childRects = oldStorageDisplay.GetComponentInChildren<RectTransform>();
