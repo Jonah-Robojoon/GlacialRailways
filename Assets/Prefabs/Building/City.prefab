@@ -61,6 +61,7 @@ GameObject:
   - component: {fileID: 616483853717831790}
   - component: {fileID: -5371158524771470940}
   - component: {fileID: -8377275605844779706}
+  - component: {fileID: 8694566735381915053}
   m_Layer: 0
   m_Name: City
   m_TagString: Untagged
@@ -173,8 +174,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: '::'
   sellingMultiplierIfResourcesNeeded: 1
   lowestSellingMultiplier: 0.5
-  amountToStoreMultiplier: 5
+  amountToStoreMultiplier: 50
   demandDecreaseRateDivide: 2
+  addOre: 0
   myCurve:
     serializedVersion: 2
     m_Curve:
@@ -209,6 +211,7 @@ MonoBehaviour:
     m_PostInfinity: 2
     m_RotationOrder: 4
   SELLRESOURCETEST: {fileID: 11400000, guid: f84b01b3a10150342b156388c6989b2f, type: 2}
+  timer: 2
 --- !u!114 &-8377275605844779706
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -224,6 +227,23 @@ MonoBehaviour:
   storage: {fileID: 5453418801597220620}
   ghostStorage: {fileID: 9000759309213241454}
   storageDisplayPrefab: {fileID: 8882591113191167903, guid: 85d84d691bab3384597b606128085688, type: 3}
+--- !u!114 &8694566735381915053
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5730873054780973783}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 204cd733adc221b42b181427ed080389, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CityBuilder
+  citySize: 50
+  spawnBuilding: 0
+  spawnRoad: 0
+  minDistanceFromRoadPieceToSpawnNewRoadPiece: 3
+  allowedRoadAmountInRange: 3
 --- !u!1 &6307448838101750542
 GameObject:
   m_ObjectHideFlags: 0

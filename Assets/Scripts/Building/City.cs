@@ -10,15 +10,16 @@ public class City : MonoBehaviour
     [SerializeField] private Dictionary<ResourceScript, RequestItem> allowedItemsToSell = new Dictionary<ResourceScript, RequestItem>();
     [SerializeField] private float sellingMultiplierIfResourcesNeeded = 1f;
     [SerializeField] private float lowestSellingMultiplier = 0.5f;
-    public float amountToStoreMultiplier = 5f;
+    public float amountToStoreMultiplier = 20f;
     [SerializeField] private float demandDecreaseRateDivide = 2f;
+    [SerializeField] private bool addOre = false;
     public AnimationCurve myCurve = AnimationCurve.Linear(0f, 0f, 1f, 1f);
 
     [SerializeField] private ResourceScript SELLRESOURCETEST;
 
     private StorageManager storageManager;
 
-    private float timer = 60;
+    [SerializeField] private float timer = 0.5f;
 
     void Start()
     {
@@ -27,7 +28,7 @@ public class City : MonoBehaviour
 
         RequestItem requestItem = new RequestItem
         {
-            amountPerMinute = 10,
+            amountPerMinute = 1,
             DemandProcentage = 100f
         };
         //requestItems.Add(SELLRESOURCETEST, requestItem);
@@ -37,12 +38,18 @@ public class City : MonoBehaviour
 
     private void Update()
     {
+
+        if (addOre)
+        {
+            storageManager.storage.AddResource(new ResourceAmount { resource = SELLRESOURCETEST, amount = 10 });
+            addOre = false;
+        }
+
         if (timer <= 0)
         {
+            timer = 0.5f;
             foreach (ResourceScript resource in requestItems.Keys)
             {
-                timer = 60;
-                Debug.Log($"Requesting {requestItems[resource].amountPerMinute} of {resource.resourceName} per minute.");
                 int amountLeftInStorage = storageManager.storage.GetResourceAmount(resource);
                 if (amountLeftInStorage <= 0) continue;
 
