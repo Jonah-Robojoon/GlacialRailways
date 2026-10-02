@@ -1,7 +1,8 @@
-using UnityEngine;
 using System.Collections.Generic;
-using Unity.VisualScripting;
+using System.Linq;
 using Unity.Hierarchy;
+using Unity.VisualScripting;
+using UnityEngine;
 
 public class CityBuilder : MonoBehaviour
 {
@@ -13,6 +14,10 @@ public class CityBuilder : MonoBehaviour
     [SerializeField] private int allowedRoadAmountInRange = 3;
     [SerializeField] private int minDistanceFromRoadPieceToSpawnNewRoadPiece = 1;
 
+    [SerializeField] private float timer = 0.5f;
+
+    [SerializeField] private GameObject roadObject;
+
     private List<Vector3Int> avalibleTilePositions = new List<Vector3Int>();
     private List<Vector3Int> cityTilePositions = new List<Vector3Int>();
 
@@ -22,17 +27,10 @@ public class CityBuilder : MonoBehaviour
     // tests
     private List<Vector3Int> LastNeighborsChecked = new List<Vector3Int>();
     private List<Vector3Int> LasttileNeighborsChecked = new List<Vector3Int>();
+    private List<Vector3Int> LasttileNeighborNeighborsChecked = new List<Vector3Int>();
 
 
     private Vector3Int cityTilePosition;
-
-    private Vector3Int[] directions = new Vector3Int[]
-    {
-        new Vector3Int(1, 0, 0),   // Right
-        new Vector3Int(-1, 0, 0),  // Left
-        new Vector3Int(0, 1, 0),   // Up
-        new Vector3Int(0, -1, 0)   // Down
-    };
 
     private void Start()
     {
@@ -77,6 +75,13 @@ public class CityBuilder : MonoBehaviour
             spawnRoad = false;
             AddRoadPoint();
         }
+
+        if (timer <= 0)
+        {
+            timer = 0.3f;
+            AddRoadPoint();
+        }
+        else timer -= Time.deltaTime;
     }
 
     private void AddCityPoint()
@@ -124,31 +129,27 @@ public class CityBuilder : MonoBehaviour
                 continue;
             }
 
-            List<Vector3Int> diagonalNeighbors = GetDiagonalNeighbors(randomNeighbor, 1);
-            List<Vector3Int> StraightNeighbors = GetNeighbors(randomNeighbor, 1, false);
-
-            int amountOfDiagonalRoadsInRange = 0;
-            int amountOfStraightRoadsInRange = 0;
-            for (int i = diagonalNeighbors.Count - 1; i >= 0; i--)
+            tileNeighbors = GetNeighbors(randomTilePos, 1, false);
+            List<Vector3Int> neighborNeighbors = GetNeighbors(randomNeighbor, 1, true);
+            LasttileNeighborNeighborsChecked = neighborNeighbors;
+            bool isTouchingOtherRoad = false;
+            foreach (Vector3Int tile in neighborNeighbors)
             {
-                if (roadTilePositions.Contains(diagonalNeighbors[i]) && !cityTilePositions.Contains(diagonalNeighbors[i]))
+                if (roadTilePositions.Contains(tile))
                 {
-                    amountOfDiagonalRoadsInRange++;
+                    Debug.Log($"Neighbor {tile} is already a road tile.");
+                }
+                if (roadTilePositions.Contains(tile) && !tileNeighbors.Contains(tile))
+                {
+                    Debug.Log($"Neighbor {tile} is a road tile and not a direct neighbor of {randomTilePos}. Skipping this neighbor.");
+                    isTouchingOtherRoad = true;
+                    break;
                 }
             }
-
-            for (int i = StraightNeighbors.Count - 1; i >= 0; i--)
+            if (isTouchingOtherRoad)
             {
-                if (roadTilePositions.Contains(StraightNeighbors[i]) && !cityTilePositions.Contains(StraightNeighbors[i]))
-                {
-                    amountOfStraightRoadsInRange++;
-                }
+                continue;
             }
-
-            Debug.Log($"Diagonal Roads in Range: {amountOfDiagonalRoadsInRange}, Straight Roads in Range: {amountOfStraightRoadsInRange}");
-            if (amountOfDiagonalRoadsInRange == 1 && amountOfStraightRoadsInRange == 2) continue;
-            //if (amountOfDiagonalRoadsInRange == 2 && amountOfStraightRoadsInRange == 1) continue;
-            //if (amountOfDiagonalRoadsInRange == 1 && amountOfStraightRoadsInRange == 1) continue;
 
             List<Vector3Int> neighborsInRange = GetNeighbors(randomNeighbor, maxDistanceFromRoadPieceToSpawnNewRoadPiece, false);
 
@@ -165,9 +166,16 @@ public class CityBuilder : MonoBehaviour
             if (amountOfRoadsInRange <= allowedRoadAmountInRange)
             {
                 roadTilePositions.Add(randomNeighbor);
+                spawnRoadObject(randomNeighbor);
                 roadPointAdded = true;
             }
         }
+    }
+
+    private void spawnRoadObject(Vector3Int tilePos)
+    {
+        Vector3 worldPos = GridManager.instance.grid.GetCellCenterWorld(tilePos);
+        Instantiate(roadObject, worldPos, Quaternion.identity);
     }
 
     private List<Vector3Int> GetDiagonalNeighbors(Vector3Int tilePos, int distance)
@@ -256,5 +264,12 @@ public class CityBuilder : MonoBehaviour
             Vector3 worldPos = GridManager.instance.grid.GetCellCenterWorld(tilePos);
             Gizmos.DrawWireCube(worldPos, new Vector3(0.5f, 0.5f, 0));
         }
+
+        //Gizmos.color = Color.white;
+        //foreach (Vector3Int tilePos in LasttileNeighborNeighborsChecked)
+        //{
+        //    Vector3 worldPos = GridManager.instance.grid.GetCellCenterWorld(tilePos);
+        //    Gizmos.DrawSphere(worldPos, 0.2f);
+        //}
     }
 }

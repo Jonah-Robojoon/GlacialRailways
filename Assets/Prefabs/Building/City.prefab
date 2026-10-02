@@ -239,11 +239,14 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 204cd733adc221b42b181427ed080389, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CityBuilder
-  citySize: 50
+  citySize: 20
   spawnBuilding: 0
   spawnRoad: 0
-  minDistanceFromRoadPieceToSpawnNewRoadPiece: 3
+  maxDistanceFromRoadPieceToSpawnNewRoadPiece: 2
   allowedRoadAmountInRange: 3
+  minDistanceFromRoadPieceToSpawnNewRoadPiece: 3
+  timer: 0.5
+  roadObject: {fileID: 6413404359207819904, guid: 6508486d558f9b74c810158de76fb72c, type: 3}
 --- !u!1 &6307448838101750542
 GameObject:
   m_ObjectHideFlags: 0
