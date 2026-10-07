@@ -1,5 +1,6 @@
 using UnityEngine;
 using UnityEngine.UI;
+using static TrainButton;
 
 public class LocoMotiveEditor : MonoBehaviour
 {
@@ -38,11 +39,22 @@ public class LocoMotiveEditor : MonoBehaviour
         backTrain.GetComponent<RectTransform>().anchoredPosition = new Vector2(-backpos, 0);
         frontTrain.GetComponent<RectTransform>().anchoredPosition = new Vector2(frontpos, 0);
     }
-    public void SetTrainArt(Sprite back, Sprite front, Sprite middel)
+    public void SetTrainArt(Sprite art,TrainSprite Pos)
     {
-        backTrain.GetComponent<Image>().sprite = back;
-        frontTrain.GetComponent<Image>().sprite = front;
-        middelTrain.GetComponent<Image>().sprite = middel;
-        UpdateTrainArt();
+        if (TrainSprite.Back == Pos)
+        {
+            backTrain.GetComponent<Image>().sprite = art;
+            UpdateTrainArt();
+        }
+        if (TrainSprite.Front == Pos)
+        {
+            frontTrain.GetComponent<Image>().sprite = art;
+            UpdateTrainArt();
+        }
+        if (TrainSprite.Middel == Pos)
+        {
+            middelTrain.GetComponent<Image>().sprite = art;
+            UpdateTrainArt();
+        }
     }
 }
