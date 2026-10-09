@@ -16,6 +16,7 @@ public class CityBuilder : MonoBehaviour
     [SerializeField] private float timer = 0.5f;
 
     [SerializeField] private CityRoadManager roadManager;
+    [SerializeField] private CityBuildingsManger buildingsManager;
     [SerializeField] private List<TierData> tierDataList = new List<TierData>();
 
 
@@ -24,6 +25,7 @@ public class CityBuilder : MonoBehaviour
     public List<Vector3Int> cityTilePositions = new List<Vector3Int>();
     private List<Vector3Int> expandableCityTilePositions = new List<Vector3Int>();
     public List<Vector3Int> roadTilePositions = new List<Vector3Int>();
+    public List<Vector3Int> expandableRoadTilePositions = new List<Vector3Int>();
 
     public Dictionary<int, List<Vector3Int>> cityTileTierMap = new Dictionary<int, List<Vector3Int>>();
     public Dictionary<int, List<Vector3Int>> expandableCityTileTierMap = new Dictionary<int, List<Vector3Int>>();
@@ -69,35 +71,35 @@ public class CityBuilder : MonoBehaviour
         if (tierDataList.Count > 0)
         {
             TierData currentTierData = tierDataList[cityLevel - 1];
-            wantedCityTierTileAmount[0] = Mathf.RoundToInt(currentTierData.tier1Percentage * wantedCityTileAmount / 100) + cityTileTierMap[1].Count;
-            wantedCityTierTileAmount[1] = Mathf.RoundToInt(currentTierData.tier2Percentage * wantedCityTileAmount / 100) + cityTileTierMap[2].Count;
-            wantedCityTierTileAmount[2] = Mathf.RoundToInt(currentTierData.tier3Percentage * wantedCityTileAmount / 100);
+            TierData nextTierData = cityLevel < tierDataList.Count ? tierDataList[cityLevel] : currentTierData;
+            wantedCityTierTileAmount[0] = (int)Mathf.Lerp(currentTierData.tier1TileAmount, nextTierData.tier1TileAmount, levelPercentage / 100f) + cityTileTierMap[1].Count;
+            wantedCityTierTileAmount[1] = (int)Mathf.Lerp(currentTierData.tier2TileAmount, nextTierData.tier2TileAmount, levelPercentage / 100f) + cityTileTierMap[2].Count;
+            wantedCityTierTileAmount[2] = (int)Mathf.Lerp(currentTierData.tier3TileAmount, nextTierData.tier3TileAmount, levelPercentage / 100f);
+
+            Mathf.Lerp(wantedCityTierTileAmount[0], nextTierData.tier1TileAmount, levelPercentage / 100f);
         }
 
 
         if (timer <= 0)
         {
             timer = 0.1f;
-            bool cityGrowing = false;
 
-            //roadManager.AddRoadPoint();
+
+            roadManager.AddRoadPoint();
             for (int tier = wantedCityTierTileAmount.Count - 1; tier >= 0; tier--)
             {
                 int currentTierTileCount = cityTileTierMap.ContainsKey(tier) ? cityTileTierMap[tier].Count : 0;
                 //Debug.Log($"Current city tile for tier {tier} amount: {currentTierTileCount}, wanted city tile amount: {wantedCityTierTileAmount[tier]}");
                 if (currentTierTileCount < wantedCityTierTileAmount[tier])
                 {
-                    cityGrowing = true;
                     AddCityTile(tier);
                 }
-                if (cityGrowing) continue;
 
                 if (currentTierTileCount > wantedCityTierTileAmount[tier])
                 {
                     RemoveCityTile(tier);
                 }
             }
-            Debug.Log("growing?:" + cityGrowing);
         }
         else timer -= Time.deltaTime;
     }
@@ -155,6 +157,10 @@ public class CityBuilder : MonoBehaviour
 
             cityTileTierMap[tier].Add(bestCandidate);
             expandableCityTileTierMap[tier].Add(bestCandidate);
+            if (!roadTilePositions.Contains(bestCandidate))
+            {
+                buildingsManager.UpdateBuildingTile(bestCandidate, tier);
+            }
 
             //Debug.Log($"Added city tile at {bestCandidate} for tier {tier}");
 
@@ -226,6 +232,14 @@ public class CityBuilder : MonoBehaviour
         }
 
         return neighbors;
+    }
+
+    public void RemoveHouse(Vector3Int tilePos)
+    {
+        if (cityTileTierMap[0].Contains(tilePos))
+        {
+            buildingsManager.RemoveBuildingTile(tilePos);
+        }
     }
 
     private void OnDrawGizmos()
@@ -302,9 +316,9 @@ public enum CityTileTier
 [System.Serializable]
 public struct TierData
 {
-    public float tier1Percentage;
-    public float tier2Percentage;
-    public float tier3Percentage;
+    public float tier1TileAmount;
+    public float tier2TileAmount;
+    public float tier3TileAmount;
 }
 
 public struct cityTileData

@@ -63,6 +63,7 @@ GameObject:
   - component: {fileID: -8377275605844779706}
   - component: {fileID: 8694566735381915053}
   - component: {fileID: -2752537375764806941}
+  - component: {fileID: -4304531525847915936}
   m_Layer: 0
   m_Name: City
   m_TagString: Untagged
@@ -242,23 +243,25 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::CityBuilder
   wantedCityTileAmount: 5
   cityLevel: 1
+  levelPercentage: 0
   spawnBuilding: 0
   spawnRoad: 0
   timer: 0.5
   roadManager: {fileID: -2752537375764806941}
+  buildingsManager: {fileID: -4304531525847915936}
   tierDataList:
-  - tier1Percentage: 100
-    tier2Percentage: 0
-    tier3Percentage: 0
-  - tier1Percentage: 100
-    tier2Percentage: 0
-    tier3Percentage: 0
-  - tier1Percentage: 75
-    tier2Percentage: 25
-    tier3Percentage: 0
-  - tier1Percentage: 70
-    tier2Percentage: 20
-    tier3Percentage: 10
+  - tier1TileAmount: 0
+    tier2TileAmount: 0
+    tier3TileAmount: 0
+  - tier1TileAmount: 50
+    tier2TileAmount: 0
+    tier3TileAmount: 0
+  - tier1TileAmount: 75
+    tier2TileAmount: 10
+    tier3TileAmount: 0
+  - tier1TileAmount: 120
+    tier2TileAmount: 25
+    tier3TileAmount: 5
   cityTilePositions: []
   roadTilePositions: []
   cityTilePosition: {x: 0, y: 0, z: 0}
@@ -280,6 +283,22 @@ MonoBehaviour:
   allowedRoadAmountInRange: 3
   minDistanceFromRoadPieceToSpawnNewRoadPiece: 1
   circleRadius: 2
+--- !u!114 &-4304531525847915936
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5730873054780973783}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e5c44a959212b1d43bb81ce34d53c05a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CityBuildingsManger
+  buildingPrefabs:
+  - {fileID: 9034718236136867193, guid: 027fde485a5a70d479f51d32211611f6, type: 3}
+  - {fileID: 1190109076835226844, guid: 27844f2cd82b72048aabb3ae7f91f27a, type: 3}
+  - {fileID: 0}
 --- !u!1 &6307448838101750542
 GameObject:
   m_ObjectHideFlags: 0

@@ -38,17 +38,33 @@ public class CityRoadManager : MonoBehaviour
             {
                 continue;
             }
-            if (!cityBuilder.cityTilePositions.Contains(randomNeighbor))
+            if (!cityBuilder.cityTileTierMap[0].Contains(randomNeighbor))
             {
                 continue;
             }
+            //List<Vector3Int> neighborNeighbors = cityBuilder.GetNeighbors(randomNeighbor, 1, true);
+
+            //bool foundNeighborInTier0 = false;
+            //foreach (Vector3Int tile in neighborNeighbors)
+            //{
+            //    if (cityBuilder.cityTileTierMap[0].Contains(randomNeighbor))
+            //    {
+            //        foundNeighborInTier0 = true;
+            //    }
+            //}
+
+            //if (!foundNeighborInTier0)
+            //{
+            //    continue;
+            //}
 
             tileNeighbors = cityBuilder.GetNeighbors(randomTilePos, 1, false);
-            List<Vector3Int> neighborNeighbors = cityBuilder.GetNeighbors(randomNeighbor, 1, true);
+            List<Vector3Int>  neighborNeighbors = cityBuilder.GetNeighbors(randomNeighbor, 1, true);
             LasttileNeighborNeighborsChecked = neighborNeighbors;
             bool isTouchingOtherRoad = false;
             foreach (Vector3Int tile in neighborNeighbors)
             {
+
                 if (cityBuilder.roadTilePositions.Contains(tile))
                 {
                     Debug.Log($"Neighbor {tile} is already a road tile.");
@@ -80,6 +96,7 @@ public class CityRoadManager : MonoBehaviour
             if (amountOfRoadsInRange <= allowedRoadAmountInRange)
             {
                 cityBuilder.roadTilePositions.Add(randomNeighbor);
+                cityBuilder.RemoveHouse(randomNeighbor);
                 spawnRoadObject(randomNeighbor);
                 roadPointAdded = true;
             }
