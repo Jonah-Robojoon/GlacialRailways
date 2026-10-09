@@ -1,9 +1,12 @@
 using NUnit.Framework;
 using System.Collections.Generic;
 using UnityEngine;
+using TMPro;
 
 public class TrainButton : MonoBehaviour
 {
+    [SerializeField] private TMP_Text NummerText;
+
     public List<Sprite> SelectSprite = new List<Sprite>();
     public TrainSprite Pos;
     public enum TrainSprite
@@ -20,19 +23,28 @@ public class TrainButton : MonoBehaviour
     private void Start()
     {
         SelectedSprite = minAmount;
+        NummerText.text = SelectedSprite.ToString();
         ChangeImage();
     }
 
     public void IncreaseNummer()
     {
-        //add safty
+        if (SelectedSprite >= maxAmount)
+        {
+            return;
+        }
         SelectedSprite += 1;
+        NummerText.text = SelectedSprite.ToString();
         ChangeImage();
     }
     public void DecreaseNummer()
     {
-        //add safty
+        if (SelectedSprite <= minAmount)
+        {
+            return;
+        }
         SelectedSprite -= 1;
+        NummerText.text = SelectedSprite.ToString();
         ChangeImage();
     }
     private void ChangeImage()
