@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using Unity.Hierarchy;
+using Unity.IO.LowLevel.Unsafe;
 using Unity.VisualScripting;
 using UnityEngine;
 
@@ -19,6 +20,9 @@ public class CityBuilder : MonoBehaviour
     [SerializeField] private CityBuildingsManger buildingsManager;
     [SerializeField] private List<TierData> tierDataList = new List<TierData>();
 
+    [SerializeField] private int maxDistrictTileAmount = 5;
+
+    [SerializeField] private int showDistrictId = 0;
 
 
     private List<int> wantedCityTierTileAmount = new List<int>();
@@ -28,7 +32,14 @@ public class CityBuilder : MonoBehaviour
     public List<Vector3Int> expandableRoadTilePositions = new List<Vector3Int>();
 
     public Dictionary<int, List<Vector3Int>> cityTileTierMap = new Dictionary<int, List<Vector3Int>>();
+    // Tier ID, List of tile positions
     public Dictionary<int, List<Vector3Int>> expandableCityTileTierMap = new Dictionary<int, List<Vector3Int>>();
+    // Tier ID, List of tile positions
+
+    public Dictionary<int, List<Vector3Int>> cityDistrictTileMap = new Dictionary<int, List<Vector3Int>>();
+    // District ID, List of tile positions
+    public Dictionary<Vector3Int, int> tileDistrictMap = new Dictionary<Vector3Int, int>();
+    // tile position, District ID   --- reverse lookup for tile to district mapping
 
     public Vector3Int cityTilePosition;
 
@@ -61,7 +72,7 @@ public class CityBuilder : MonoBehaviour
 
     private void Update()
     {
-        if (spawnRoad)
+        if (spawnRoad && roadManager != null)
         {
             spawnRoad = false;
             roadManager.AddRoadPoint();
@@ -85,7 +96,10 @@ public class CityBuilder : MonoBehaviour
             timer = 0.1f;
 
 
-            roadManager.AddRoadPoint();
+            if (roadManager != null)
+            {
+                roadManager.AddRoadPoint(); 
+            }
             for (int tier = wantedCityTierTileAmount.Count - 1; tier >= 0; tier--)
             {
                 int currentTierTileCount = cityTileTierMap.ContainsKey(tier) ? cityTileTierMap[tier].Count : 0;
@@ -102,6 +116,30 @@ public class CityBuilder : MonoBehaviour
             }
         }
         else timer -= Time.deltaTime;
+    }
+
+    private void AddDistrictTile(Vector3Int tile, Vector3Int comingNeigbor)
+    {
+        int districtId = 0;
+        if (tileDistrictMap.TryGetValue(comingNeigbor, out districtId))
+        {
+            if (cityDistrictTileMap[districtId].Count >= maxDistrictTileAmount)
+            {
+                districtId = cityDistrictTileMap.Keys.Count + 1;
+            }
+        }
+        else
+        {
+            districtId = cityDistrictTileMap.Keys.Count + 1;
+        }
+
+        if (!cityDistrictTileMap.ContainsKey(districtId))
+        {
+            cityDistrictTileMap.Add(districtId, new List<Vector3Int>());
+        }
+
+        cityDistrictTileMap[districtId].Add(tile);
+        tileDistrictMap[tile] = districtId;
     }
 
     private void AddCityTile(int tier)
@@ -157,9 +195,13 @@ public class CityBuilder : MonoBehaviour
 
             cityTileTierMap[tier].Add(bestCandidate);
             expandableCityTileTierMap[tier].Add(bestCandidate);
+            AddDistrictTile(bestCandidate, tilePos);
             if (!roadTilePositions.Contains(bestCandidate))
             {
-                buildingsManager.UpdateBuildingTile(bestCandidate, tier);
+                if (buildingsManager != null)
+                {
+                    buildingsManager.UpdateBuildingTile(bestCandidate, tier);
+                }
             }
 
             //Debug.Log($"Added city tile at {bestCandidate} for tier {tier}");
@@ -285,6 +327,13 @@ public class CityBuilder : MonoBehaviour
                 Vector3 worldPos = GridManager.instance.grid.GetCellCenterWorld(tilePos);
                 Gizmos.DrawSphere(worldPos, 0.2f);
             }
+        }
+
+        Gizmos.color = Color.green;
+        foreach (Vector3Int tilePos in cityDistrictTileMap[showDistrictId])
+        {
+            Vector3 worldPos = GridManager.instance.grid.GetCellCenterWorld(tilePos);
+            Gizmos.DrawSphere(worldPos, 0.2f);
         }
 
         //foreach (var kvp in expandableCityTileTierMap)
