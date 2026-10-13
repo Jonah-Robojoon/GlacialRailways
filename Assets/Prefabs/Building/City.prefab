@@ -248,7 +248,7 @@ MonoBehaviour:
   spawnRoad: 0
   timer: 0.5
   roadManager: {fileID: 0}
-  buildingsManager: {fileID: 0}
+  buildingsManager: {fileID: -4304531525847915936}
   tierDataList:
   - tier1TileAmount: 0
     tier2TileAmount: 0
@@ -262,6 +262,8 @@ MonoBehaviour:
   - tier1TileAmount: 120
     tier2TileAmount: 25
     tier3TileAmount: 5
+  maxDistrictTileAmount: 5
+  showDistrictId: 0
   cityTilePositions: []
   roadTilePositions: []
   expandableRoadTilePositions: []
@@ -291,7 +293,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 5730873054780973783}
-  m_Enabled: 0
+  m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: e5c44a959212b1d43bb81ce34d53c05a, type: 3}
   m_Name: 
@@ -300,6 +302,8 @@ MonoBehaviour:
   - {fileID: 9034718236136867193, guid: 027fde485a5a70d479f51d32211611f6, type: 3}
   - {fileID: 1190109076835226844, guid: 27844f2cd82b72048aabb3ae7f91f27a, type: 3}
   - {fileID: 0}
+  tilemap: {fileID: 0}
+  basicTile: {fileID: 11400000, guid: d7e3f4fb02131ab41bc0c5d0f90b7910, type: 2}
 --- !u!1 &6307448838101750542
 GameObject:
   m_ObjectHideFlags: 0

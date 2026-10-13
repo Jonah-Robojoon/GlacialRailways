@@ -129,7 +129,7 @@ ScriptedImporter:
   animatedSpriteImportData:
   - name: CityTiles
     originalName: 
-    pivot: {x: 0.5, y: -0.17241381}
+    pivot: {x: 1.0516305, y: -1.2678572}
     alignment: 9
     border: {x: 0, y: 0, z: 0, w: 0}
     customData: 
@@ -138,7 +138,7 @@ ScriptedImporter:
       x: 4
       y: 4
       width: 736
-      height: 464
+      height: 448
     spriteID: 79b803b5ee5745846be9df74ff953ec0
     spriteBone: []
     spriteOutline: []
@@ -168,9 +168,9 @@ ScriptedImporter:
       additiveSortOrder: 0
       cellRect:
         x: 32
-        y: 80
+        y: 568
         width: 736
-        height: 464
+        height: 448
       spriteId: 79b803b5ee5745846be9df74ff953ec0
     linkedCells: []
     tileCells: []
@@ -181,5 +181,5 @@ ScriptedImporter:
   generatePhysicsShape: 0
   secondarySpriteTextures: []
   spritePackingTag: 
-  canvasSize: {x: 800, y: 544}
+  canvasSize: {x: 1612, y: 1032}
   previousTextureSize: {x: 1024, y: 512}

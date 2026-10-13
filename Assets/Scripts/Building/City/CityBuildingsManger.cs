@@ -1,28 +1,27 @@
 using System.Collections.Generic;
+using Unity.VectorGraphics;
 using UnityEngine;
+using UnityEngine.Tilemaps;
 
 public class CityBuildingsManger : MonoBehaviour
 {
     [SerializeField] private List<GameObject> buildingPrefabs;
+
+    [SerializeField] private Tilemap tilemap;
+    [SerializeField] private TileBase basicTile;  // change to list later with all tiers
     private Dictionary<Vector3Int, GameObject> buildingTileMap = new Dictionary<Vector3Int, GameObject>();
     private Dictionary<Vector3Int, int> buildingTierTileMap = new Dictionary<Vector3Int, int>();
-    public void UpdateBuildingTile(Vector3Int tilePosition, int tier)
+
+    private void Start()
     {
-        if (buildingTileMap.ContainsKey(tilePosition))
-        {
-            GameObject.Destroy(buildingTileMap[tilePosition]);
-            Vector3 spawnPos = GridManager.instance.grid.GetCellCenterWorld(tilePosition);
-            GameObject building = Instantiate(buildingPrefabs[tier], spawnPos, Quaternion.identity);
-            buildingTileMap[tilePosition] = building;
-            buildingTierTileMap[tilePosition] = tier;
-        }
-        else
-        {
-            Vector3 spawnPos = GridManager.instance.grid.GetCellCenterWorld(tilePosition);
-            GameObject building = Instantiate(buildingPrefabs[tier], spawnPos, Quaternion.identity);
-            buildingTileMap[tilePosition] = building;
-            buildingTierTileMap[tilePosition] = tier;
-        }
+        GameObject grid = GameObject.Find("Grid");
+        Transform cities = grid.transform.Find("Cities");
+        tilemap = cities.GetComponent<Tilemap>();
+    }
+    public void UpdateBuildingTile(Vector3Int tilePosition, int tier, int districtID)
+    {
+        Vector3Int position = new Vector3Int(tilePosition.x, tilePosition.y, districtID);
+        tilemap.SetTile(position, basicTile);
     }
 
     public void RemoveBuildingTile(Vector3Int tilePosition)
