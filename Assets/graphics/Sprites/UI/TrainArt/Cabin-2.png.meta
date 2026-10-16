@@ -1,10 +1,10 @@
 fileFormatVersion: 2
-guid: 5f42d4c94cc3fbb458ef454307ae21a9
+guid: e237e003ded8f8646bb55abfbd04d013
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: -8727771283917506548
-    second: BackTrain-0_0
+      213: 382527356773397767
+    second: Cabin-2_0
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -100,13 +100,13 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: BackTrain-0_0
+      name: Cabin-2_0
       rect:
         serializedVersion: 2
-        x: 9
-        y: 0
-        width: 12
-        height: 28
+        x: 7
+        y: 5
+        width: 15
+        height: 19
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -115,8 +115,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: c08fd3d424ab0e680800000000000000
-      internalID: -8727771283917506548
+      spriteID: 705f851ba920f4500800000000000000
+      internalID: 382527356773397767
       vertices: []
       indices: 
       edges: []
@@ -125,7 +125,7 @@ TextureImporter:
     customData: 
     physicsShape: []
     bones: []
-    spriteID: 2903ed589ad797943be258dcfe883e79
+    spriteID: 0b3f43da086180d4cacc089f6bfc2837
     internalID: 0
     vertices: []
     indices: 
@@ -135,7 +135,7 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      BackTrain-0_0: -8727771283917506548
+      Cabin-2_0: 382527356773397767
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

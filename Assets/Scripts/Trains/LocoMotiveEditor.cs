@@ -1,60 +1,114 @@
 using UnityEngine;
+using System.Collections.Generic;
 using UnityEngine.UI;
-using static TrainButton;
 
 public class LocoMotiveEditor : MonoBehaviour
 {
-    [SerializeField] private GameObject backTrain;
-    [SerializeField] private GameObject frontTrain;
-    [SerializeField] private GameObject middelTrain;
+    public LocomotiveBluePrint locoMotiveBluePrint;
 
-    public static LocoMotiveEditor instance;
+    [SerializeField]private Transform locoMotiveParent;
+    [SerializeField]private GameObject locoMotivePrefab;
 
-    void Awake()
+    private List<GameObject> locoMotiveParts = new List<GameObject>();
+
+    private void CreateTrainArt(LocomotiveBluePrint bluePrint)
     {
-        if (instance != null && instance != this)
-        {
-            Destroy(gameObject);
-            return;
-        }
-        instance = this;
+        GameObject Cabin = Instantiate(locoMotivePrefab, locoMotiveParent);
+        locoMotiveParts.Add(Cabin);
+        Image c = Cabin.GetComponent<Image>();
+        c.sprite = bluePrint.Cabin.LocomotiveSprite;
+        c.preserveAspect = true;
+        c.SetNativeSize();
+
+        RectTransform cabinRect = Cabin.GetComponent<RectTransform>();
+
+        cabinRect.localPosition = new Vector3(0, 0, 0);
+
+        GameObject Wheels = Instantiate(locoMotivePrefab, locoMotiveParent);
+        locoMotiveParts.Add(Wheels);
+
+        Image w = Wheels.GetComponent<Image>();
+        w.sprite = bluePrint.Wheels.LocomotiveSprite;
+        w.preserveAspect = true;
+        w.SetNativeSize();
+
+        RectTransform wheelsRect = Wheels.GetComponent<RectTransform>();
+
+        float wheelPosX = cabinRect.localPosition.x
+            + (cabinRect.rect.width / 2)
+            + (wheelsRect.rect.width / 2);
+
+        float wheelPosY = cabinRect.localPosition.y
+            - (cabinRect.rect.height / 2)
+            + (wheelsRect.rect.height / 2);
+
+        Wheels.transform.localPosition = new Vector3(wheelPosX, wheelPosY, 0);
+
+        GameObject TopEngine = Instantiate(locoMotivePrefab, locoMotiveParent);
+        locoMotiveParts.Add(TopEngine);
+
+        Image te = TopEngine.GetComponent<Image>();
+        te.sprite = bluePrint.TopEngine.LocomotiveSprite;
+        te.preserveAspect = true;
+        te.SetNativeSize();
+
+        RectTransform topEngineRect = TopEngine.GetComponent<RectTransform>();
+
+        float enginePosX = cabinRect.localPosition.x+ (cabinRect.rect.width / 2)+ (topEngineRect.rect.width / 2);
+
+        float enginePosY = wheelsRect.localPosition.y+ (wheelsRect.rect.height / 2)+ (topEngineRect.rect.height / 2);
+
+        TopEngine.transform.localPosition = new Vector3(enginePosX, enginePosY, 0);
+
+        GameObject Cylinders = Instantiate(locoMotivePrefab, locoMotiveParent);
+        locoMotiveParts.Add(Cylinders);
+
+        Image cly = Cylinders.GetComponent<Image>();
+        cly.sprite = bluePrint.Cylinders.LocomotiveSprite;
+        cly.preserveAspect = true;
+        cly.SetNativeSize();
+
+        RectTransform cylindersRect = Cylinders.GetComponent<RectTransform>();
+
+        float cylindersPosX = Wheels.transform.localPosition.x + (wheelsRect.rect.width / 2) + (cylindersRect.rect.width / 2);
+
+        cylindersRect.localPosition = new Vector3(cylindersPosX,wheelPosY,0);
+
+        GameObject FrontWheels = Instantiate(locoMotivePrefab, locoMotiveParent);
+        locoMotiveParts.Add(FrontWheels);
+
+        Image fw = FrontWheels.GetComponent<Image>();
+        fw.sprite = bluePrint.FrontWheels.LocomotiveSprite;
+        fw.preserveAspect = true;
+        fw.SetNativeSize();
+
+        RectTransform frontWheelsRect = FrontWheels.GetComponent<RectTransform>();
+
+        float frontWheelsPosX = Cylinders.transform.localPosition.x + (cylindersRect.rect.width / 2) + (frontWheelsRect.rect.width / 2);
+
+        frontWheelsRect.localPosition = new Vector3(frontWheelsPosX,wheelPosY,0);
     }
-
-    private void UpdateTrainArt()
+    void Start()
     {
-        float backpos;
-        float frontpos;
-
-        Image Back = backTrain.GetComponent<Image>();
-        Image Front = frontTrain.GetComponent<Image>();
-        Image Middel =middelTrain.GetComponent<Image>();
-
-        Back.SetNativeSize();
-        Front.SetNativeSize();
-        Middel.SetNativeSize();
-
-        backpos = middelTrain.GetComponent<RectTransform>().sizeDelta.x / 2 + backTrain.GetComponent<RectTransform>().sizeDelta.x / 2;
-        frontpos = middelTrain.GetComponent<RectTransform>().sizeDelta.x / 2 + frontTrain.GetComponent<RectTransform>().sizeDelta.x / 2;
-
-        backTrain.GetComponent<RectTransform>().anchoredPosition = new Vector2(-backpos, 0);
-        frontTrain.GetComponent<RectTransform>().anchoredPosition = new Vector2(frontpos, 0);
-    }
-    public void SetTrainArt(Sprite art,TrainSprite Pos)
-    {
-        if (TrainSprite.Back == Pos)
-        {
-            backTrain.GetComponent<Image>().sprite = art;
-            UpdateTrainArt();
-        }
-        if (TrainSprite.Front == Pos)
-        {
-            frontTrain.GetComponent<Image>().sprite = art;
-            UpdateTrainArt();
-        }
-        if (TrainSprite.Middel == Pos)
-        {
-            middelTrain.GetComponent<Image>().sprite = art;
-            UpdateTrainArt();
-        }
+        CreateTrainArt(locoMotiveBluePrint);
     }
 }
+
+[System.Serializable]
+public class  LocomotiveBluePrint
+{
+    public LocomotiveComponent Cabin;
+    public LocomotiveComponent Wheels;
+    public LocomotiveComponent TopEngine;
+    public LocomotiveComponent Cylinders;
+    public LocomotiveComponent FrontWheels;
+}
+[System.Serializable]
+public class LocomotiveComponent
+{
+    public Sprite LocomotiveSprite;
+}
+
+
+
+

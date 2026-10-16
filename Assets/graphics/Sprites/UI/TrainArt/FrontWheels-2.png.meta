@@ -1,10 +1,10 @@
 fileFormatVersion: 2
-guid: 2849193fa1526a84a8199eaf6286572f
+guid: 3b27a7b66233bce4ab5fc957cb9a72c0
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: -5672523073631115642
-    second: FrontTrain-2_0
+      213: -8029726590990991192
+    second: FrontWheels-2_0
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -100,13 +100,13 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: FrontTrain-2_0
+      name: FrontWheels-2_0
       rect:
         serializedVersion: 2
-        x: 8
-        y: 0
-        width: 15
-        height: 32
+        x: 51
+        y: 5
+        width: 9
+        height: 8
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -115,8 +115,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 686a200a1562741b0800000000000000
-      internalID: -5672523073631115642
+      spriteID: 8a04974753ea09090800000000000000
+      internalID: -8029726590990991192
       vertices: []
       indices: 
       edges: []
@@ -125,7 +125,7 @@ TextureImporter:
     customData: 
     physicsShape: []
     bones: []
-    spriteID: 380377ed7630e884eb6c1d7e4c0e5469
+    spriteID: ac13d9ddb666fe34bb8bf95151bb6be0
     internalID: 0
     vertices: []
     indices: 
@@ -135,7 +135,7 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      FrontTrain-2_0: -5672523073631115642
+      FrontWheels-2_0: -8029726590990991192
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

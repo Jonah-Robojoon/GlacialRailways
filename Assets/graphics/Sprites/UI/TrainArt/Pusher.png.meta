@@ -1,10 +1,10 @@
 fileFormatVersion: 2
-guid: 8daa445a7feb7c648ad379c2001e83c6
+guid: 3e38cf9167b1a784eaf75cc1e0515653
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: 6830363998777349712
-    second: Middeltrain_0
+      213: 6593945570324498242
+    second: Pusher_0
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -100,13 +100,13 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: Middeltrain_0
+      name: Pusher_0
       rect:
         serializedVersion: 2
-        x: 4
-        y: 0
-        width: 23
-        height: 32
+        x: 46
+        y: 5
+        width: 5
+        height: 8
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -115,8 +115,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 0569db93ed35ace50800000000000000
-      internalID: 6830363998777349712
+      spriteID: 247c37b5f86628b50800000000000000
+      internalID: 6593945570324498242
       vertices: []
       indices: 
       edges: []
@@ -125,7 +125,7 @@ TextureImporter:
     customData: 
     physicsShape: []
     bones: []
-    spriteID: 3baab972997cd6741b39d1f35c027571
+    spriteID: 8619bb2810df14549af5c4a484111326
     internalID: 0
     vertices: []
     indices: 
@@ -135,7 +135,7 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      Middeltrain_0: 6830363998777349712
+      Pusher_0: 6593945570324498242
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 
