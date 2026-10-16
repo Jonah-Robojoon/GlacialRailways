@@ -118,7 +118,7 @@ public class CityBuilder : MonoBehaviour
         else timer -= Time.deltaTime;
     }
 
-    private void AddDistrictTile(Vector3Int tile, Vector3Int comingNeigbor)
+    private void AddDistrictTile(Vector3Int tile, Vector3Int comingNeigbor, int tileTier)
     {
         if (tileDistrictMap.TryGetValue(tile, out int _))
         {
@@ -145,7 +145,15 @@ public class CityBuilder : MonoBehaviour
 
         cityDistrictTileMap[districtId].Add(tile);
         tileDistrictMap[tile] = districtId;
-        buildingsManager.UpdateBuildingTile(tile, 0, districtId);
+        buildingsManager.UpdateBuildingTile(tile, tileTier, districtId);
+    }
+
+    private void UpdateDistrictTile(Vector3Int tile, int tileTier)
+    {
+        tileDistrictMap.TryGetValue(tile, out int districtId);
+        cityDistrictTileMap[districtId].Add(tile);
+        tileDistrictMap[tile] = districtId;
+        buildingsManager.UpdateBuildingTile(tile, tileTier, districtId);
     }
 
     private void AddCityTile(int tier)
@@ -201,7 +209,14 @@ public class CityBuilder : MonoBehaviour
 
             cityTileTierMap[tier].Add(bestCandidate);
             expandableCityTileTierMap[tier].Add(bestCandidate);
-            AddDistrictTile(bestCandidate, tilePos);
+            if (tier > 0)
+            {
+                UpdateDistrictTile(bestCandidate, tier);
+            }
+            else
+            {
+                AddDistrictTile(bestCandidate, tilePos, tier);
+            }
 
             //Debug.Log($"Added city tile at {bestCandidate} for tier {tier}");
 
@@ -329,6 +344,7 @@ public class CityBuilder : MonoBehaviour
         }
 
         Gizmos.color = Color.green;
+        if (showDistrictId == 0) return;
         foreach (Vector3Int tilePos in cityDistrictTileMap[showDistrictId])
         {
             Vector3 worldPos = GridManager.instance.grid.GetCellCenterWorld(tilePos);

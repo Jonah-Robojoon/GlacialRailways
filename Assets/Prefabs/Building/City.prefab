@@ -256,12 +256,12 @@ MonoBehaviour:
   - tier1TileAmount: 50
     tier2TileAmount: 0
     tier3TileAmount: 0
-  - tier1TileAmount: 75
-    tier2TileAmount: 10
-    tier3TileAmount: 0
-  - tier1TileAmount: 120
+  - tier1TileAmount: 50
     tier2TileAmount: 25
-    tier3TileAmount: 5
+    tier3TileAmount: 0
+  - tier1TileAmount: 100
+    tier2TileAmount: 30
+    tier3TileAmount: 10
   maxDistrictTileAmount: 5
   showDistrictId: 0
   cityTilePositions: []
@@ -303,7 +303,9 @@ MonoBehaviour:
   - {fileID: 1190109076835226844, guid: 27844f2cd82b72048aabb3ae7f91f27a, type: 3}
   - {fileID: 0}
   tilemap: {fileID: 0}
-  basicTile: {fileID: 11400000, guid: d7e3f4fb02131ab41bc0c5d0f90b7910, type: 2}
+  ruleTiles:
+  - {fileID: 11400000, guid: 322d31bcc52bec54ca1f4c4d7f960664, type: 2}
+  - {fileID: 11400000, guid: d7e3f4fb02131ab41bc0c5d0f90b7910, type: 2}
 --- !u!1 &6307448838101750542
 GameObject:
   m_ObjectHideFlags: 0

@@ -8,7 +8,7 @@ public class CityBuildingsManger : MonoBehaviour
     [SerializeField] private List<GameObject> buildingPrefabs;
 
     [SerializeField] private Tilemap tilemap;
-    [SerializeField] private TileBase basicTile;  // change to list later with all tiers
+    [SerializeField] private List<TileBase> ruleTiles = new List<TileBase>();
     private Dictionary<Vector3Int, GameObject> buildingTileMap = new Dictionary<Vector3Int, GameObject>();
     private Dictionary<Vector3Int, int> buildingTierTileMap = new Dictionary<Vector3Int, int>();
 
@@ -20,8 +20,9 @@ public class CityBuildingsManger : MonoBehaviour
     }
     public void UpdateBuildingTile(Vector3Int tilePosition, int tier, int districtID)
     {
+        Debug.Log($"Updating building tile at {tilePosition} with tier {tier} and districtID {districtID}");
         Vector3Int position = new Vector3Int(tilePosition.x, tilePosition.y, districtID);
-        tilemap.SetTile(position, basicTile);
+        tilemap.SetTile(position, ruleTiles[tier]);
     }
 
     public void RemoveBuildingTile(Vector3Int tilePosition)

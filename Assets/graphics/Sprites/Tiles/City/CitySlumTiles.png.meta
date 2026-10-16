@@ -1,0 +1,1428 @@
+fileFormatVersion: 2
+guid: f97d27a35144647478a0f4bfaf4716d2
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 478278071886934716
+    second: CitySlumTiles_0
+  - first:
+      213: -3741582643326912325
+    second: CitySlumTiles_1
+  - first:
+      213: 2374694533577051524
+    second: CitySlumTiles_2
+  - first:
+      213: 7525029542219861084
+    second: CitySlumTiles_3
+  - first:
+      213: 922419058247274433
+    second: CitySlumTiles_4
+  - first:
+      213: -6593912339189636443
+    second: CitySlumTiles_5
+  - first:
+      213: -1376444889557489986
+    second: CitySlumTiles_6
+  - first:
+      213: -9158148995263530475
+    second: CitySlumTiles_7
+  - first:
+      213: -1018899279827682222
+    second: CitySlumTiles_8
+  - first:
+      213: 4082166372134997369
+    second: CitySlumTiles_9
+  - first:
+      213: 2274987110169266347
+    second: CitySlumTiles_10
+  - first:
+      213: -2811794730711286765
+    second: CitySlumTiles_11
+  - first:
+      213: 5786211707905109255
+    second: CitySlumTiles_12
+  - first:
+      213: -757893966750563967
+    second: CitySlumTiles_13
+  - first:
+      213: 2999735397636578478
+    second: CitySlumTiles_14
+  - first:
+      213: -3926043622780959867
+    second: CitySlumTiles_15
+  - first:
+      213: -6305055863285749777
+    second: CitySlumTiles_16
+  - first:
+      213: -7943039481746422867
+    second: CitySlumTiles_17
+  - first:
+      213: -7225944574671516414
+    second: CitySlumTiles_18
+  - first:
+      213: -9133474022633783106
+    second: CitySlumTiles_19
+  - first:
+      213: -308374754020206885
+    second: CitySlumTiles_20
+  - first:
+      213: 7097062925547930745
+    second: CitySlumTiles_21
+  - first:
+      213: 2188209990501203864
+    second: CitySlumTiles_22
+  - first:
+      213: -3466877399646637155
+    second: CitySlumTiles_23
+  - first:
+      213: 7075138033765502338
+    second: CitySlumTiles_24
+  - first:
+      213: 406733908557828608
+    second: CitySlumTiles_25
+  - first:
+      213: -4347598781752856567
+    second: CitySlumTiles_26
+  - first:
+      213: 5122692356500315321
+    second: CitySlumTiles_27
+  - first:
+      213: -279615956538496125
+    second: CitySlumTiles_28
+  - first:
+      213: -266289893148816386
+    second: CitySlumTiles_29
+  - first:
+      213: 4466107006575322303
+    second: CitySlumTiles_30
+  - first:
+      213: 4158785426659706331
+    second: CitySlumTiles_31
+  - first:
+      213: -6971012943153662895
+    second: CitySlumTiles_32
+  - first:
+      213: 5203851592779830477
+    second: CitySlumTiles_33
+  - first:
+      213: 1611311737959230349
+    second: CitySlumTiles_34
+  - first:
+      213: 3070721299234395634
+    second: CitySlumTiles_35
+  - first:
+      213: -8659398583171140169
+    second: CitySlumTiles_36
+  - first:
+      213: 7132832600939841887
+    second: CitySlumTiles_37
+  - first:
+      213: 3055760785531532813
+    second: CitySlumTiles_38
+  - first:
+      213: -5175581841411233478
+    second: CitySlumTiles_39
+  - first:
+      213: 871453525031705159
+    second: CitySlumTiles_40
+  - first:
+      213: -8803178164314975688
+    second: CitySlumTiles_41
+  - first:
+      213: 5595471736559024571
+    second: CitySlumTiles_42
+  - first:
+      213: -4387769410140074024
+    second: CitySlumTiles_43
+  - first:
+      213: 5602279381552556770
+    second: CitySlumTiles_44
+  - first:
+      213: -7989531000743889731
+    second: CitySlumTiles_45
+  - first:
+      213: -5480986147162896430
+    second: CitySlumTiles_46
+  - first:
+      213: 7989928436569156386
+    second: CitySlumTiles_47
+  - first:
+      213: 9189014377312679165
+    second: CitySlumTiles_48
+  - first:
+      213: -8122782040800295508
+    second: CitySlumTiles_49
+  - first:
+      213: -4488247106087693797
+    second: CitySlumTiles_50
+  - first:
+      213: 3980278390337510510
+    second: CitySlumTiles_51
+  - first:
+      213: -1940994003513845439
+    second: CitySlumTiles_52
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 0
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 64
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 0
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: CitySlumTiles_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 968
+        width: 64
+        height: 64
+      alignment: 9
+      pivot: {x: 0.75, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cb2fda25f5f23a600800000000000000
+      internalID: 478278071886934716
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: CitySlumTiles_1
+      rect:
+        serializedVersion: 2
+        x: 64
+        y: 968
+        width: 64
+        height: 64
+      alignment: 9
+      pivot: {x: 0.75, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bb87bbed86a331cc0800000000000000
+      internalID: -3741582643326912325
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: CitySlumTiles_2
+      rect:
+        serializedVersion: 2
+        x: 128
+        y: 968
+        width: 64
+        height: 64
+      alignment: 9
+      pivot: {x: 0.75, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 48d0cebb81c94f020800000000000000
+      internalID: 2374694533577051524
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: CitySlumTiles_3
+      rect:
+        serializedVersion: 2
+        x: 192
+        y: 968
+        width: 64
+        height: 64
+      alignment: 9
+      pivot: {x: 0.75, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c5cc554df764e6860800000000000000
+      internalID: 7525029542219861084
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: CitySlumTiles_4
+      rect:
+        serializedVersion: 2
+        x: 256
+        y: 968
+        width: 64
+        height: 64
+      alignment: 9
+      pivot: {x: 0.75, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1cf01ec0f371dcc00800000000000000
+      internalID: 922419058247274433
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: CitySlumTiles_5
+      rect:
+        serializedVersion: 2
+        x: 320
+        y: 968
+        width: 64
+        height: 64
+      alignment: 9
+      pivot: {x: 0.75, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5a2698ed9a7bd74a0800000000000000
+      internalID: -6593912339189636443
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: CitySlumTiles_6
+      rect:
+        serializedVersion: 2
+        x: 384
+        y: 968
+        width: 64
+        height: 64
+      alignment: 9
+      pivot: {x: 0.75, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: eb626096aa2e5ece0800000000000000
+      internalID: -1376444889557489986
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: CitySlumTiles_7
+      rect:
+        serializedVersion: 2
+        x: 448
+        y: 968
+        width: 64
+        height: 64
+      alignment: 9
+      pivot: {x: 0.75, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 51a7731c208b7e080800000000000000
+      internalID: -9158148995263530475
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: CitySlumTiles_8
+      rect:
+        serializedVersion: 2
+        x: 512
+        y: 968
+        width: 64
+        height: 64
+      alignment: 9
+      pivot: {x: 0.75, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 25c38fbd0842cd1f0800000000000000
+      internalID: -1018899279827682222
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: CitySlumTiles_9
+      rect:
+        serializedVersion: 2
+        x: 576
+        y: 968
+        width: 64
+        height: 64
+      alignment: 9
+      pivot: {x: 0.75, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 97dc62defa4c6a830800000000000000
+      internalID: 4082166372134997369
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: CitySlumTiles_10
+      rect:
+        serializedVersion: 2
+        x: 640
+        y: 968
+        width: 64
+        height: 64
+      alignment: 9
+      pivot: {x: 0.75, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ba84b3a29b0629f10800000000000000
+      internalID: 2274987110169266347
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: CitySlumTiles_11
+      rect:
+        serializedVersion: 2
+        x: 704
+        y: 968
+        width: 64
+        height: 64
+      alignment: 9
+      pivot: {x: 0.75, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 31c73a6079f7af8d0800000000000000
+      internalID: -2811794730711286765
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: CitySlumTiles_12
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 904
+        width: 64
+        height: 64
+      alignment: 9
+      pivot: {x: 0.75, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 70de3e444e0cc4050800000000000000
+      internalID: 5786211707905109255
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: CitySlumTiles_13
+      rect:
+        serializedVersion: 2
+        x: 64
+        y: 904
+        width: 64
+        height: 64
+      alignment: 9
+      pivot: {x: 0.75, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 181cb66e37b6b75f0800000000000000
+      internalID: -757893966750563967
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: CitySlumTiles_14
+      rect:
+        serializedVersion: 2
+        x: 128
+        y: 904
+        width: 64
+        height: 64
+      alignment: 9
+      pivot: {x: 0.75, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: eac1b4c637331a920800000000000000
+      internalID: 2999735397636578478
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: CitySlumTiles_15
+      rect:
+        serializedVersion: 2
+        x: 192
+        y: 904
+        width: 64
+        height: 64
+      alignment: 9
+      pivot: {x: 0.75, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 583047b4024e389c0800000000000000
+      internalID: -3926043622780959867
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: CitySlumTiles_16
+      rect:
+        serializedVersion: 2
+        x: 256
+        y: 904
+        width: 64
+        height: 64
+      alignment: 9
+      pivot: {x: 0.75, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fe7ebd31911ff78a0800000000000000
+      internalID: -6305055863285749777
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: CitySlumTiles_17
+      rect:
+        serializedVersion: 2
+        x: 320
+        y: 904
+        width: 64
+        height: 64
+      alignment: 9
+      pivot: {x: 0.75, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: da30a95eca7a4c190800000000000000
+      internalID: -7943039481746422867
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: CitySlumTiles_18
+      rect:
+        serializedVersion: 2
+        x: 384
+        y: 904
+        width: 64
+        height: 64
+      alignment: 9
+      pivot: {x: 0.75, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 20d0b0ca1b948bb90800000000000000
+      internalID: -7225944574671516414
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: CitySlumTiles_19
+      rect:
+        serializedVersion: 2
+        x: 448
+        y: 904
+        width: 64
+        height: 64
+      alignment: 9
+      pivot: {x: 0.75, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: eb0c7a384c16f3180800000000000000
+      internalID: -9133474022633783106
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: CitySlumTiles_20
+      rect:
+        serializedVersion: 2
+        x: 512
+        y: 904
+        width: 64
+        height: 64
+      alignment: 9
+      pivot: {x: 0.75, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bd65de88bce68bbf0800000000000000
+      internalID: -308374754020206885
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: CitySlumTiles_21
+      rect:
+        serializedVersion: 2
+        x: 576
+        y: 904
+        width: 64
+        height: 64
+      alignment: 9
+      pivot: {x: 0.75, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 97401e10125dd7260800000000000000
+      internalID: 7097062925547930745
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: CitySlumTiles_22
+      rect:
+        serializedVersion: 2
+        x: 704
+        y: 904
+        width: 64
+        height: 64
+      alignment: 9
+      pivot: {x: 0.75, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 89ff8c984651e5e10800000000000000
+      internalID: 2188209990501203864
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: CitySlumTiles_23
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 840
+        width: 64
+        height: 64
+      alignment: 9
+      pivot: {x: 0.75, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d937b329f5d23efc0800000000000000
+      internalID: -3466877399646637155
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: CitySlumTiles_24
+      rect:
+        serializedVersion: 2
+        x: 64
+        y: 840
+        width: 64
+        height: 64
+      alignment: 9
+      pivot: {x: 0.75, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 28dc2775e80ff2260800000000000000
+      internalID: 7075138033765502338
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: CitySlumTiles_25
+      rect:
+        serializedVersion: 2
+        x: 128
+        y: 840
+        width: 64
+        height: 64
+      alignment: 9
+      pivot: {x: 0.75, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 00212b9b55205a500800000000000000
+      internalID: 406733908557828608
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: CitySlumTiles_26
+      rect:
+        serializedVersion: 2
+        x: 192
+        y: 840
+        width: 64
+        height: 64
+      alignment: 9
+      pivot: {x: 0.75, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 90033bb41f93aa3c0800000000000000
+      internalID: -4347598781752856567
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: CitySlumTiles_27
+      rect:
+        serializedVersion: 2
+        x: 256
+        y: 840
+        width: 64
+        height: 64
+      alignment: 9
+      pivot: {x: 0.75, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9bc5fca9e85771740800000000000000
+      internalID: 5122692356500315321
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: CitySlumTiles_28
+      rect:
+        serializedVersion: 2
+        x: 320
+        y: 840
+        width: 64
+        height: 64
+      alignment: 9
+      pivot: {x: 0.75, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 38bedfcd4ca9e1cf0800000000000000
+      internalID: -279615956538496125
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: CitySlumTiles_29
+      rect:
+        serializedVersion: 2
+        x: 384
+        y: 840
+        width: 64
+        height: 64
+      alignment: 9
+      pivot: {x: 0.75, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: efb8697c0c2fd4cf0800000000000000
+      internalID: -266289893148816386
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: CitySlumTiles_30
+      rect:
+        serializedVersion: 2
+        x: 448
+        y: 840
+        width: 64
+        height: 64
+      alignment: 9
+      pivot: {x: 0.75, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fb42ec7f8accafd30800000000000000
+      internalID: 4466107006575322303
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: CitySlumTiles_31
+      rect:
+        serializedVersion: 2
+        x: 512
+        y: 840
+        width: 64
+        height: 64
+      alignment: 9
+      pivot: {x: 0.75, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bd58f15bf49f6b930800000000000000
+      internalID: 4158785426659706331
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: CitySlumTiles_32
+      rect:
+        serializedVersion: 2
+        x: 576
+        y: 840
+        width: 64
+        height: 64
+      alignment: 9
+      pivot: {x: 0.75, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 154fca689acf14f90800000000000000
+      internalID: -6971012943153662895
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: CitySlumTiles_33
+      rect:
+        serializedVersion: 2
+        x: 640
+        y: 840
+        width: 64
+        height: 64
+      alignment: 9
+      pivot: {x: 0.75, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: dc41e73d37bc73840800000000000000
+      internalID: 5203851592779830477
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: CitySlumTiles_34
+      rect:
+        serializedVersion: 2
+        x: 704
+        y: 840
+        width: 64
+        height: 64
+      alignment: 9
+      pivot: {x: 0.75, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d8b2a731d778c5610800000000000000
+      internalID: 1611311737959230349
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: CitySlumTiles_35
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 776
+        width: 64
+        height: 64
+      alignment: 9
+      pivot: {x: 0.75, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2f5971590c46d9a20800000000000000
+      internalID: 3070721299234395634
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: CitySlumTiles_36
+      rect:
+        serializedVersion: 2
+        x: 64
+        y: 776
+        width: 64
+        height: 64
+      alignment: 9
+      pivot: {x: 0.75, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7b530993ed2a3d780800000000000000
+      internalID: -8659398583171140169
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: CitySlumTiles_37
+      rect:
+        serializedVersion: 2
+        x: 128
+        y: 776
+        width: 64
+        height: 64
+      alignment: 9
+      pivot: {x: 0.75, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f59485d8579ecf260800000000000000
+      internalID: 7132832600939841887
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: CitySlumTiles_38
+      rect:
+        serializedVersion: 2
+        x: 192
+        y: 776
+        width: 64
+        height: 64
+      alignment: 9
+      pivot: {x: 0.75, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d06fc2c8e3e386a20800000000000000
+      internalID: 3055760785531532813
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: CitySlumTiles_39
+      rect:
+        serializedVersion: 2
+        x: 256
+        y: 776
+        width: 64
+        height: 64
+      alignment: 9
+      pivot: {x: 0.75, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a39a8b49cb3ac28b0800000000000000
+      internalID: -5175581841411233478
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: CitySlumTiles_40
+      rect:
+        serializedVersion: 2
+        x: 320
+        y: 776
+        width: 64
+        height: 64
+      alignment: 9
+      pivot: {x: 0.75, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 74ad6c52d56081c00800000000000000
+      internalID: 871453525031705159
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: CitySlumTiles_41
+      rect:
+        serializedVersion: 2
+        x: 384
+        y: 776
+        width: 64
+        height: 64
+      alignment: 9
+      pivot: {x: 0.75, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 832d78dc914d4d580800000000000000
+      internalID: -8803178164314975688
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: CitySlumTiles_42
+      rect:
+        serializedVersion: 2
+        x: 448
+        y: 776
+        width: 64
+        height: 64
+      alignment: 9
+      pivot: {x: 0.75, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bb9b658f5eb17ad40800000000000000
+      internalID: 5595471736559024571
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: CitySlumTiles_43
+      rect:
+        serializedVersion: 2
+        x: 512
+        y: 776
+        width: 64
+        height: 64
+      alignment: 9
+      pivot: {x: 0.75, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8df864808f28b13c0800000000000000
+      internalID: -4387769410140074024
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: CitySlumTiles_44
+      rect:
+        serializedVersion: 2
+        x: 576
+        y: 776
+        width: 64
+        height: 64
+      alignment: 9
+      pivot: {x: 0.75, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2ea6fe55a6b4fbd40800000000000000
+      internalID: 5602279381552556770
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: CitySlumTiles_45
+      rect:
+        serializedVersion: 2
+        x: 640
+        y: 776
+        width: 64
+        height: 64
+      alignment: 9
+      pivot: {x: 0.75, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: db470ba92eb7f1190800000000000000
+      internalID: -7989531000743889731
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: CitySlumTiles_46
+      rect:
+        serializedVersion: 2
+        x: 704
+        y: 776
+        width: 64
+        height: 64
+      alignment: 9
+      pivot: {x: 0.75, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2d7c48f7320afe3b0800000000000000
+      internalID: -5480986147162896430
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: CitySlumTiles_47
+      rect:
+        serializedVersion: 2
+        x: 576
+        y: 712
+        width: 64
+        height: 64
+      alignment: 9
+      pivot: {x: 0.75, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 22b2f72a49de1ee60800000000000000
+      internalID: 7989928436569156386
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: CitySlumTiles_48
+      rect:
+        serializedVersion: 2
+        x: 768
+        y: 712
+        width: 64
+        height: 64
+      alignment: 9
+      pivot: {x: 0.75, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: df4fda304efe58f70800000000000000
+      internalID: 9189014377312679165
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: CitySlumTiles_49
+      rect:
+        serializedVersion: 2
+        x: 832
+        y: 712
+        width: 64
+        height: 64
+      alignment: 9
+      pivot: {x: 0.75, y: 0.25}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ca50d2e25c4164f80800000000000000
+      internalID: -8122782040800295508
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: d14fb2e9fc83e7c49a178698794dd7cc
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries:
+      - key: SpriteEditor.SliceSettings
+        value: '{"sliceOnImport":false,"gridCellCount":{"x":1.0,"y":1.0},"gridSpriteSize":{"x":64.0,"y":64.0},"gridSpriteOffset":{"x":0.0,"y":0.0},"gridSpritePadding":{"x":0.0,"y":0.0},"pivot":{"x":0.75,"y":0.25},"pivotPixels":{"x":0.0,"y":0.0},"autoSlicingMethod":0,"spriteAlignment":9,"pivotUnitMode":0,"slicingType":1,"keepEmptyRects":false,"isAlternate":false}'
+    nameFileIdTable:
+      CitySlumTiles_0: 478278071886934716
+      CitySlumTiles_1: -3741582643326912325
+      CitySlumTiles_10: 2274987110169266347
+      CitySlumTiles_11: -2811794730711286765
+      CitySlumTiles_12: 5786211707905109255
+      CitySlumTiles_13: -757893966750563967
+      CitySlumTiles_14: 2999735397636578478
+      CitySlumTiles_15: -3926043622780959867
+      CitySlumTiles_16: -6305055863285749777
+      CitySlumTiles_17: -7943039481746422867
+      CitySlumTiles_18: -7225944574671516414
+      CitySlumTiles_19: -9133474022633783106
+      CitySlumTiles_2: 2374694533577051524
+      CitySlumTiles_20: -308374754020206885
+      CitySlumTiles_21: 7097062925547930745
+      CitySlumTiles_22: 2188209990501203864
+      CitySlumTiles_23: -3466877399646637155
+      CitySlumTiles_24: 7075138033765502338
+      CitySlumTiles_25: 406733908557828608
+      CitySlumTiles_26: -4347598781752856567
+      CitySlumTiles_27: 5122692356500315321
+      CitySlumTiles_28: -279615956538496125
+      CitySlumTiles_29: -266289893148816386
+      CitySlumTiles_3: 7525029542219861084
+      CitySlumTiles_30: 4466107006575322303
+      CitySlumTiles_31: 4158785426659706331
+      CitySlumTiles_32: -6971012943153662895
+      CitySlumTiles_33: 5203851592779830477
+      CitySlumTiles_34: 1611311737959230349
+      CitySlumTiles_35: 3070721299234395634
+      CitySlumTiles_36: -8659398583171140169
+      CitySlumTiles_37: 7132832600939841887
+      CitySlumTiles_38: 3055760785531532813
+      CitySlumTiles_39: -5175581841411233478
+      CitySlumTiles_4: 922419058247274433
+      CitySlumTiles_40: 871453525031705159
+      CitySlumTiles_41: -8803178164314975688
+      CitySlumTiles_42: 5595471736559024571
+      CitySlumTiles_43: -4387769410140074024
+      CitySlumTiles_44: 5602279381552556770
+      CitySlumTiles_45: -7989531000743889731
+      CitySlumTiles_46: -5480986147162896430
+      CitySlumTiles_47: 7989928436569156386
+      CitySlumTiles_48: 9189014377312679165
+      CitySlumTiles_49: -8122782040800295508
+      CitySlumTiles_5: -6593912339189636443
+      CitySlumTiles_6: -1376444889557489986
+      CitySlumTiles_7: -9158148995263530475
+      CitySlumTiles_8: -1018899279827682222
+      CitySlumTiles_9: 4082166372134997369
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
