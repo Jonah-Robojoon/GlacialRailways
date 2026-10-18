@@ -11,8 +11,22 @@ public class LocoMotiveEditor : MonoBehaviour
 
     private List<GameObject> locoMotiveParts = new List<GameObject>();
 
-    private void CreateTrainArt(LocomotiveBluePrint bluePrint)
+
+
+
+
+
+
+
+
+
+
+    private void UpdateTrainArt(LocomotiveBluePrint bluePrint)
     {
+        foreach (var part in locoMotiveParts)
+        {
+            Destroy(part);
+        }
         GameObject Cabin = Instantiate(locoMotivePrefab, locoMotiveParent);
         locoMotiveParts.Add(Cabin);
         Image c = Cabin.GetComponent<Image>();
@@ -90,7 +104,7 @@ public class LocoMotiveEditor : MonoBehaviour
     }
     void Start()
     {
-        CreateTrainArt(locoMotiveBluePrint);
+        UpdateTrainArt(locoMotiveBluePrint);
     }
 }
 
@@ -107,6 +121,9 @@ public class  LocomotiveBluePrint
 public class LocomotiveComponent
 {
     public Sprite LocomotiveSprite;
+    public int LocomotiveComponentID;
+    public int amountOfWheels;
+    public bool hasWheels;
 }
 
 
