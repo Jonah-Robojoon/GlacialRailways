@@ -8,6 +8,8 @@ public class LocoMotiveEditor : MonoBehaviour
 {
     public static LocoMotiveEditor Instance;
 
+    public Action<int> OnWheelsChanged;
+
     public LocomotiveBluePrint locoMotiveBluePrint;
 
     [SerializeField] private Transform locoMotiveParent;
@@ -29,6 +31,8 @@ public class LocoMotiveEditor : MonoBehaviour
     [SerializeField] private List<ComponentType> CylindersTypes = new List<ComponentType>();
     [SerializeField] private List<ComponentType> FrontTypes = new List<ComponentType>();
 
+    [SerializeField] private List<ComponentType> LocoPlaceHolder = new List<ComponentType>();
+
     private int BackWheels = 0;
     private int DrivingWheels = 0;
     private int LeadingWheels = 0;
@@ -48,11 +52,11 @@ public class LocoMotiveEditor : MonoBehaviour
 
     private void AddBasicTrain()
     {
-        locoMotiveBluePrint.Cabin = CabinTypes[0];
-        locoMotiveBluePrint.Wheels = wheelsTypes[0];
-        locoMotiveBluePrint.TopEngine = TopEngineTypes[0];
-        locoMotiveBluePrint.Cylinders = CylindersTypes[0];
-        locoMotiveBluePrint.FrontWheels = FrontTypes[0];
+        locoMotiveBluePrint.Cabin = LocoPlaceHolder[0];
+        locoMotiveBluePrint.Wheels = LocoPlaceHolder[1];
+        locoMotiveBluePrint.TopEngine = LocoPlaceHolder[2];
+        locoMotiveBluePrint.Cylinders = LocoPlaceHolder[3];
+        locoMotiveBluePrint.FrontWheels = LocoPlaceHolder[4];
 
     }
     private void UpdateTrainArt(LocomotiveBluePrint bluePrint)
@@ -156,44 +160,128 @@ public class LocoMotiveEditor : MonoBehaviour
         SelectedComponent = place; 
         SpawnUIElements();
     }
+    public void NewComponentType(ComponentType type)
+    {
+        switch (SelectedComponent)
+        {
+            case ComponentPlace.Cabin:
+                locoMotiveBluePrint.Cabin = type;
+                break;
+            case ComponentPlace.Wheels:
+                locoMotiveBluePrint.Wheels = type;
+                break;
+            case ComponentPlace.TopEngine:
+                locoMotiveBluePrint.TopEngine = type;
+                break;
+            case ComponentPlace.Cylinders:
+                locoMotiveBluePrint.Cylinders = type;
+                break;
+            case ComponentPlace.FrontWheels:
+                locoMotiveBluePrint.FrontWheels = type;
+                break;
+            default: break;
+        }
+        UpdateTrainArt(locoMotiveBluePrint);
+        SpawnUIElements();
+    }
     private void SpawnUIElements()
     {
         foreach (var part in activeComponentsToSelect)
         {
             Destroy(part);
         }
-        if (SelectedComponent == ComponentPlace.Cabin || SelectedComponent == ComponentPlace.Wheels || SelectedComponent == ComponentPlace.FrontWheels)
+        List<ComponentType> typesToSelect = new List<ComponentType>();
+        ComponentType SelectedType = new ComponentType();
+        switch (SelectedComponent)
         {
-            GameObject wheel = Instantiate(WheelsPrefab, SelectedParent);
-            activeComponentsToSelect.Add(wheel);
-        }
-        GameObject a = Instantiate(ComponentTypePrefab, SelectedParent);
-        GameObject b = Instantiate(ComponentTypePrefab, SelectParent);
-        GameObject c = Instantiate(ComponentTypePrefab, SelectParent);
+            case ComponentPlace.Cabin:
+                typesToSelect = CabinTypes;
+                SelectedType = locoMotiveBluePrint.Cabin;
+                if (SelectedType != LocoPlaceHolder[0])
+                {
+                    SpawnWheel(0);
+                }
+                break;
+            case ComponentPlace.Wheels:
+                typesToSelect = wheelsTypes;
+                SelectedType = locoMotiveBluePrint.Wheels;
+                if (SelectedType != LocoPlaceHolder[1])
+                {
+                    SpawnWheel(2);
+                }
+                break;
+            case ComponentPlace.TopEngine:
+                typesToSelect = TopEngineTypes;
+                SelectedType = locoMotiveBluePrint.TopEngine;
+                break;
+            case ComponentPlace.Cylinders:
+                typesToSelect = CylindersTypes;
+                SelectedType = locoMotiveBluePrint.Cylinders;
+                break;
+            case ComponentPlace.FrontWheels:
+                typesToSelect = FrontTypes;
+                SelectedType = locoMotiveBluePrint.FrontWheels;
+                if (SelectedType != LocoPlaceHolder[4])
+                {
+                    SpawnWheel(0);
+                }
 
-        activeComponentsToSelect.Add(a);
-        activeComponentsToSelect.Add(b);
-        activeComponentsToSelect.Add(c);
+                break;
+            default: break;
+        }
+        foreach (var type in typesToSelect)
+        {
+            if (type == SelectedType)
+            {
+                GameObject Sel = Instantiate(ComponentTypePrefab, SelectedParent);
+                ComponentSelect Slet = Sel.GetComponent<ComponentSelect>();
+                Slet.Initialise(type);
+                Sel.transform.SetAsFirstSibling();
+                activeComponentsToSelect.Add(Sel);
+            }
+            else
+            {
+                GameObject a = Instantiate(ComponentTypePrefab, SelectParent);
+                ComponentSelect sel = a.GetComponent<ComponentSelect>();
+                sel.Initialise(type);
+                activeComponentsToSelect.Add(a);
+            }
+        }
+    }
+    private void SpawnWheel(int amount)
+    {
+        GameObject wheel = Instantiate(WheelsPrefab, SelectedParent);
+        WheelScript wewheel = wheel.GetComponent<WheelScript>();
+        wewheel.Initialise(amount);
+        OnWheelsChanged += wewheel.SetAmount;
+
+        activeComponentsToSelect.Add(wheel);
     }
     public void IncreaseWheel()
     {
         switch(SelectedComponent)
         {
             case ComponentPlace.Cabin:
-                if (BackWheels < 2)
+                if (BackWheels < 1)
                 {
                     BackWheels++;
-                }break;
+                    OnWheelsChanged?.Invoke(BackWheels);
+                }
+                break;
             case ComponentPlace.Wheels:
-                if (DrivingWheels < 3)
+                if (DrivingWheels < 1)
                 {
                     DrivingWheels++;
-                }break;
+                    OnWheelsChanged?.Invoke(DrivingWheels);
+                }
+                break;
             case ComponentPlace.FrontWheels :
-                if (LeadingWheels < 2)
+                if (LeadingWheels < 1)
                 {
                     LeadingWheels++;
-                }break;
+                    OnWheelsChanged?.Invoke(LeadingWheels);
+                }
+                break;
 
             default: break;
 
@@ -208,18 +296,21 @@ public class LocoMotiveEditor : MonoBehaviour
                 if (BackWheels > 0)
                 {
                     BackWheels--;
+                    OnWheelsChanged?.Invoke(BackWheels);
                 }
                 break;
             case ComponentPlace.Wheels:
                 if (DrivingWheels > 0)
                 {
                     DrivingWheels--;
+                    OnWheelsChanged?.Invoke(DrivingWheels);
                 }
                 break;
             case ComponentPlace.FrontWheels:
                 if (LeadingWheels > 0)
                 {
                     LeadingWheels--;
+                    OnWheelsChanged?.Invoke(LeadingWheels);
                 }
                 break;
 
