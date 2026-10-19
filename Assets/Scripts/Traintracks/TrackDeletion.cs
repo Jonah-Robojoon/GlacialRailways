@@ -14,7 +14,7 @@ public class TrackDeletion : MonoBehaviour
 
                 Vector3Int Tilepos = GridManager.instance.grid.WorldToCell(Mouseworldpos);
                 Vector3 worldTilePos = GridManager.instance.grid.GetCellCenterWorld(Tilepos);
-                if (Mouse.current.leftButton.wasPressedThisFrame)
+                if (Mouse.current.leftButton.isPressed)
                 {
                     DeleteTrack(worldTilePos);
                 }

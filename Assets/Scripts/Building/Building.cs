@@ -198,7 +198,7 @@ public class Building : MonoBehaviour
             GameObject building = GetBuilding(Tilepos);
             if (building != null)
             {
-                if (Mouse.current.leftButton.wasPressedThisFrame)
+                if (Mouse.current.leftButton.isPressed)
                 {
                     DestroyBuilding(building);
                 }
@@ -241,8 +241,6 @@ public class Building : MonoBehaviour
     public void StopBuilding()
     {
         _buildingDone = true;
-        Destroy(BluePrint);
-        BluePrint = null;
     }
     public void StopDestroying()
     {
