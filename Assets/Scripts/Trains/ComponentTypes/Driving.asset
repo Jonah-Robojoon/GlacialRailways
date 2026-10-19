@@ -14,4 +14,5 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ComponentType
   ComponentTypeID: 1
   TypeVariants:
+  - LocomotiveSprite: {fileID: -5735664610675850543, guid: 1183c3e29f84d2344af6d4892e9c3147, type: 3}
   - LocomotiveSprite: {fileID: 7563996019241407803, guid: 802b739d6694fac46a0995de461e7cf7, type: 3}
