@@ -4,10 +4,18 @@ using UnityEngine.UI;
 
 public class HighlightButton : MonoBehaviour,IPointerEnterHandler, IPointerExitHandler
 {
-
     private Image image;
     private Material partMaterial;
+    private ComponentPlace componentPlace;
 
+    public void initialise(ComponentPlace place)
+    {
+        componentPlace = place;
+    }
+    public void Clicked()
+    {
+        LocoMotiveEditor.Instance.NewComponentPlace(componentPlace);
+    }
     private void Awake()
     {
         image = GetComponent<Image>();
@@ -25,6 +33,7 @@ public class HighlightButton : MonoBehaviour,IPointerEnterHandler, IPointerExitH
     {
         partMaterial.SetFloat("_Hover", 0f);
     }
+    
 
     private void OnDestroy()
     {

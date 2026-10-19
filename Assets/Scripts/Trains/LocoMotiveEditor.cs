@@ -1,26 +1,60 @@
 using UnityEngine;
 using System.Collections.Generic;
 using UnityEngine.UI;
+using System;
+using Unity.VisualScripting;
 
 public class LocoMotiveEditor : MonoBehaviour
 {
+    public static LocoMotiveEditor Instance;
+
     public LocomotiveBluePrint locoMotiveBluePrint;
 
-    [SerializeField]private Transform locoMotiveParent;
-    [SerializeField]private GameObject locoMotivePrefab;
+    [SerializeField] private Transform locoMotiveParent;
+    [SerializeField] private Transform SelectedParent;
+    [SerializeField] private Transform SelectParent;
 
+    [SerializeField] private GameObject locoMotivePrefab;
+    [SerializeField] private GameObject WheelsPrefab;
+    [SerializeField] private GameObject ComponentTypePrefab;
+
+    private List<GameObject> activeComponentsToSelect = new List<GameObject>();
     private List<GameObject> locoMotiveParts = new List<GameObject>();
+    private ComponentPlace SelectedComponent;
 
 
+    [SerializeField] private List<ComponentType> CabinTypes = new List<ComponentType>();
+    [SerializeField] private List<ComponentType> wheelsTypes = new List<ComponentType>();
+    [SerializeField] private List<ComponentType> TopEngineTypes = new List<ComponentType>();
+    [SerializeField] private List<ComponentType> CylindersTypes = new List<ComponentType>();
+    [SerializeField] private List<ComponentType> FrontTypes = new List<ComponentType>();
+
+    private int BackWheels = 0;
+    private int DrivingWheels = 0;
+    private int LeadingWheels = 0;
+
+    private int Cylinder = 0;
 
 
+    void Start()
+    {
+        AddBasicTrain();
+        UpdateTrainArt(locoMotiveBluePrint);
+    }
+    private void Awake()
+    {
+        Instance = this;
+    }
 
+    private void AddBasicTrain()
+    {
+        locoMotiveBluePrint.Cabin = CabinTypes[0];
+        locoMotiveBluePrint.Wheels = wheelsTypes[0];
+        locoMotiveBluePrint.TopEngine = TopEngineTypes[0];
+        locoMotiveBluePrint.Cylinders = CylindersTypes[0];
+        locoMotiveBluePrint.FrontWheels = FrontTypes[0];
 
-
-
-
-
-
+    }
     private void UpdateTrainArt(LocomotiveBluePrint bluePrint)
     {
         foreach (var part in locoMotiveParts)
@@ -30,9 +64,12 @@ public class LocoMotiveEditor : MonoBehaviour
         GameObject Cabin = Instantiate(locoMotivePrefab, locoMotiveParent);
         locoMotiveParts.Add(Cabin);
         Image c = Cabin.GetComponent<Image>();
-        c.sprite = bluePrint.Cabin.LocomotiveSprite;
+        c.sprite = bluePrint.Cabin.TypeVariants[BackWheels].LocomotiveSprite;
         c.preserveAspect = true;
         c.SetNativeSize();
+
+        HighlightButton CabinScript = Cabin.GetComponent<HighlightButton>();
+        CabinScript.initialise(ComponentPlace.Cabin);
 
         RectTransform cabinRect = Cabin.GetComponent<RectTransform>();
 
@@ -42,9 +79,12 @@ public class LocoMotiveEditor : MonoBehaviour
         locoMotiveParts.Add(Wheels);
 
         Image w = Wheels.GetComponent<Image>();
-        w.sprite = bluePrint.Wheels.LocomotiveSprite;
+        w.sprite = bluePrint.Wheels.TypeVariants[DrivingWheels].LocomotiveSprite;
         w.preserveAspect = true;
         w.SetNativeSize();
+
+        HighlightButton WheelScript = Wheels.GetComponent<HighlightButton>();
+        WheelScript.initialise(ComponentPlace.Wheels);
 
         RectTransform wheelsRect = Wheels.GetComponent<RectTransform>();
 
@@ -62,9 +102,12 @@ public class LocoMotiveEditor : MonoBehaviour
         locoMotiveParts.Add(TopEngine);
 
         Image te = TopEngine.GetComponent<Image>();
-        te.sprite = bluePrint.TopEngine.LocomotiveSprite;
+        te.sprite = bluePrint.TopEngine.TypeVariants[DrivingWheels].LocomotiveSprite;
         te.preserveAspect = true;
         te.SetNativeSize();
+
+        HighlightButton TopEngineScript = TopEngine.GetComponent<HighlightButton>();
+        TopEngineScript.initialise(ComponentPlace.TopEngine);
 
         RectTransform topEngineRect = TopEngine.GetComponent<RectTransform>();
 
@@ -78,9 +121,12 @@ public class LocoMotiveEditor : MonoBehaviour
         locoMotiveParts.Add(Cylinders);
 
         Image cly = Cylinders.GetComponent<Image>();
-        cly.sprite = bluePrint.Cylinders.LocomotiveSprite;
+        cly.sprite = bluePrint.Cylinders.TypeVariants[Cylinder].LocomotiveSprite;
         cly.preserveAspect = true;
         cly.SetNativeSize();
+
+        HighlightButton CylindersScript = Cylinders.GetComponent<HighlightButton>();
+        CylindersScript.initialise(ComponentPlace.Cylinders);
 
         RectTransform cylindersRect = Cylinders.GetComponent<RectTransform>();
 
@@ -92,9 +138,12 @@ public class LocoMotiveEditor : MonoBehaviour
         locoMotiveParts.Add(FrontWheels);
 
         Image fw = FrontWheels.GetComponent<Image>();
-        fw.sprite = bluePrint.FrontWheels.LocomotiveSprite;
+        fw.sprite = bluePrint.FrontWheels.TypeVariants[LeadingWheels].LocomotiveSprite;
         fw.preserveAspect = true;
         fw.SetNativeSize();
+
+        HighlightButton FrontWheelsScript = FrontWheels.GetComponent<HighlightButton>();
+        FrontWheelsScript.initialise(ComponentPlace.FrontWheels);
 
         RectTransform frontWheelsRect = FrontWheels.GetComponent<RectTransform>();
 
@@ -102,28 +151,107 @@ public class LocoMotiveEditor : MonoBehaviour
 
         frontWheelsRect.localPosition = new Vector3(frontWheelsPosX,wheelPosY,0);
     }
-    void Start()
+    public void NewComponentPlace(ComponentPlace place)
     {
+        SelectedComponent = place; 
+        SpawnUIElements();
+    }
+    private void SpawnUIElements()
+    {
+        foreach (var part in activeComponentsToSelect)
+        {
+            Destroy(part);
+        }
+        if (SelectedComponent == ComponentPlace.Cabin || SelectedComponent == ComponentPlace.Wheels || SelectedComponent == ComponentPlace.FrontWheels)
+        {
+            GameObject wheel = Instantiate(WheelsPrefab, SelectedParent);
+            activeComponentsToSelect.Add(wheel);
+        }
+        GameObject a = Instantiate(ComponentTypePrefab, SelectedParent);
+        GameObject b = Instantiate(ComponentTypePrefab, SelectParent);
+        GameObject c = Instantiate(ComponentTypePrefab, SelectParent);
+
+        activeComponentsToSelect.Add(a);
+        activeComponentsToSelect.Add(b);
+        activeComponentsToSelect.Add(c);
+    }
+    public void IncreaseWheel()
+    {
+        switch(SelectedComponent)
+        {
+            case ComponentPlace.Cabin:
+                if (BackWheels < 2)
+                {
+                    BackWheels++;
+                }break;
+            case ComponentPlace.Wheels:
+                if (DrivingWheels < 3)
+                {
+                    DrivingWheels++;
+                }break;
+            case ComponentPlace.FrontWheels :
+                if (LeadingWheels < 2)
+                {
+                    LeadingWheels++;
+                }break;
+
+            default: break;
+
+        }
+        UpdateTrainArt(locoMotiveBluePrint);
+    }
+    public void DecreaseWheel()
+    {
+        switch (SelectedComponent)
+        {
+            case ComponentPlace.Cabin:
+                if (BackWheels > 0)
+                {
+                    BackWheels--;
+                }
+                break;
+            case ComponentPlace.Wheels:
+                if (DrivingWheels > 0)
+                {
+                    DrivingWheels--;
+                }
+                break;
+            case ComponentPlace.FrontWheels:
+                if (LeadingWheels > 0)
+                {
+                    LeadingWheels--;
+                }
+                break;
+
+            default: break;
+
+        }
         UpdateTrainArt(locoMotiveBluePrint);
     }
 }
 
+
 [System.Serializable]
 public class  LocomotiveBluePrint
 {
-    public LocomotiveComponent Cabin;
-    public LocomotiveComponent Wheels;
-    public LocomotiveComponent TopEngine;
-    public LocomotiveComponent Cylinders;
-    public LocomotiveComponent FrontWheels;
+    public ComponentType Cabin;
+    public ComponentType Wheels;
+    public ComponentType TopEngine;
+    public ComponentType Cylinders;
+    public ComponentType FrontWheels;
 }
 [System.Serializable]
 public class LocomotiveComponent
 {
     public Sprite LocomotiveSprite;
-    public int LocomotiveComponentID;
-    public int amountOfWheels;
-    public bool hasWheels;
+}
+public enum ComponentPlace
+{
+    Cabin,
+    Wheels,
+    TopEngine,
+    Cylinders,
+    FrontWheels
 }
 
 

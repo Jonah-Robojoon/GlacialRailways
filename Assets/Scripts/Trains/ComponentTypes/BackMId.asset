@@ -1,0 +1,18 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cdf34bd505021344293bd58655f84f99, type: 3}
+  m_Name: BackMId
+  m_EditorClassIdentifier: Assembly-CSharp::ComponentType
+  ComponentTypeID: 1
+  TypeVariants:
+  - LocomotiveSprite: {fileID: 344108634648170717, guid: 5cc4797f8068fff49a657e205e1fa41e, type: 3}
+  - LocomotiveSprite: {fileID: 382527356773397767, guid: e237e003ded8f8646bb55abfbd04d013, type: 3}
