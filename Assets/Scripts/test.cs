@@ -1,21 +1,15 @@
 using UnityEngine;
+using UnityEngine.Tilemaps;
 
 public class test : MonoBehaviour
 {
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
+    public Tilemap tilemap;
+    public TileBase grassTile;
+
     void Start()
     {
-        int start = 7;
-        int end = 3;
+        Vector3Int position = new Vector3Int(5, 3, 0);
 
-        for (int i = start; ; i = (i + 1) % 10)
-        {
-            Debug.Log(i);
-
-            if (i == end)
-                break;
-        }
+        tilemap.SetTile(position, grassTile);
     }
-
-
 }
