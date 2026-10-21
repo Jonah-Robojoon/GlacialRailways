@@ -57,7 +57,7 @@ public class ItemButton : MonoBehaviour
         if (!AllowChanged) return;
         Debug.Log("Toggle: " + toggle);
 
-        ResourceAmount newResource = new ResourceAmount() {amount = resourceAmount.amount, resource = resourceAmount.resource} ;
+        ResourceAmount newResource = new ResourceAmount() { amount = resourceAmount.amount, resource = resourceAmount.resource };
         RouteUIManager.instance.UpdateItem(resourceAmount, newResource, toggle, true);
     }
 
@@ -70,7 +70,7 @@ public class ItemButton : MonoBehaviour
 
         RouteUIManager.instance.UpdateItem(resourceAmount, newResource, Toggle.isOn, false);
     }
-    
+
     public void UpdateType()
     {
         if (!AllowChanged) return;

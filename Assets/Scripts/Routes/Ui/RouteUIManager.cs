@@ -11,7 +11,9 @@ public class RouteUIManager : MonoBehaviour
     [SerializeField] private GameObject routeButtonPrefab;
     [SerializeField] private GameObject stationButtonPrefab;
     [SerializeField] private GameObject itemButtonPrefab;
+    [SerializeField] private GameObject TrainSelectPrefab;
 
+    [SerializeField] private Transform trainContainer;
     [SerializeField] private Transform routeContainer;
     [SerializeField] private GameObject stationContainer;
     [SerializeField] private GameObject itemContainer;
@@ -19,7 +21,11 @@ public class RouteUIManager : MonoBehaviour
     [SerializeField] private GameObject routeBuilderUI;
     [SerializeField] private GameObject routePlannerUI;
 
-    //[SerializeField] private ResourceScript startitem;
+    [SerializeField] private ResourceScript startitem;
+
+    public List<Locomotive> locomotives = new List<Locomotive>();
+
+    public Locomotive SelectedLocomotive;
 
     public int currentSelectedRouteID;
     public int currentSelectedStationIndex;
@@ -164,6 +170,10 @@ public class RouteUIManager : MonoBehaviour
         SlelectRoute(currentSelectedRouteID);
     }
 
+
+
+
+    //For the selected station instates the Button for the items to take and give
     public void UpdateItemContainer()
     {
         Debug.Log("Updating item container for station " + currentSelectedStationIndex + " in route " + currentSelectedRouteID);
@@ -244,7 +254,7 @@ public class RouteUIManager : MonoBehaviour
 
         currentSelectedGiveStationIndex = currentSelectedStationIndex;
         if (currentSelectedStationIndex == 0 && currentEdditedRouteData.SubRoutes.Count > 1) { currentSelectedGiveStationIndex = currentEdditedRouteData.SubRoutes.Count - 1; }
-        else {  currentSelectedGiveStationIndex = currentSelectedStationIndex - 1; }
+        else { currentSelectedGiveStationIndex = currentSelectedStationIndex - 1; }
 
         if (currentEdditedRouteData.SubRoutes.Count == 1) { currentSelectedGiveStationIndex = currentSelectedStationIndex; }
 
