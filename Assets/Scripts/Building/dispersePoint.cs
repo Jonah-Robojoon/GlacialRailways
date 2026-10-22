@@ -57,7 +57,7 @@ public class DispersePoint : MonoBehaviour
         {
             if (storage.TryGetComponent<StationProcesser>(out StationProcesser stationprocesser))
             {
-                foreach (ResourceScript item in stationprocesser.GetOutputs())
+                foreach (ResourceScript item in stationprocesser.GetInputs())
                 {
                     if (!totalTakeItems.Contains(item))
                     {
@@ -65,7 +65,7 @@ public class DispersePoint : MonoBehaviour
                     }
                 }
 
-                foreach (ResourceScript item in stationprocesser.GetInputs())
+                foreach (ResourceScript item in stationprocesser.GetOutputs())
                 {
                     if (!totalGiveItems.Contains(item))
                     {
