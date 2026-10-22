@@ -135,7 +135,7 @@ SpriteRenderer:
   m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: 0
   m_SortingLayer: 0
-  m_SortingOrder: 6
+  m_SortingOrder: 1
   m_MaskInteraction: 0
   m_Sprite: {fileID: 21300000, guid: a8222c8036e5fdd4087895ec6f641ac4, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
@@ -176,9 +176,12 @@ MonoBehaviour:
   m_EditorClassIdentifier: '::'
   sellingMultiplierIfResourcesNeeded: 1
   lowestSellingMultiplier: 0.5
-  amountToStoreMultiplier: 50
+  amountToStoreMultiplier: 10
+  amountToSeeStorageMultiplier: 5
+  amountNeededToUpgradeMultiplier: 2
   demandDecreaseRateDivide: 2
   addOre: 0
+  addPlates: 0
   myCurve:
     serializedVersion: 2
     m_Curve:
@@ -212,7 +215,10 @@ MonoBehaviour:
     m_PreInfinity: 2
     m_PostInfinity: 2
     m_RotationOrder: 4
+  percentageToNextLevel: 0
+  currentLevel: 1
   SELLRESOURCETEST: {fileID: 11400000, guid: f84b01b3a10150342b156388c6989b2f, type: 2}
+  SELLRESOURCETEST2: {fileID: 11400000, guid: f92f1b64a9699234380440c4c5f87668, type: 2}
   timer: 2
 --- !u!114 &-8377275605844779706
 MonoBehaviour:
@@ -241,27 +247,27 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 204cd733adc221b42b181427ed080389, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CityBuilder
+  city: {fileID: -5371158524771470940}
   wantedCityTileAmount: 5
   cityLevel: 1
-  levelPercentage: 0
   spawnBuilding: 0
   spawnRoad: 0
   timer: 0.5
   roadManager: {fileID: 0}
   buildingsManager: {fileID: -4304531525847915936}
   tierDataList:
-  - tier1TileAmount: 0
+  - tier1TileAmount: 5
+    tier2TileAmount: 0
+    tier3TileAmount: 0
+  - tier1TileAmount: 20
     tier2TileAmount: 0
     tier3TileAmount: 0
   - tier1TileAmount: 50
     tier2TileAmount: 0
-    tier3TileAmount: 0
-  - tier1TileAmount: 50
-    tier2TileAmount: 25
     tier3TileAmount: 0
   - tier1TileAmount: 100
-    tier2TileAmount: 30
-    tier3TileAmount: 10
+    tier2TileAmount: 0
+    tier3TileAmount: 0
   maxDistrictTileAmount: 5
   showDistrictId: 0
   cityTilePositions: []
@@ -304,7 +310,7 @@ MonoBehaviour:
   - {fileID: 0}
   tilemap: {fileID: 0}
   ruleTiles:
-  - {fileID: 11400000, guid: 322d31bcc52bec54ca1f4c4d7f960664, type: 2}
+  - {fileID: 11400000, guid: d7e3f4fb02131ab41bc0c5d0f90b7910, type: 2}
   - {fileID: 11400000, guid: d7e3f4fb02131ab41bc0c5d0f90b7910, type: 2}
 --- !u!1 &6307448838101750542
 GameObject:

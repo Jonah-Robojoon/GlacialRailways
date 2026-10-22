@@ -25,6 +25,7 @@ public class TileData
         gridY = _gridY;
         cellPosition = _cellPos;
         occupied = _occupied;
+        
     }
 
     public int fCost
