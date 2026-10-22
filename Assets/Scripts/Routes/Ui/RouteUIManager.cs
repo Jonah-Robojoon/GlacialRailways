@@ -13,6 +13,8 @@ public class RouteUIManager : MonoBehaviour
     [SerializeField] private GameObject itemButtonPrefab;
     [SerializeField] private GameObject TrainSelectPrefab;
 
+    [SerializeField] private GameObject TrainSelectWindow;
+
     [SerializeField] private Transform trainContainer;
     [SerializeField] private Transform routeContainer;
     [SerializeField] private GameObject stationContainer;
@@ -23,7 +25,9 @@ public class RouteUIManager : MonoBehaviour
 
     [SerializeField] private ResourceScript startitem;
 
-    public List<Locomotive> locomotives = new List<Locomotive>();
+    public List<Locomotive> Trains = new List<Locomotive>();
+
+    private List<GameObject> TrainSelectObjects = new List<GameObject>();
 
     public Locomotive SelectedLocomotive;
 
@@ -52,6 +56,30 @@ public class RouteUIManager : MonoBehaviour
             Destroy(gameObject);
         }
     }
+    public void SpawnTrainSelect()
+    {
+        foreach (GameObject a in TrainSelectObjects)
+        {
+            Destroy(a);
+        }
+        TrainSelectWindow.SetActive(true);
+        {
+            foreach (Locomotive Train in Trains)
+            {
+                GameObject t = Instantiate(TrainSelectPrefab, trainContainer);
+                TrainSelect select = t.GetComponent<TrainSelect>();
+                select.Instantiate(Train);
+                TrainSelectObjects.Add(t);
+            }
+        }
+    }
+    public void CloseTrainSelect()
+    {
+        TrainSelectWindow.SetActive(false);
+    }
+
+
+
 
     public void DisableUI()
     {
