@@ -19,9 +19,6 @@ public class StationButton : MonoBehaviour
     {
         stationName = name;
 
-        Debug.LogWarning($"Station Name: {stationName}, Bottom: {Bottom}");
-
-
         //float ChildHeight = 100;
 
         RectTransform rect = transform.GetComponent<RectTransform>();
@@ -40,7 +37,6 @@ public class StationButton : MonoBehaviour
 
     public void ButtonPressed()
     {
-        Debug.LogWarning($"Station Button Pressed: {stationName}, OrderID: {orderID}");
         RouteUIManager.instance.SelectStation(orderID);
     }
 

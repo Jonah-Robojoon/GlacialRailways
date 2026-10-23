@@ -52,9 +52,10 @@ public class ItemButton : MonoBehaviour
         if (!AllowChanged) return;
 
         ResourceAmount newResource = new ResourceAmount() { amount = resourceAmount.amount, resource = resourceAmount.resource };
+
         newResource.amount = amount == "" ? 0 : int.Parse(amount);
 
-        RouteUIManager.instance.UpdateItem(resourceAmount, newResource, Import, false);
+        RouteUIManager.instance.UpdateItem(resourceAmount, newResource, Import);
     }
 
     public void UpdateType()
@@ -63,6 +64,6 @@ public class ItemButton : MonoBehaviour
         ResourceAmount newResource = new ResourceAmount() { amount = resourceAmount.amount, resource = resourceAmount.resource };
         newResource.resource = ResourceManager.Instance.GetResourceByName(Dropdown.options[Dropdown.value].text);
         Debug.Log("Selected resource: " + newResource.resource.name);
-        RouteUIManager.instance.UpdateItem(resourceAmount, newResource, Import, false);
+        RouteUIManager.instance.UpdateItem(resourceAmount, newResource, Import);
     }
 }

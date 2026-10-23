@@ -270,25 +270,16 @@ public class RouteUIManager : MonoBehaviour
         List<ResourceScript> takeItems = dispersePoint.totalTakeItems;
         List<ResourceScript> giveItems = dispersePoint.totalGiveItems;
 
-       foreach (var item in takeItems)
-        {
-            Debug.LogWarning("Station " + currentSelectedStationIndex + " has item to take: " + item.resourceName);
-        }
-       foreach (var item in giveItems)
-            {
-            Debug.LogWarning("Station " + currentSelectedGiveStationIndex + " has item to give: " + item.resourceName);
-        }
-
         if (currentEdditedRouteData.SubRoutes[currentSelectedGiveStationIndex].resourceGive != null)
         {
             // Debug.Log("Updating item container for station " + currentSelectedGiveStationIndex + " with " + currentEdditedRouteData.SubRoutes[currentSelectedGiveStationIndex].resourceGive.Count + " items to give.");
             foreach (var itemGive in currentEdditedRouteData.SubRoutes[currentSelectedGiveStationIndex].resourceGive)
             {
-                GameObject newItemButton = Instantiate(itemButtonPrefab, ExportContainer.transform);
+                GameObject newItemButton = Instantiate(itemButtonPrefab, ImportContainer.transform);
 
                 newItemButton.GetComponent<ItemButton>().UpdateData(itemGive, true, giveItems);
                 newItemButton.GetComponent<ItemButton>().AllowChanged = true;
-                newItemButton.GetComponent<ItemButton>().Import = true;
+                newItemButton.GetComponent<ItemButton>().Import = false;
             }
         }
 
@@ -297,17 +288,17 @@ public class RouteUIManager : MonoBehaviour
             // Debug.Log("Updating item container for station " + currentSelectedStationIndex + " with " + currentEdditedRouteData.SubRoutes[currentSelectedStationIndex].resourceTake.Count + " items to take.");
             foreach (var itemTake in currentEdditedRouteData.SubRoutes[currentSelectedStationIndex].resourceTake)
             {
-                GameObject newItemButton = Instantiate(itemButtonPrefab, ImportContainer.transform);
+                GameObject newItemButton = Instantiate(itemButtonPrefab, ExportContainer.transform);
 
                 newItemButton.GetComponent<ItemButton>().UpdateData(itemTake, false, takeItems);
                 newItemButton.GetComponent<ItemButton>().AllowChanged = true;
-                newItemButton.GetComponent<ItemButton>().Import = false;
+                newItemButton.GetComponent<ItemButton>().Import = true;
             }
         }
 
     }
 
-    public void ExportAddItem()
+    public void ImportAddItem()
     {
         SubRouteData subroute = currentEdditedRouteData.SubRoutes[currentSelectedGiveStationIndex];
 
@@ -316,6 +307,7 @@ public class RouteUIManager : MonoBehaviour
         ResourceScript startitem = dispersePoint.totalGiveItems.FirstOrDefault();
 
         ResourceAmount StartResource = new ResourceAmount
+
         {
             amount = 0,
             resource = startitem
@@ -326,13 +318,15 @@ public class RouteUIManager : MonoBehaviour
             subroute.resourceGive = new List<ResourceAmount>();
         }
 
-        subroute.resourceGive.Add(StartResource);
+
+
+        subroute.resourceGive.Add(StartResource); // reverse Import to Give because the perspective changes from station to train
 
         currentEdditedRouteData.SubRoutes[currentSelectedGiveStationIndex] = subroute;
 
         UpdateItemContainer();
     }
-    public void ImportAddItem()
+    public void ExportAddItem()
     {
         SubRouteData subroute = currentEdditedRouteData.SubRoutes[currentSelectedStationIndex];
 
@@ -351,7 +345,7 @@ public class RouteUIManager : MonoBehaviour
             subroute.resourceTake = new List<ResourceAmount>();
         }
 
-        subroute.resourceTake.Add(StartResource);
+        subroute.resourceTake.Add(StartResource);  // reverse Export to Take because the perspective changes from station to train
 
         currentEdditedRouteData.SubRoutes[currentSelectedStationIndex] = subroute;
 
@@ -382,21 +376,26 @@ public class RouteUIManager : MonoBehaviour
         TrainManager.instance.AddTrain(currentSelectedRouteID);
     }
 
-    public void UpdateItem(ResourceAmount resourceAmount, ResourceAmount newResourceAmount, bool give, bool changeGiveTake)
+    public void UpdateItem(ResourceAmount resourceAmount, ResourceAmount newResourceAmount, bool Import)
     {
+
         SubRouteData takeSubroute = currentEdditedRouteData.SubRoutes[currentSelectedStationIndex];
         SubRouteData giveSubroute = currentEdditedRouteData.SubRoutes[currentSelectedGiveStationIndex];
 
-            if (give)
-            {
-                giveSubroute.resourceGive.Remove(resourceAmount);
-                giveSubroute.resourceGive.Add(newResourceAmount);
-            }
-            else
-            {
-                takeSubroute.resourceTake.Remove(resourceAmount);
-                takeSubroute.resourceTake.Add(newResourceAmount);
-            }
+
+
+
+        if (Import == false)
+        {
+            giveSubroute.resourceGive.Remove(resourceAmount);
+            giveSubroute.resourceGive.Add(newResourceAmount);
+        }
+        else
+        {
+            takeSubroute.resourceTake.Remove(resourceAmount);
+            takeSubroute.resourceTake.Add(newResourceAmount);
+        }
+
 
 
         // APPLY
