@@ -1,13 +1,20 @@
 using System.Collections.Generic;
 using System.Net;
+using System.Runtime.CompilerServices;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.Rendering;
 
 public class TrackBuilder : MonoBehaviour
 {
     Vector3[] path;
 
     public bool Active = true;
+
+    private bool hasStartPoint = false;
+    private bool allowTrackBuilding = false;
+    private bool mousePressed = false;
+    private bool trackBuildingInProgress = false;
 
     [SerializeField] private float selectionRadius = 1f;
     [SerializeField] private GameObject arrowPrefab;
@@ -29,6 +36,9 @@ public class TrackBuilder : MonoBehaviour
     public static TrackBuilder instance;
 
     private float rotationOverride = 0f;
+
+    private bool hasEndSnapRotation = false;
+    private bool hasStartSnapRotation = false;
 
     void Awake()
     {
@@ -59,28 +69,65 @@ public class TrackBuilder : MonoBehaviour
         Vector2 MousePos = Camera.main.ScreenToWorldPoint(MouseScreenPos);
         debugMousePos = MousePos;
 
-        TryToSelectPoints(MousePos);
+
         if (selectedPoint.position != Vector2.zero && endSelecedPoint.position != Vector2.zero)
         {
-            BuildTrack(selectedPoint.position, selectedPoint.rotation, endSelecedPoint.position, endSelecedPoint.rotation, true, false);
+            BuildTrack(selectedPoint.position, selectedPoint.rotation, endSelecedPoint.position, endSelecedPoint.rotation, false);
         }
         else if (AllowedToBuild(selectedPoint.position, MousePos))
         {
-            BuildTrack(selectedPoint.position, selectedPoint.rotation, MousePos, 0f, false, false);
+            BuildTrack(selectedPoint.position, selectedPoint.rotation, MousePos, 0f, false);
         }
 
-        if (Mouse.current.rightButton.wasPressedThisFrame)
+
+        if (Mouse.current.leftButton.wasPressedThisFrame && hasStartPoint && allowTrackBuilding)
         {
+            mousePressed = true;
+        }
+
+        if (Mouse.current.leftButton.wasReleasedThisFrame && hasStartPoint && allowTrackBuilding)
+        {
+            trackBuildingInProgress = true;
+            mousePressed = false;
+            allowTrackBuilding = false;
             if (selectedPoint.position != Vector2.zero && endSelecedPoint.position != Vector2.zero)
             {
                 Debug.Log("end point is selected point");
-                MakeFinalPath(selectedPoint.position, selectedPoint.rotation, endSelecedPoint.position, endSelecedPoint.rotation, true, true);
+                MakeFinalPath(selectedPoint.position, selectedPoint.rotation, endSelecedPoint.position, endSelecedPoint.rotation, true);
             }
             else if (AllowedToBuild(selectedPoint.position, MousePos))
             {
                 Debug.Log("end point is mouse");
-                MakeFinalPath(selectedPoint.position, selectedPoint.rotation, MousePos, 0f, false, true);
+                MakeFinalPath(selectedPoint.position, selectedPoint.rotation, MousePos, 0f, true);
             }
+        }
+        
+        if (!mousePressed && !Mouse.current.leftButton.wasReleasedThisFrame && !trackBuildingInProgress)
+        {
+            TryToSelectPoints(MousePos);
+        }
+        else
+        {
+            float mouseEndPointDistance = Vector2.Distance(MousePos, endSelecedPoint.position);
+            if (mouseEndPointDistance >= 0.5f)
+            {
+                hasEndSnapRotation = true;
+                float angle = (GetAngleBetweenPoints(endSelecedPoint.position, MousePos) + 180) % 360f;
+                float snappedAngle = Mathf.Round(angle / 45f) * 45f;
+                endSelecedPoint.rotation = snappedAngle;
+            }
+        }
+
+        if (Mouse.current.leftButton.wasReleasedThisFrame && hasStartPoint)
+        {
+            allowTrackBuilding = true;
+        }
+
+        if (Mouse.current.rightButton.wasPressedThisFrame)
+        {
+            hasStartPoint = false;
+            allowTrackBuilding = false;
+            selectedPoint = new SelectedPoint { position = Vector2.zero, rotation = 0f };
         }
 
         //rotation
@@ -104,6 +151,7 @@ public class TrackBuilder : MonoBehaviour
             UpdatePathLine();
             if (makeFinalPath)
             {
+
                 makeFinalPath = false;
                 float angle = GetAngleBetweenPoints(selectedPoint.position, path[0]);
                 TrackData trackData = new TrackData { connections = new List<Vector2> { path[0] }, rotation = angle, position = selectedPoint.position };
@@ -156,8 +204,11 @@ public class TrackBuilder : MonoBehaviour
 
                 Debug.Log("connected: " + selectedPoint.position + " To " + slectedConnectedPoint + " and " + endSelecedPoint.position + " To " + endConnectedPoint);
 
-                selectedPoint = new SelectedPoint { position = endSelecedPoint.position, rotation = (endSelecedPoint.rotation + 180f) % 360 };
+                float LastAngle = GetAngleBetweenPoints(path[path.Length - 2], path[path.Length - 1]);
+                selectedPoint = new SelectedPoint { position = endSelecedPoint.position, rotation = LastAngle};
+                hasStartSnapRotation = true;
             }
+            trackBuildingInProgress = false;
         }
     }
 
@@ -190,7 +241,6 @@ public class TrackBuilder : MonoBehaviour
             
             direction = Quaternion.Euler(0, 0, endRotation) * Vector2.right;
             endConnectedPoint = closestPoint + (direction * -0.26f);
-            Debug.Log("end connected point: " + endConnectedPoint);
 
             if (GridManager.instance != null && GridManager.instance.grid != null)
             {
@@ -199,92 +249,35 @@ public class TrackBuilder : MonoBehaviour
             }
 
             Debug.Log("NEW end connected point: " + endConnectedPoint);
+            hasEndSnapRotation = true;
         }
         else
         {
             endPos =  GridManager.instance.grid.GetCellCenterWorld(GridManager.instance.grid.WorldToCell(mousePos));
-            endRotation = rotationOverride;
 
             endConnectedPoint = Vector2.zero;
+            hasEndSnapRotation = false;
         }
 
         endSelecedPoint = new SelectedPoint { position = endPos, rotation = endRotation };
         ShowArrow(closestPoint, endRotation);
-
-        if (Mouse.current.leftButton.wasPressedThisFrame)
+        
+        if (Mouse.current.leftButton.wasPressedThisFrame && !hasStartPoint)
         {
-            selectedPoint = new SelectedPoint { position = endPos, rotation = endRotation };
+            hasStartPoint = true;
+            hasStartSnapRotation = hasEndSnapRotation;
+            if (hasStartSnapRotation)
+            {
+                Vector2 directionVector = new Vector2(Mathf.Cos(endRotation * Mathf.Deg2Rad), Mathf.Sin(endRotation * Mathf.Deg2Rad)).normalized * 0.5f;
+                endPos = GridManager.instance.grid.GetCellCenterWorld(GridManager.instance.grid.WorldToCell(endPos - directionVector));
+                selectedPoint = new SelectedPoint { position = endPos, rotation = endRotation };
+            }
+            else
+            {
+                selectedPoint = new SelectedPoint { position = endPos, rotation = endRotation };
+            }
             slectedConnectedPoint = endConnectedPoint;
         }
-
-
-
-
-
-
-
-
-
-        //float closestPointTrackAngle = 0;
-        //Vector2 trackPoint;
-        //Vector2 closestPoint = GetClosestPointToMouse(mousePos, out closestPointTrackAngle, out trackPoint);
-        //TrackData trackData;
-        //StationData stationData;
-
-        //float closestPointAngle = 0f;
-
-        //if (StationManager.Instance.StationDataMap.TryGetValue(trackPoint, out stationData))
-        //{
-        //    closestPointAngle = GetEndRotationBasedOnMouseCurser(stationData.position, stationData.angle, mousePos);
-        //}   
-        //else if (TrackManager.Instance.TrackDataMap.TryGetValue(trackPoint, out trackData))
-        //{
-        //    closestPointAngle = closestPointTrackAngle;
-        //}
-
-        //Vector2 endPos = Vector2.zero;
-        //if (closestPoint != Vector2.zero)
-        //{
-        //    Vector2 direction = Quaternion.Euler(0, 0, closestPointAngle) * Vector2.right;
-        //    if (!StationManager.Instance.StationDataMap.TryGetValue(trackPoint, out stationData))
-        //    {
-        //        endPos = closestPoint + (direction * 0.26f);
-        //        Debug.Log("is a track! with old pos: " + closestPoint + "  and new pos: " + endPos);
-        //    }
-        //    else
-        //    {
-        //        Debug.Log("is a station!");
-        //        endPos = closestPoint;
-        //    }
-
-        //    // Snap to grid center
-        //    if (GridManager.instance != null && GridManager.instance.grid != null)
-        //    {
-        //        Vector3Int cellPosition = GridManager.instance.grid.WorldToCell(endPos);
-        //        endPos = GridManager.instance.grid.GetCellCenterWorld(cellPosition);
-        //    }
-        //}
-
-        //endSelecedPoint = new SelectedPoint { position = endPos, rotation = closestPointAngle };
-        //float endRotation = GetEndRotationBasedOnMouseCurser(endSelecedPoint.position, endSelecedPoint.rotation, mousePos);
-        //ShowArrow(closestPoint, closestPointAngle);
-
-        //if (Mouse.current.leftButton.wasPressedThisFrame)
-        //{
-        //    closestPoint = GetClosestPointToMouse(mousePos, out closestPointTrackAngle, out trackPoint);
-
-        //    if (StationManager.Instance.StationDataMap.TryGetValue(trackPoint, out stationData))
-        //    {
-        //        closestPointAngle = GetEndRotationBasedOnMouseCurser(stationData.position, stationData.angle, mousePos);
-        //    }
-        //    else if (TrackManager.Instance.TrackDataMap.TryGetValue(trackPoint, out trackData))
-        //    {
-        //        closestPointAngle = closestPointTrackAngle;
-        //    }
-
-        //    float startRotation = GetEndRotationBasedOnMouseCurser(endSelecedPoint.position, endSelecedPoint.rotation, mousePos);
-        //    selectedPoint = new SelectedPoint { position = endPos, rotation = closestPointAngle };
-        //}
     }
 
     private float GetEndRotationBasedOnMouseCurser(Vector2 startPos, float rotation, Vector2 mousePos)
@@ -306,30 +299,27 @@ public class TrackBuilder : MonoBehaviour
         }
     }
 
-    private void BuildTrack(Vector2 beginPoint, float beginrotation, Vector2 endPoint, float endrotation, bool hasRotation, bool forceBuild)
+    private void BuildTrack(Vector2 beginPoint, float beginrotation, Vector2 endPoint, float endrotation, bool forceBuild)
     {
+        Debug.Log("Building track from: " + beginPoint + "  to: " + endPoint + "  with beginrotation: " + beginrotation + "  and endrotation: " + endrotation + " has start snap rotation: " + hasStartSnapRotation + " and end snap rotation: " + hasEndSnapRotation);
         if (endPoint != oldEndPoint || endrotation != oldEnRotation || forceBuild)
         {
-            if (hasRotation)
+
+            oldEndPoint = endPoint;
+            oldEnRotation = endrotation;
+            ResetPathFindingGridNodes();
+
+            if (!hasStartSnapRotation)
             {
-                //Debug.Log("Requesting path with rotation constraints || from: " + beginPoint + "  to: " + endPoint + "  with beginrotation: " + beginrotation + "  and endrotation: " + endrotation);
-                oldEndPoint = endPoint;
-                oldEnRotation = endrotation;
-
-
-
-                ResetPathFindingGridNodes();
+                float AngleToMouse = GetAngleBetweenPoints(beginPoint, endPoint);
+                // snap angle to 45 degree increments
+                beginrotation = Mathf.Round(AngleToMouse / 45f) * 45f;
+            }
+            if (hasEndSnapRotation)
+            {
                 DisablePathfindingGridNodesAtInvalidAngle(endPoint, endrotation);
-
-                PathRequestManager.RequestPath(beginPoint, beginrotation, endPoint, endrotation, OnPathFound);
             }
-            else
-            {
-                oldEndPoint = endPoint;
-                oldEnRotation = endrotation;
-                ResetPathFindingGridNodes();
-                PathRequestManager.RequestPath(beginPoint, beginrotation, endPoint, endrotation, OnPathFound);
-            }
+            PathRequestManager.RequestPath(beginPoint, beginrotation, endPoint, endrotation, OnPathFound);
         }
     }
 
@@ -582,10 +572,10 @@ public class TrackBuilder : MonoBehaviour
         return Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg;
     }
 
-    private void MakeFinalPath(Vector2 beginPoint, float beginrotation, Vector2 endPoint, float endrotation, bool hasRotation, bool forceBuild)
+    private void MakeFinalPath(Vector2 beginPoint, float beginrotation, Vector2 endPoint, float endrotation, bool forceBuild)
     {
         makeFinalPath = true;
-        BuildTrack(beginPoint, beginrotation, endPoint, endrotation, hasRotation, forceBuild);
+        BuildTrack(beginPoint, beginrotation, endPoint, endrotation, forceBuild);
     }
 
     private void ShowArrow(Vector2 beginPoint, float direction)
@@ -606,21 +596,6 @@ public class TrackBuilder : MonoBehaviour
         Vector3 placementPoint = beginPoint;
 
         arrowPrefab.transform.position = placementPoint;
-
-        //LineRenderer LineRenderer = LineRendererGameObject.GetComponent<LineRenderer>();
-
-        //Vector2 directionVector = new Vector2(Mathf.Cos(direction * Mathf.Deg2Rad), Mathf.Sin(direction * Mathf.Deg2Rad)).normalized;
-
-        //Vector2 perpendicularDirection = new Vector2(-directionVector.y, directionVector.x).normalized;
-
-        //Vector3[] linePositions = new Vector3[4];
-        //linePositions[0] = beginPoint - (perpendicularDirection * 0.5f);
-        //linePositions[1] = beginPoint + (perpendicularDirection * 0.5f);
-        //linePositions[2] = beginPoint;
-        //linePositions[3] = beginPoint + (directionVector * 1f);
-
-        //LineRenderer.positionCount = linePositions.Length;
-        //LineRenderer.SetPositions(linePositions);
     }
 
     private bool AllowedToBuild(Vector2 beginPoint, Vector2 endPoint)

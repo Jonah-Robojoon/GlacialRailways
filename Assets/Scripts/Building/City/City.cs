@@ -104,6 +104,7 @@ public class City : MonoBehaviour
             if (resourcePoints.ContainsKey(kvp.Key)) {}
             else { resourcePoints.Add(kvp.Key, new ResourceAmount { resource = kvp.Key, amount = 0 }); }
         }
+        Debug.Log($"Set request items for level {level + 1}. Request items: {string.Join(", ", requestItems.Keys)}");
     }
 
     private void Update()
@@ -121,6 +122,7 @@ public class City : MonoBehaviour
         }
         if (setRequestItems)
         {
+            setRequestItems = false;
             SetRequestItems(currentLevel);
         }
 
@@ -160,8 +162,9 @@ public class City : MonoBehaviour
                     if (amountLeftInStorage <= 0) continue;
             
                     int removedAmount = Mathf.Min(requestItems[resourceAmount.resource].amountRemovePerTick, amountLeftInStorage);
-            
-                    ResourceAmount amount = new ResourceAmount
+                Debug.Log($"Attempting to remove {removedAmount}. Amount per tick: {requestItems[resourceAmount.resource].amountRemovePerTick} Current amount: {amountLeftInStorage}");
+
+                ResourceAmount amount = new ResourceAmount
                     {
                         resource = resourceAmount.resource,
                         amount = resourceAmount.amount - removedAmount
