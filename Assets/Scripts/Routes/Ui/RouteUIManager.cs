@@ -44,6 +44,8 @@ public class RouteUIManager : MonoBehaviour
     public int currentSelectedStationIndex;
     private int currentSelectedGiveStationIndex;
 
+    private float StorageUsed;
+
     public static RouteUIManager instance;
 
     private RouteData currentEdditedRouteData;
@@ -124,6 +126,21 @@ public class RouteUIManager : MonoBehaviour
         currentEdditedRouteData.SubRoutes.Add(subRouteData);
         UpdateStationContainer();
     }
+    private void CalculateUsedStorage()
+    {
+
+
+
+
+    }
+
+
+
+
+
+
+
+
 
     public void RemoveStation(int targetOrderID)
     {
