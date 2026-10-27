@@ -7,6 +7,7 @@ using UnityEditorInternal.Profiling.Memory.Experimental;
 using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
+using NUnit.Framework.Constraints;
 
 public class RouteUIManager : MonoBehaviour
 {
@@ -38,7 +39,14 @@ public class RouteUIManager : MonoBehaviour
     [SerializeField] private TextMeshProUGUI StorageCapacityText;
     [SerializeField] private TextMeshProUGUI TrainCountText;
 
+    [SerializeField] private List<GameObject> Stage1;
+    [SerializeField] private List<GameObject> Stage2;
 
+    [SerializeField]private GameObject Stage1Button;
+    [SerializeField] private GameObject Stage2Button;
+
+    private bool isStage1Active = false;
+    private bool isStage2Active = false;
 
     [SerializeField] private Slider StorageUsedSlider;
 
@@ -100,13 +108,21 @@ public class RouteUIManager : MonoBehaviour
     {
         TrainSelectWindow.SetActive(false);
     }
+    void Start()
+    {
+        ActivateStages();
+    }
 
     private void UpdateUIContent()
     {
-        StorageUsedText.text = currentUsedStorage.ToString();
+        if (isStage2Active == false)
+        {
+            return;
+        }
 
-        ////Station station = StationManager.Instance.Stations[currentEdditedRouteData.SubRoutes[currentSelectedStationIndex].startStation];
-        ////StationName.text = station.name;
+        StorageUsedText.text = currentUsedStorage.ToString();
+        Station station = StationManager.Instance.Stations[currentEdditedRouteData.SubRoutes[currentSelectedStationIndex].startStation];
+        StationName.text = station.name;
 
         if (currentEdditedRouteData.SubRoutes != null)
         {
@@ -117,9 +133,48 @@ public class RouteUIManager : MonoBehaviour
         // change later
         StorageUsedSlider.value = 0.2f;
     }
+    private void ActivateStages()
+    {
+        if (isStage1Active == false)
+        {
+            foreach (GameObject stage in Stage1)
+            {
+                stage.SetActive(false);
+            }
+            Stage1Button.SetActive(false);
+        }
+        if (isStage2Active == false)
+        {
+            foreach (GameObject stage in Stage2)
+            {
+                stage.SetActive(false);
+            }
+            Stage2Button.SetActive(false);
+        }
+        if (isStage1Active == true)
+        {
+            foreach (GameObject stage in Stage1)
+            {
+                stage.SetActive(true);
+            }
+            Stage1Button.SetActive(true);
+        }
+        if (isStage2Active == true)
+        {
+            foreach (GameObject stage in Stage2)
+            {
+                stage.SetActive(true);
+            }
+            Stage1Button.SetActive(false);
+            Stage2Button.SetActive(true);
+        }
+    }
+
+
     public void DisableUI()
     {
         routePlannerUI.gameObject.SetActive(false);
+        MainUI.instance.EnableMainUI();
     }
     public void EnableUI()
     {
@@ -130,7 +185,7 @@ public class RouteUIManager : MonoBehaviour
         int routeID = RouteManager.instance.AddRoute();
 
         GameObject newRouteButton = Instantiate(routeButtonPrefab, routeContainer);
-        newRouteButton.transform.SetAsFirstSibling();
+        //newRouteButton.transform.SetAsLastSibling();
         newRouteButton.GetComponent<RouteButton>().UpdateData(routeID);
 
         currentSelectedRouteID = routeID;
@@ -149,7 +204,17 @@ public class RouteUIManager : MonoBehaviour
     {
         SubRouteData subRouteData = RouteManager.instance.AddStationToRoute(currentRouteID, selectedStation, exitAngle);
         currentEdditedRouteData.SubRoutes.Add(subRouteData);
+        if (currentEdditedRouteData.SubRoutes != null)
+        {
+            if (currentEdditedRouteData.SubRoutes.Count > 0)
+            {
+                Debug.LogWarning("Stage 2 is now active because there are subroutes.");
+                isStage2Active = true;
+            }
+        }
+        ActivateStages();
         UpdateStationContainer();
+        UpdateUIContent();
     }
 
 
@@ -245,7 +310,19 @@ public class RouteUIManager : MonoBehaviour
     public void RemoveStation(int targetOrderID)
     {
         currentEdditedRouteData.SubRoutes.RemoveAt(targetOrderID);
+
+        if (currentEdditedRouteData.SubRoutes != null)
+        {
+            Debug.LogWarning("Checking if Stage 2 should be active after removing a station.");
+            if (currentEdditedRouteData.SubRoutes.Count > 0)
+            {
+                Debug.LogWarning("Stage 2 is now active because there are still subroutes after removal.");
+                isStage2Active = true;
+            }
+        }
+        ActivateStages();
         UpdateStationContainer();
+        UpdateUIContent();
     }
 
     public void StopStationsAdding()
@@ -258,7 +335,12 @@ public class RouteUIManager : MonoBehaviour
 
     public void SlelectRoute(int routeID)
     {
-        UpdateUIContent();
+        isStage2Active = false;
+
+
+        isStage1Active = true;
+
+        ActivateStages();
         currentSelectedRouteID = routeID;
 
         // put RouteManager.instance.routes[currentSelectedRouteID]; in currentEdditedRouteData NOT AS SHALLOW COPY
@@ -353,6 +435,15 @@ public class RouteUIManager : MonoBehaviour
 
             orderID++;
         }
+        if (currentEdditedRouteData.SubRoutes != null)
+        {
+            if (currentEdditedRouteData.SubRoutes.Count > 0)
+            {
+
+                isStage2Active = true;
+            }
+        }
+        ActivateStages();
     }
 
     public void DiscardChanges()
@@ -366,7 +457,10 @@ public class RouteUIManager : MonoBehaviour
     //For the selected station instates the Button for the items to take and give
     public void UpdateItemContainer()
     {
-        Debug.Log("Updating item container for station " + currentSelectedStationIndex + " in route " + currentSelectedRouteID);
+        if (isStage2Active == false)
+        {
+            return;
+        }
         //clear item container
         foreach (Transform child in ExportContainer.transform)
         {
