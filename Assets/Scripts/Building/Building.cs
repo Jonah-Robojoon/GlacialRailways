@@ -129,7 +129,7 @@ public class Building : MonoBehaviour
                     Vector2 tilePos = GridManager.instance.grid.GetCellCenterWorld(GridManager.instance.grid.WorldToCell(tile));
                     if (TrackManager.Instance.TrackDataMap.TryGetValue(tilePos, out TrackData track))
                     {
-                        track.isStation = true;
+                        //track.isStation = true;
                         TrackManager.Instance.ChangeTrack(tilePos, track);
                     }
                 }

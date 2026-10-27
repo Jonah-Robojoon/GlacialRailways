@@ -5,6 +5,7 @@ using UnityEngine;
 public class PrefabTrainPointData : MonoBehaviour
 {
     public List<Transform> connections;
+    public int pointRotationNumber;
 
     private void OnDrawGizmos()
     {
