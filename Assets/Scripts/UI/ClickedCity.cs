@@ -1,3 +1,4 @@
+using Mono.Cecil;
 using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
@@ -30,7 +31,7 @@ public class ClickedCity : MonoBehaviour
         {
             if (oldStorageDisplay != null)
             {
-                //UpdateItemDisplays();
+                UpdateStorageDisplays();
             }
         }
     }
@@ -71,7 +72,6 @@ public class ClickedCity : MonoBehaviour
                 }
                 else
                 {
-                    Debug.Log("a");
                     foreach (ResourceScript resource in city.requestItems.Keys)
                     {
                         Debug.Log($"Resource: {resource.resourceName}, Amount: {city.requestItems[resource].amountPerMinute}");
@@ -109,45 +109,31 @@ public class ClickedCity : MonoBehaviour
         }
     }
 
-    private void UpdateItemDisplays()
+    private void UpdateStorageDisplays()
     {
-        Transform inputItems = oldStorageDisplay.transform.Find("Canvas/Input/InputItems");
-        Transform outputItems = oldStorageDisplay.transform.Find("Canvas/Input/OutputItems");
+        GameObject building = oldStorageDisplay.transform.parent.gameObject;
+        City city = building.GetComponent<City>();
+        StorageManager storageManager = building.GetComponent<StorageManager>();
 
-        StationProcesser stationProcesser = currentBuilding.GetComponent<StationProcesser>();
-
-        Transform progressBar = oldStorageDisplay.transform.Find("Canvas/Input/ProgressBar/Slider");
-        progressBar.GetComponent<Slider>().value = stationProcesser.timeSinceLastMine / stationProcesser.scriptableProcesser.baseProductionTime;
-
-        currentBuilding.GetComponent<StorageManager>().storage.GetAllResources().ForEach(resourceAmount =>
+        if (city == null)
         {
-            if (!stationProcesser.scriptableProcesser.extractor)
-            {
-                for (int i = 0; i < stationProcesser.scriptableProcesser.inputResources.Count; i++)
-                {
-                    ResourceAmount inputResource = stationProcesser.scriptableProcesser.inputResources[i];
-                    Transform inputItem = inputItems.GetChild(i);
-                    if (resourceAmount.resource == inputResource.resource)
-                    {
-                        inputItem.GetChild(0).GetComponent<TextMeshProUGUI>().text = resourceAmount.amount.ToString();
-                        break;
-                    }
-                }
-            }
+            Debug.Log("a");
+        }
+        if (storageManager == null)
+        {
+            Debug.Log("b");
+        }
 
-            for (int i = 0; i < stationProcesser.scriptableProcesser.outputResources.Count; i++)
+        for (int i = 0; i < inputResources.Count; i++)
+        {
+            GameObject itemDisplay = oldStorageDisplay.transform.Find("Canvas/Input/ProgressBars").GetChild(i).gameObject;
+            if (itemDisplay == null)
             {
-                ResourceAmount outputResource = stationProcesser.scriptableProcesser.outputResources[i];
-                Transform outputItem = outputItems.GetChild(i);
-                if (resourceAmount.resource == outputResource.resource)
-                {
-                    outputItem.GetChild(0).GetComponent<TextMeshProUGUI>().text = resourceAmount.amount.ToString();
-                    break;
-                }
+                Debug.Log("c");
             }
-        });
-
-        updateTrainMarkers();
+            itemDisplay.transform.GetChild(1).GetComponent<Slider>().value = storageManager.storage.GetResourceAmount(inputResources[i]) / (city.requestItems[inputResources[i]].amountPerMinute * city.amountToStoreMultiplier);
+        }
+        //updateTrainMarkers();
     }
 
     private void updateTrainMarkers()
