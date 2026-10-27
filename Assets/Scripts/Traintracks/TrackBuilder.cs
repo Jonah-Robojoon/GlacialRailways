@@ -123,8 +123,9 @@ public class TrackBuilder : MonoBehaviour
             allowTrackBuilding = true;
         }
 
-        if (Mouse.current.rightButton.wasPressedThisFrame)
+        if (Mouse.current.rightButton.wasPressedThisFrame && !trackBuildingInProgress)
         {
+            mousePressed = false;
             hasStartPoint = false;
             allowTrackBuilding = false;
             selectedPoint = new SelectedPoint { position = Vector2.zero, rotation = 0f };
@@ -152,14 +153,16 @@ public class TrackBuilder : MonoBehaviour
             if (makeFinalPath)
             {
 
+                Vector2 current = selectedPoint.position;
+                Vector2 to = newPath[0];
+
+                Vector2 dir = (current - to).normalized;
+                int connectionToPoint = GetDirectionNumber(dir);
+
                 makeFinalPath = false;
                 float angle = GetAngleBetweenPoints(selectedPoint.position, path[0]);
-                TrackData trackData = new TrackData { connections = new List<Vector2> { path[0] }, rotation = angle, position = selectedPoint.position };
-                if (StationManager.Instance.StationDataMap.ContainsKey(selectedPoint.position))
-                {
-                    trackData.isStation = true;
-                }
-                TrackCalculator.Instance.AddTrack(selectedPoint.position, trackData);
+                TrackData trackData = new TrackData { connectionPoints = new List<int> { connectionToPoint, (connectionToPoint + 4) % 8 }, position = selectedPoint.position };
+                TrackManager.Instance.AddTrackPiece(selectedPoint.position, trackData);
 
                 for (int i = 0; i < newPath.Length; i++)
                 {
@@ -174,42 +177,61 @@ public class TrackBuilder : MonoBehaviour
                         from = newPath[i - 1];
                     }
 
+                    current = newPath[i];
+
+                    dir = (current - from).normalized;
+                    int connectionFromPoint = GetDirectionNumber(dir);
 
                     if (i == newPath.Length - 1)
                     {
-                        Vector2 current = newPath[i];
-                        trackData = new TrackData { connections = new List<Vector2> { from}, rotation = angle, position = current };
-                        if (StationManager.Instance.StationDataMap.ContainsKey(current))
-                        {
-                            trackData.isStation = true;
-                        }
-                        TrackCalculator.Instance.AddTrack(current, trackData);
+                        trackData = new TrackData { connectionPoints = new List<int> { connectionFromPoint, (connectionFromPoint + 4) % 8 }, position = current };
+                        TrackManager.Instance.AddTrackPiece(current, trackData);
                     }
                     else
                     {
-                        Vector2 current = newPath[i];
-                        Vector2 to = newPath[i + 1];
+                        to = newPath[i + 1];
+                        dir = (current - to).normalized;
+                        connectionToPoint = GetDirectionNumber(dir);
+
                         angle = GetAngleBetweenPoints(current, to);
-                        trackData = new TrackData { connections = new List<Vector2> { from, to }, rotation = angle, position = current };
-                        if (StationManager.Instance.StationDataMap.ContainsKey(current))
-                        {
-                            trackData.isStation = true;
-                        }
-                        TrackCalculator.Instance.AddTrack(current, trackData);
+                        trackData = new TrackData { connectionPoints = new List<int> { connectionFromPoint, connectionToPoint}, position = current };
+                        TrackManager.Instance.AddTrackPiece(current, trackData);
                     }
                 }
 
-                TrackManager.Instance.ConnectTracks(slectedConnectedPoint, selectedPoint.position);
-                TrackManager.Instance.ConnectTracks(endConnectedPoint, endSelecedPoint.position);
-
                 Debug.Log("connected: " + selectedPoint.position + " To " + slectedConnectedPoint + " and " + endSelecedPoint.position + " To " + endConnectedPoint);
 
-                float LastAngle = GetAngleBetweenPoints(path[path.Length - 2], path[path.Length - 1]);
-                selectedPoint = new SelectedPoint { position = endSelecedPoint.position, rotation = LastAngle};
+                selectedPoint = new SelectedPoint { position = endSelecedPoint.position, rotation = angle };
                 hasStartSnapRotation = true;
             }
             trackBuildingInProgress = false;
         }
+        else
+        {
+            if (makeFinalPath)
+            {
+                makeFinalPath = false;
+                //hasStartSnapRotation = false;
+                trackBuildingInProgress = false;
+            }
+        }
+    }
+
+    int GetDirectionNumber(Vector2 dir)
+    {
+        int x = Mathf.RoundToInt(dir.x);
+        int y = Mathf.RoundToInt(dir.y);
+
+        if (x == 0 && y > 0) return 4;
+        if (x > 0 && y > 0) return 5;
+        if (x > 0 && y == 0) return 6;
+        if (x > 0 && y < 0) return 7;
+        if (x == 0 && y < 0) return 0;
+        if (x < 0 && y < 0) return 1;
+        if (x < 0 && y == 0) return 2;
+        if (x < 0 && y > 0) return 3;
+
+        return -1; // No direction
     }
 
     void UpdatePathLine()
@@ -301,7 +323,6 @@ public class TrackBuilder : MonoBehaviour
 
     private void BuildTrack(Vector2 beginPoint, float beginrotation, Vector2 endPoint, float endrotation, bool forceBuild)
     {
-        Debug.Log("Building track from: " + beginPoint + "  to: " + endPoint + "  with beginrotation: " + beginrotation + "  and endrotation: " + endrotation + " has start snap rotation: " + hasStartSnapRotation + " and end snap rotation: " + hasEndSnapRotation);
         if (endPoint != oldEndPoint || endrotation != oldEnRotation || forceBuild)
         {
 
@@ -508,63 +529,63 @@ public class TrackBuilder : MonoBehaviour
         return closestPlacementPoint;
     }
 
-    private Vector2 GetClosestPointToMouse(Vector2 mousePos, out float closestPointangle, out Vector2 trackPoint)
-    {
-        // get closest Track Point OR Station Point to mouse position
-        Vector2 closestTrackPoint = Vector2.zero;
-        Vector2 closestPoint = Vector2.zero;
-        float closestDistance = Mathf.Infinity;
-        float currentClosestPointangle = 0f;
-        trackPoint = mousePos;
+    //private Vector2 GetClosestPointToMouse(Vector2 mousePos, out float closestPointangle, out Vector2 trackPoint)
+    //{
+    //    // get closest Track Point OR Station Point to mouse position
+    //    Vector2 closestTrackPoint = Vector2.zero;
+    //    Vector2 closestPoint = Vector2.zero;
+    //    float closestDistance = Mathf.Infinity;
+    //    float currentClosestPointangle = 0f;
+    //    trackPoint = mousePos;
 
-        if (TrackManager.Instance.TrackDataMap.Count > 0)
-        {
-            foreach (Vector2 point in TrackManager.Instance.TrackDataMap.Keys)
-            {
-                float distance = Vector2.Distance(mousePos, point);
-                if (distance > selectionRadius) continue;
-                if (distance < closestDistance)
-                {
-                    closestDistance = distance;
-                    closestTrackPoint = point;
-                }
-            }
+    //    if (TrackManager.Instance.TrackDataMap.Count > 0)
+    //    {
+    //        foreach (Vector2 point in TrackManager.Instance.TrackDataMap.Keys)
+    //        {
+    //            float distance = Vector2.Distance(mousePos, point);
+    //            if (distance > selectionRadius) continue;
+    //            if (distance < closestDistance)
+    //            {
+    //                closestDistance = distance;
+    //                closestTrackPoint = point;
+    //            }
+    //        }
 
-            trackPoint = closestTrackPoint;
-            closestDistance = Mathf.Infinity;
+    //        trackPoint = closestTrackPoint;
+    //        closestDistance = Mathf.Infinity;
 
-            if (TrackManager.Instance.TrackDataMap.TryGetValue(closestTrackPoint, out TrackData track))
-            {
-                foreach(Vector2 point in track.connections)
-                {
-                    Vector2 middlePoint = (closestTrackPoint + point) / 2;
-                    float distance = Vector2.Distance(mousePos, middlePoint);
-                    if (distance < closestDistance)
-                    {
-                        closestDistance = distance;
-                        closestPoint = middlePoint;
+    //        if (TrackManager.Instance.TrackDataMap.TryGetValue(closestTrackPoint, out TrackData track))
+    //        {
+    //            foreach(Vector2 point in track.connections)
+    //            {
+    //                Vector2 middlePoint = (closestTrackPoint + point) / 2;
+    //                float distance = Vector2.Distance(mousePos, middlePoint);
+    //                if (distance < closestDistance)
+    //                {
+    //                    closestDistance = distance;
+    //                    closestPoint = middlePoint;
 
-                        currentClosestPointangle = GetAngleBetweenPoints(closestTrackPoint, point);
-                    }
-                }
-            }
-        }
-        if (StationManager.Instance.StationDataMap.Count > 0)
-        {
-            foreach (Vector2 point in StationManager.Instance.StationDataMap.Keys)
-            {
-                float distance = Vector2.Distance(mousePos, point);
-                if (distance > selectionRadius) continue;
-                if (distance < closestDistance)
-                {
-                    closestDistance = distance;
-                    closestPoint = point;
-                }
-            }
-        }
-        closestPointangle = (currentClosestPointangle + 180) % 360;
-        return closestPoint;
-    }
+    //                    currentClosestPointangle = GetAngleBetweenPoints(closestTrackPoint, point);
+    //                }
+    //            }
+    //        }
+    //    }
+    //    if (StationManager.Instance.StationDataMap.Count > 0)
+    //    {
+    //        foreach (Vector2 point in StationManager.Instance.StationDataMap.Keys)
+    //        {
+    //            float distance = Vector2.Distance(mousePos, point);
+    //            if (distance > selectionRadius) continue;
+    //            if (distance < closestDistance)
+    //            {
+    //                closestDistance = distance;
+    //                closestPoint = point;
+    //            }
+    //        }
+    //    }
+    //    closestPointangle = (currentClosestPointangle + 180) % 360;
+    //    return closestPoint;
+    //}
 
     private float GetAngleBetweenPoints(Vector2 from, Vector2 to)
     {

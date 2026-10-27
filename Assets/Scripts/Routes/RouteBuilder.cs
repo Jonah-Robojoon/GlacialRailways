@@ -74,15 +74,15 @@ public class RouteBuilder : MonoBehaviour
             closestDistance = Mathf.Infinity;
             Vector2 closestTrackPiece = Vector2.zero;
             TrackData stationTrack = TrackManager.Instance.TrackDataMap[closestStation.transform.position];
-            foreach (Vector2 track in stationTrack.connections)
-            {
-                float distance = Vector2.Distance(MousePos, track);
-                if (distance < closestDistance)
-                {
-                    closestDistance = distance;
-                    closestTrackPiece = track;
-                }
-            }
+            //foreach (Vector2 track in stationTrack.connections)
+            //{
+            //    float distance = Vector2.Distance(MousePos, track);
+            //    if (distance < closestDistance)
+            //    {
+            //        closestDistance = distance;
+            //        closestTrackPiece = track;
+            //    }
+            //}
 
             float angle = GetAngleBetweenPoints(closestStation.transform.position, MousePos);
             float stationAngle = GetAngleBetweenPoints(closestStation.transform.position, closestTrackPiece);

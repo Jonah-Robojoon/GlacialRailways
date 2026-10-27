@@ -236,96 +236,96 @@ public class RouteManager : MonoBehaviour
 
                 if (TrackManager.Instance.TrackDataMap.TryGetValue(current.Position, out TrackData currentData))
                 {
-                    // To replicate the original intent: bypass through nodes that are other stations
-                    if (currentData.isStation && current.Position != startPoint && current.Position != endPoint)
-                    {
-                        continue;
-                    }
+                    //// To replicate the original intent: bypass through nodes that are other stations
+                    //if (currentData.isStation && current.Position != startPoint && current.Position != endPoint)
+                    //{
+                    //    continue;
+                    //}
 
-                    if (currentData.connections != null)
-                    {
-                        foreach (Vector2 connection in currentData.connections)
-                        {
-                            Debug.Log("end angle: " + endAngle);
-                            Vector2 neighbor = connection;
+                    //if (currentData.connections != null)
+                    //{
+                    //    foreach (Vector2 connection in currentData.connections)
+                    //    {
+                    //        Debug.Log("end angle: " + endAngle);
+                    //        Vector2 neighbor = connection;
 
-                            var edge = (current.Position, neighbor);
-                            if (visitedEdges.Contains(edge))
-                                continue;
+                    //        var edge = (current.Position, neighbor);
+                    //        if (visitedEdges.Contains(edge))
+                    //            continue;
 
 
-                            // Calculate the absolute direction angle to the neighbor
-                            float nextAngle = Mathf.Atan2(neighbor.y - current.Position.y, neighbor.x - current.Position.x) * Mathf.Rad2Deg;
+                    //        // Calculate the absolute direction angle to the neighbor
+                    //        float nextAngle = Mathf.Atan2(neighbor.y - current.Position.y, neighbor.x - current.Position.x) * Mathf.Rad2Deg;
 
-                            if (neighbor == endPoint)
-                            {
-                                Debug.Log($"Reached end point {endPoint}. Using provided end angle {endAngle} for final turn evaluation.");
-                                nextAngle = endAngle;
-                            }
+                    //        if (neighbor == endPoint)
+                    //        {
+                    //            Debug.Log($"Reached end point {endPoint}. Using provided end angle {endAngle} for final turn evaluation.");
+                    //            nextAngle = endAngle;
+                    //        }
 
-                            // If we have an entering angle (meaning we aren't taking the very first move from the station)
-                            if (!float.IsNaN(current.EntryAngle))
-                            {
-                                float angleDiff = Mathf.Abs(Mathf.DeltaAngle(current.EntryAngle, nextAngle));
-                                Debug.Log($"Evaluating turn from {current.Position} to {neighbor}: current entry angle = {current.EntryAngle}, next angle = {nextAngle}, angle difference = {angleDiff}");
-                                if (angleDiff > maxTurnAngle)
-                                {
-                                    continue; // This turn is too sharp, skip this path route branch
-                                }
-                            }
+                    //        // If we have an entering angle (meaning we aren't taking the very first move from the station)
+                    //        if (!float.IsNaN(current.EntryAngle))
+                    //        {
+                    //            float angleDiff = Mathf.Abs(Mathf.DeltaAngle(current.EntryAngle, nextAngle));
+                    //            Debug.Log($"Evaluating turn from {current.Position} to {neighbor}: current entry angle = {current.EntryAngle}, next angle = {nextAngle}, angle difference = {angleDiff}");
+                    //            if (angleDiff > maxTurnAngle)
+                    //            {
+                    //                continue; // This turn is too sharp, skip this path route branch
+                    //            }
+                    //        }
 
-                            bool isPathValid;
-                            Vector2 exitPoint;
-                            List<Vector2> subPathPoints = CalculateSubPathInTile(startPoint, currentData, current.EntryPoint, neighbor, out isPathValid, out exitPoint);
+                    //        bool isPathValid;
+                    //        Vector2 exitPoint;
+                    //        List<Vector2> subPathPoints = CalculateSubPathInTile(startPoint, currentData, current.EntryPoint, neighbor, out isPathValid, out exitPoint);
 
                             
-                            if (!isPathValid)
-                            {
-                                Debug.LogWarning($"Sub-path from {current.Position} to {neighbor} is invalid. Skipping this path branch.");
-                                continue;
-                            }
+                    //        if (!isPathValid)
+                    //        {
+                    //            Debug.LogWarning($"Sub-path from {current.Position} to {neighbor} is invalid. Skipping this path branch.");
+                    //            continue;
+                    //        }
 
-                            Debug.Log($"Calculated sub-path within tile from {current.Position} to {neighbor}: {string.Join(" -> ", subPathPoints)}. Path valid: {isPathValid}, exit point: {exitPoint}");
+                    //        Debug.Log($"Calculated sub-path within tile from {current.Position} to {neighbor}: {string.Join(" -> ", subPathPoints)}. Path valid: {isPathValid}, exit point: {exitPoint}");
 
-                            PathNode Parent = new PathNode
-                            {
-                                Position = current.Position,
-                                EntryAngle = current.EntryAngle,
-                                Parent = current.Parent,
-                                subPathPoints = subPathPoints,
-                                subPathEntryPoint = current.subPathEntryPoint
-                            };
+                    //        PathNode Parent = new PathNode
+                    //        {
+                    //            Position = current.Position,
+                    //            EntryAngle = current.EntryAngle,
+                    //            Parent = current.Parent,
+                    //            subPathPoints = subPathPoints,
+                    //            subPathEntryPoint = current.subPathEntryPoint
+                    //        };
 
-                            if (current.Position == endPoint)
-                            {
-                                endNode = Parent;
-                                break;
-                            }
+                    //        if (current.Position == endPoint)
+                    //        {
+                    //            endNode = Parent;
+                    //            break;
+                    //        }
 
 
-                            visitedEdges.Add(edge);
+                    //        visitedEdges.Add(edge);
 
-                            PathNode neighborNode = new PathNode
-                            {
-                                Position = neighbor,
-                                EntryAngle = nextAngle, // Pass this move's angle down as the next requirement
-                                Parent = Parent,
+                    //        PathNode neighborNode = new PathNode
+                    //        {
+                    //            Position = neighbor,
+                    //            EntryAngle = nextAngle, // Pass this move's angle down as the next requirement
+                    //            Parent = Parent,
 
-                                EntryPoint = exitPoint
-                            };
+                    //            EntryPoint = exitPoint
+                    //        };
 
-                            queue.Enqueue(neighborNode);
-                        }
-                    }
-                    else
-                    {
-                        Debug.LogWarning($"Track point {current.Position} has no connection data.");
-                    }
+                    //        queue.Enqueue(neighborNode);
+                    //    }
+                    //}
+                    //else
+                    //{
+                    //    Debug.LogWarning($"Track point {current.Position} has no connection data.");
+                    //}
 
-                    if (current.Position == endPoint)
-                    {
-                        break;
-                    }
+                    //if (current.Position == endPoint)
+                    //{
+                    //    break;
+                    //}
                 }
             }
 
@@ -387,24 +387,24 @@ public class RouteManager : MonoBehaviour
                 if (TrackManager.Instance.TrackDataMap.TryGetValue(currentTileData.position, out TrackData currentData))
                 {
                     Vector2 closestPoint = Vector2.zero;
-                    float closestDistance = Mathf.Infinity;
-                    foreach (SubTrackData point in currentData.subTracks.Values)
-                    {
-                        float distance = Vector2.Distance(point.position, currentData.position);
-                        if (distance < closestDistance)
-                        {
-                            //check if the angle to the connected point is close enough the the angle we want
+                    //float closestDistance = Mathf.Infinity;
+                    //foreach (SubTrackData point in currentData.subTracks.Values)
+                    //{
+                    //    float distance = Vector2.Distance(point.position, currentData.position);
+                    //    if (distance < closestDistance)
+                    //    {
+                    //        //check if the angle to the connected point is close enough the the angle we want
 
-                            float angleToPoint = Mathf.Atan2(point.position.y - point.connections.FirstOrDefault().y, point.position.x - point.connections.FirstOrDefault().x) * Mathf.Rad2Deg;
-                            float angleDiff = Mathf.Abs(Mathf.DeltaAngle(nextAngle, angleToPoint));
-                            if (angleDiff < 20) continue;
+                    //        float angleToPoint = Mathf.Atan2(point.position.y - point.connections.FirstOrDefault().y, point.position.x - point.connections.FirstOrDefault().x) * Mathf.Rad2Deg;
+                    //        float angleDiff = Mathf.Abs(Mathf.DeltaAngle(nextAngle, angleToPoint));
+                    //        if (angleDiff < 20) continue;
 
 
-                            closestDistance = distance;
-                            closestPoint = point.position;
-                        }
-                    }
-                    startStationPoint = closestPoint;
+                    //        closestDistance = distance;
+                    //        closestPoint = point.position;
+                    //    }
+                    //}
+                    //startStationPoint = closestPoint;
                 }
 
                 Debug.Log($"Calculated start station point for tile at {currentTileData.position}: {startStationPoint} based on next angle {nextAngle} and forward vector {forward}");
@@ -452,49 +452,49 @@ public class RouteManager : MonoBehaviour
             {
                 PathNode current = queue.Dequeue();
 
-                foreach (SubTrackData subData in neighborTileData.subTracks.Values)
-                {
+                //foreach (SubTrackData subData in neighborTileData.subTracks.Values)
+                //{
 
-                    float distance = Vector2.Distance(current.Position, subData.position);
+                //    float distance = Vector2.Distance(current.Position, subData.position);
 
-                    if (distance < 0.01f)
-                    {
-                        endNode = current;
-                        goalPoint = subData.position;
-                        break;
-                    }
-                }
+                //    if (distance < 0.01f)
+                //    {
+                //        endNode = current;
+                //        goalPoint = subData.position;
+                //        break;
+                //    }
+                //}
 
-                if (currentTileData.subTracks.TryGetValue(current.Position, out SubTrackData currentData))
-                {
-                    latestNode = current;
+                //if (currentTileData.subTracks.TryGetValue(current.Position, out SubTrackData currentData))
+                //{
+                //    latestNode = current;
 
-                    if (currentData.connections != null)
-                    {
-                        foreach (Vector2 connection in currentData.connections)
-                        {
-                            Vector2 neighbor = connection;
+                //    if (currentData.connections != null)
+                //    {
+                //        foreach (Vector2 connection in currentData.connections)
+                //        {
+                //            Vector2 neighbor = connection;
 
-                            var edge = (current.Position, neighbor);
-                            if (visitedEdges.Contains(edge))
-                                continue;
+                //            var edge = (current.Position, neighbor);
+                //            if (visitedEdges.Contains(edge))
+                //                continue;
 
-                            visitedEdges.Add(edge);
+                //            visitedEdges.Add(edge);
 
-                            PathNode neighborNode = new PathNode
-                            {
-                                Position = neighbor,
-                                Parent = current
-                            };
+                //            PathNode neighborNode = new PathNode
+                //            {
+                //                Position = neighbor,
+                //                Parent = current
+                //            };
 
-                            queue.Enqueue(neighborNode);
-                        }
-                    }
-                    else
-                    {
-                        Debug.LogWarning($"Track point {current.Position} has no connection data.");
-                    }
-                }
+                //            queue.Enqueue(neighborNode);
+                //        }
+                //    }
+                //    else
+                //    {
+                //        Debug.LogWarning($"Track point {current.Position} has no connection data.");
+                //    }
+                //}
             }
 
             if (endNode != null || isEndStation)
