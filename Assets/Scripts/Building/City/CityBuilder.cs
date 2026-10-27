@@ -8,9 +8,9 @@ using UnityEngine;
 
 public class CityBuilder : MonoBehaviour
 {
+    [SerializeField] private City city;
     [SerializeField] private int wantedCityTileAmount = 0;
     [SerializeField] private int cityLevel = 1;
-    [SerializeField] private int levelPercentage = 0;
     [SerializeField] private bool spawnBuilding = false;
     [SerializeField] private bool spawnRoad = false;
 
@@ -83,11 +83,11 @@ public class CityBuilder : MonoBehaviour
         {
             TierData currentTierData = tierDataList[cityLevel - 1];
             TierData nextTierData = cityLevel < tierDataList.Count ? tierDataList[cityLevel] : currentTierData;
-            wantedCityTierTileAmount[0] = (int)Mathf.Lerp(currentTierData.tier1TileAmount, nextTierData.tier1TileAmount, levelPercentage / 100f) + cityTileTierMap[1].Count;
-            wantedCityTierTileAmount[1] = (int)Mathf.Lerp(currentTierData.tier2TileAmount, nextTierData.tier2TileAmount, levelPercentage / 100f) + cityTileTierMap[2].Count;
-            wantedCityTierTileAmount[2] = (int)Mathf.Lerp(currentTierData.tier3TileAmount, nextTierData.tier3TileAmount, levelPercentage / 100f);
+            wantedCityTierTileAmount[0] = (int)Mathf.Lerp(currentTierData.tier1TileAmount, nextTierData.tier1TileAmount, city.percentageToNextLevel / 100f) + cityTileTierMap[1].Count;
+            wantedCityTierTileAmount[1] = (int)Mathf.Lerp(currentTierData.tier2TileAmount, nextTierData.tier2TileAmount, city.percentageToNextLevel / 100f) + cityTileTierMap[2].Count;
+            wantedCityTierTileAmount[2] = (int)Mathf.Lerp(currentTierData.tier3TileAmount, nextTierData.tier3TileAmount, city.percentageToNextLevel / 100f);
 
-            Mathf.Lerp(wantedCityTierTileAmount[0], nextTierData.tier1TileAmount, levelPercentage / 100f);
+            Mathf.Lerp(wantedCityTierTileAmount[0], nextTierData.tier1TileAmount, city.percentageToNextLevel / 100f);
         }
 
 

@@ -129,7 +129,7 @@ ScriptedImporter:
   animatedSpriteImportData:
   - name: CitySlumTiles
     originalName: 
-    pivot: {x: 1.0403227, y: -1.8863637}
+    pivot: {x: 1.0078125, y: -1.54}
     alignment: 9
     border: {x: 0, y: 0, z: 0, w: 0}
     customData: 
@@ -137,8 +137,8 @@ ScriptedImporter:
       serializedVersion: 2
       x: 4
       y: 4
-      width: 744
-      height: 352
+      width: 768
+      height: 400
     spriteID: e20d9aa1f699e104e951b8329da14e80
     spriteBone: []
     spriteOutline: []
@@ -168,9 +168,9 @@ ScriptedImporter:
       additiveSortOrder: 0
       cellRect:
         x: 32
-        y: 664
-        width: 744
-        height: 352
+        y: 616
+        width: 768
+        height: 400
       spriteId: e20d9aa1f699e104e951b8329da14e80
     linkedCells: []
     tileCells: []
