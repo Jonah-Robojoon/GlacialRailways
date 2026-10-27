@@ -182,6 +182,7 @@ MonoBehaviour:
   demandDecreaseRateDivide: 2
   addOre: 0
   addPlates: 0
+  setRequestItems: 0
   myCurve:
     serializedVersion: 2
     m_Curve:

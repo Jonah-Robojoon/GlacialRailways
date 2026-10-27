@@ -11,9 +11,10 @@ public struct TrackData
     public List<SelectedPoint> placePoints;  // List Of Snaping Points on tracks    ----  !!!!could be removed if trackbuilder could avrage out the 2 positions and use the middle.
     public Dictionary<Vector2, subPointData> subPoints; // List of points needed for pathfinding for train.
     public List<TrackCalculator.Type> types; // Type of track (straight, curve, etc.)
+    public List<GameObject> sprites; // List of sprites for the track, used for rendering and visual representation.
 
     // initialize fields
-    public TrackData(Vector2 position, List<int> connectionPoints, Dictionary<Vector2, subPointData> subPoints, List<SelectedPoint> placePoints, List<TrackCalculator.Type> types)
+    public TrackData(Vector2 position, List<int> connectionPoints, Dictionary<Vector2, subPointData> subPoints, List<SelectedPoint> placePoints, List<TrackCalculator.Type> types, List<GameObject> sprites)
     {
         this.position = position;
         this.connectionPoints = connectionPoints;
@@ -21,6 +22,7 @@ public struct TrackData
         this.subPoints = subPoints;
         this.placePoints = placePoints;
         this.types = types;
+        this.sprites = sprites;
     }
 }
 public struct subPointData

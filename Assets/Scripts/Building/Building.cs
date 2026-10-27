@@ -43,6 +43,7 @@ public class Building : MonoBehaviour
     private void Start()
     {
         BluePrint = Instantiate(_buildingBlueprint, Vector3.zero, Quaternion.identity);
+        BluePrint.SetActive(false);
     }
 
     private void SpawnStation(GameObject Spawning, Quaternion Rotation, Vector3 Postion, List<Vector2> tilePlacements)
@@ -194,7 +195,6 @@ public class Building : MonoBehaviour
         {
 
             Vector3Int Tilepos = GridManager.instance.grid.WorldToCell(Mouseworldpos);
-            Debug.Log($"deleting tile pos building: {Tilepos}");
             GameObject building = GetBuilding(Tilepos);
             if (building != null)
             {
@@ -212,6 +212,7 @@ public class Building : MonoBehaviour
     }
     public void BuildModeCaller(GameObject Placing)
     {
+        BluePrint.SetActive(true);
         StopDestroying();
         _buildingPrefab = Placing;
         _buildingDone = false;
@@ -241,6 +242,7 @@ public class Building : MonoBehaviour
     public void StopBuilding()
     {
         _buildingDone = true;
+        BluePrint.SetActive(false);
     }
     public void StopDestroying()
     {
