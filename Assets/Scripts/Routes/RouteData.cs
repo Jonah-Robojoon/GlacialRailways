@@ -5,6 +5,10 @@ using System.Collections.Generic;
 public struct RouteData
 {
     public string name;
+
+    public int StorageCapacity;
+    public int amountOfTrains;
+
     public int ID;
     public List<SubRouteData> SubRoutes;
     public List<int> TrainIDs;

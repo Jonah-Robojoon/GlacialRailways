@@ -15,7 +15,6 @@ public class RouteButton : MonoBehaviour
     public void UpdateData(int ID)
     {
         routeID = ID;
-
         string routeName = RouteManager.instance.GetRouteName(routeID);
         _textMeshProUGUI.text = $"Route {routeID}";
     }
