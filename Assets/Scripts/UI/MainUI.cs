@@ -2,6 +2,19 @@ using UnityEngine;
 
 public class MainUI : MonoBehaviour
 {
+    public static MainUI instance;
+
+    public void Awake()
+    {
+        if (instance == null)
+        {
+            instance = this;
+        }
+        else
+        {
+            Destroy(gameObject);
+        }
+    }
     public void TrackButtonClicked()
     {
         if (TrackBuilder.instance.Active == true)
