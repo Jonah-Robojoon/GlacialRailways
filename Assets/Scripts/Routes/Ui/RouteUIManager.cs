@@ -45,6 +45,10 @@ public class RouteUIManager : MonoBehaviour
     [SerializeField]private GameObject Stage1Button;
     [SerializeField] private GameObject Stage2Button;
 
+    [SerializeField] private SelectRouteWindow RouteWindow;
+    [SerializeField] private TrainAddWindow TrainWindow;
+
+
     private bool isStage1Active = false;
     private bool isStage2Active = false;
 
@@ -67,6 +71,8 @@ public class RouteUIManager : MonoBehaviour
     private List<ResourceAmount> currentResourcesinTrain = new List<ResourceAmount>();
 
     public static RouteUIManager instance;
+
+    bool FirstRoute= true;
 
     private RouteData currentEdditedRouteData;
 
@@ -132,6 +138,67 @@ public class RouteUIManager : MonoBehaviour
         TrainCountText.text = currentEdditedRouteData.amountOfTrains.ToString();
         // change later
         StorageUsedSlider.value = 0.2f;
+    }
+    private bool IsSaved()
+    {
+        if (FirstRoute == true)
+        {
+            FirstRoute = false;
+            return true;
+        }
+
+        RouteData SavedData = RouteManager.instance.routes[currentSelectedRouteID];
+        RouteData EditedData = currentEdditedRouteData;
+
+        if (SavedData.name != EditedData.name)
+        {
+            return false;
+        }
+        if (SavedData.StorageCapacity != EditedData.StorageCapacity)
+        {
+            return false;
+        }
+        if (SavedData.amountOfTrains != EditedData.amountOfTrains)
+        {
+            return false;
+        }
+        if (SavedData.ID != EditedData.ID)
+        {
+            Debug.LogWarning("something whent very wrong");
+            return false;
+        }
+        if (SavedData.SubRoutes.Count != EditedData.SubRoutes.Count)
+        {
+            return false;
+        }
+        if (SavedData.TrainIDs.Count != EditedData.TrainIDs.Count)
+        {
+            return false;
+        }
+
+
+        for (int i = 0; i < EditedData.SubRoutes.Count; i++)
+        {
+            SubRouteData edited = EditedData.SubRoutes[i];
+            SubRouteData saved = SavedData.SubRoutes[i];
+
+            if (edited.startStation != saved.startStation ||
+                edited.endStation != saved.endStation ||
+                edited.startExitAngle != saved.startExitAngle ||
+                edited.endEntryAngle != saved.endEntryAngle)
+            {
+                return false;
+            }
+        }
+        for (int i  = 0; i < EditedData.TrainIDs.Count; i++)
+        {
+            if (EditedData.TrainIDs[i] != SavedData.TrainIDs[i])
+            {
+                return false;
+            }
+        }
+
+        return true;
     }
     private void ActivateStages()
     {
@@ -333,48 +400,64 @@ public class RouteUIManager : MonoBehaviour
         UpdateStationContainer();
     }
 
+    public void IgnoreChanges()
+    {
+        currentEdditedRouteData = RouteManager.instance.routes[currentSelectedRouteID];
+    }
+   
+
+
     public void SlelectRoute(int routeID)
     {
-        isStage2Active = false;
+        bool save = IsSaved();
 
-
-        isStage1Active = true;
-
-        ActivateStages();
-        currentSelectedRouteID = routeID;
-
-        // put RouteManager.instance.routes[currentSelectedRouteID]; in currentEdditedRouteData NOT AS SHALLOW COPY
-        RouteData routeToCopy = RouteManager.instance.routes[currentSelectedRouteID];
-
-        RouteData newRoute = new RouteData
+        if (save == false)
         {
-            name = routeToCopy.name,
-            ID = routeToCopy.ID,
-            SubRoutes = new List<SubRouteData>(),
-            StorageCapacity = routeToCopy.StorageCapacity,
-            TrainIDs = routeToCopy.TrainIDs != null ? new List<int>(routeToCopy.TrainIDs) : new List<int>()
-        };
-
-        foreach (SubRouteData subRoute in routeToCopy.SubRoutes)
+            RouteWindow.OpenWindow(currentSelectedRouteID);
+        }
+        if (save == true)
         {
-            SubRouteData newsuprouteData = new SubRouteData
+            isStage2Active = false;
+
+
+            isStage1Active = true;
+
+            ActivateStages();
+            currentSelectedRouteID = routeID;
+
+            // put RouteManager.instance.routes[currentSelectedRouteID]; in currentEdditedRouteData NOT AS SHALLOW COPY
+            RouteData routeToCopy = RouteManager.instance.routes[currentSelectedRouteID];
+
+            RouteData newRoute = new RouteData
             {
-                waypoints = subRoute.waypoints != null ? new List<Vector2>(subRoute.waypoints) : new List<Vector2>(),
-                startStation = subRoute.startStation,
-                endStation = subRoute.endStation,
-                resourceTake = subRoute.resourceTake != null ? new List<ResourceAmount>(subRoute.resourceTake) : new List<ResourceAmount>(),
-                resourceGive = subRoute.resourceGive != null ? new List<ResourceAmount>(subRoute.resourceGive) : new List<ResourceAmount>(),
-                startExitAngle = subRoute.startExitAngle,
-                endEntryAngle = subRoute.endEntryAngle
+                name = routeToCopy.name,
+                ID = routeToCopy.ID,
+                SubRoutes = new List<SubRouteData>(),
+                StorageCapacity = routeToCopy.StorageCapacity,
+                TrainIDs = routeToCopy.TrainIDs != null ? new List<int>(routeToCopy.TrainIDs) : new List<int>()
             };
 
-            newRoute.SubRoutes.Add(newsuprouteData);
+            foreach (SubRouteData subRoute in routeToCopy.SubRoutes)
+            {
+                SubRouteData newsuprouteData = new SubRouteData
+                {
+                    waypoints = subRoute.waypoints != null ? new List<Vector2>(subRoute.waypoints) : new List<Vector2>(),
+                    startStation = subRoute.startStation,
+                    endStation = subRoute.endStation,
+                    resourceTake = subRoute.resourceTake != null ? new List<ResourceAmount>(subRoute.resourceTake) : new List<ResourceAmount>(),
+                    resourceGive = subRoute.resourceGive != null ? new List<ResourceAmount>(subRoute.resourceGive) : new List<ResourceAmount>(),
+                    startExitAngle = subRoute.startExitAngle,
+                    endEntryAngle = subRoute.endEntryAngle
+                };
+
+                newRoute.SubRoutes.Add(newsuprouteData);
+            }
+
+            currentEdditedRouteData = newRoute;
+
+            UpdateStationContainer();
+            SelectStation(0);
         }
-
-        currentEdditedRouteData = newRoute;
-
-        UpdateStationContainer();
-        SelectStation(0);
     }
 
 
@@ -588,10 +671,20 @@ public class RouteUIManager : MonoBehaviour
 
     public void AddTrainToRoute()
     {
-        TrainManager.instance.AddTrain(currentSelectedRouteID);
-        RouteData route = RouteManager.instance.routes[currentSelectedRouteID];
-        route.amountOfTrains++;
-        RouteManager.instance.routes[currentSelectedRouteID] = route;
+        bool Saved = IsSaved();
+
+        if (Saved == false)
+        {
+            TrainWindow.OpenWindow();
+            return;
+        }
+        if (Saved == true)
+        {
+            TrainManager.instance.AddTrain(currentSelectedRouteID);
+            RouteData route = RouteManager.instance.routes[currentSelectedRouteID];
+            route.amountOfTrains++;
+            RouteManager.instance.routes[currentSelectedRouteID] = route;
+        }
     }
 
     public void UpdateItem(ResourceAmount resourceAmount, ResourceAmount newResourceAmount, bool Import)
