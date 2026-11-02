@@ -43,6 +43,10 @@ public class CityBuilder : MonoBehaviour
 
     public Vector3Int cityTilePosition;
 
+    public void SetCityLevel(int level)
+    {
+        cityLevel = level;
+    }
     private void Start()
     {
         List<Vector2> cityWorldPositions = gameObject.GetComponent<Station>().occupiedTiles;
