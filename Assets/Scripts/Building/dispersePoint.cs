@@ -18,6 +18,7 @@ public class DispersePoint : MonoBehaviour
     }
     public void UpdateScript()
     {
+        Debug.Log("Updating DispersePoint script.");
         CheckNeighborsForStorages();
     }
 

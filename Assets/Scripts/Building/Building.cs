@@ -61,10 +61,12 @@ public class Building : MonoBehaviour
         foreach (Vector2 tile in tilePlacements)
         {
             Buildings[GridManager.instance.grid.WorldToCell(tile)] = spawnedBuilding;
+            
         }
 
         gridObject.SetActive(false);
     }
+
     private void DestroyBuilding(GameObject building)
     {
         List<Vector2> occupiedTiles = building.GetComponent<Station>().occupiedTiles;
