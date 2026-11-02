@@ -86,6 +86,9 @@ public class TrackManager : MonoBehaviour
         }
         else
         {
+            GridManager.instance.GetTileData(GridManager.instance.grid.WorldToCell(trackData.position)).trackOccupied = true;
+            RemoveCityVuilding(GridManager.instance.grid.WorldToCell(trackData.position));
+
             GameObject trackObject = Instantiate(trackArtPrefab, new Vector3(trackData.position.x, trackData.position.y, 0), Quaternion.identity);
             trackObject.transform.Find("Base").GetComponent<SpriteRenderer>().sprite = trackArtBase[(int)trackData.types[0]];
             trackObject.transform.Find("Rail").GetComponent<SpriteRenderer>().sprite = trackArtRail[(int)trackData.types[0]];
@@ -93,6 +96,11 @@ public class TrackManager : MonoBehaviour
             trackData.sprites.Add(trackObject);
             TrackDataMap.Add(position, trackData);
         }
+    }
+
+    private void RemoveCityVuilding(Vector3Int tilePosition0)
+    {
+        CityManager.instance.RemoveBuildingTile(tilePosition0);
     }
 
     public void AddTrack(Vector2 position, TrackData trackData)
