@@ -1,10 +1,5 @@
-using Mono.Cecil;
-using NUnit.Framework;
+
 using System.Collections.Generic;
-using System.Linq;
-using System.Runtime.CompilerServices;
-using Unity.VisualScripting;
-using UnityEditor.SceneManagement;
 using UnityEngine;
 
 public class DispersePoint : MonoBehaviour
