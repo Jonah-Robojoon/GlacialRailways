@@ -95,6 +95,10 @@ public class TrackBuilder : MonoBehaviour
             trackObject.transform.position = tilePos;
             trackObject.SetActive(true);
         }
+        else if (selectedPoint.position != Vector2.zero && !hasStartSnapRotation)
+        {
+            trackObject.SetActive(true);
+        }
         else
         {
             trackObject.SetActive(false);

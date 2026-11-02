@@ -8,6 +8,7 @@ public class City : MonoBehaviour
 {
 
     [SerializeField] private List<ResourceRequestsPerLevel> resourceRequestsPerLevel = new List<ResourceRequestsPerLevel>();
+    [SerializeField] private CityBuilder cityBuilder;
     public Dictionary<ResourceScript, RequestItem> requestItems = new Dictionary<ResourceScript, RequestItem>();
     public Dictionary<ResourceScript, RequestItem> allowedItemsToSell = new Dictionary<ResourceScript, RequestItem>();
 
@@ -75,6 +76,7 @@ public class City : MonoBehaviour
 
     private void SetRequestItems(int level)
     {
+        cityBuilder.SetCityLevel(level);
         level -= 1; // Adjust for 0-based index
         if (level < 0 || level >= resourceRequestsPerLevel.Count) return;
 
@@ -111,6 +113,11 @@ public class City : MonoBehaviour
 
     private void Update()
     {
+        if (percentageToNextLevel >= 100)
+        {
+            currentLevel += 1;
+            SetRequestItems(currentLevel);
+        }
 
         if (addOre)
         {
