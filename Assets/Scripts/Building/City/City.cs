@@ -9,7 +9,7 @@ public class City : MonoBehaviour
 
     [SerializeField] private List<ResourceRequestsPerLevel> resourceRequestsPerLevel = new List<ResourceRequestsPerLevel>();
     public Dictionary<ResourceScript, RequestItem> requestItems = new Dictionary<ResourceScript, RequestItem>();
-    [SerializeField] private Dictionary<ResourceScript, RequestItem> allowedItemsToSell = new Dictionary<ResourceScript, RequestItem>();
+    public Dictionary<ResourceScript, RequestItem> allowedItemsToSell = new Dictionary<ResourceScript, RequestItem>();
 
     public Dictionary<ResourceScript, ResourceAmount> resourcePoints = new Dictionary<ResourceScript, ResourceAmount>();
     [SerializeField] private float sellingMultiplierIfResourcesNeeded = 1f;
@@ -65,6 +65,8 @@ public class City : MonoBehaviour
 
     void Start()
     {
+        CityManager.instance.AddCity(this.gameObject);
+
         storageManager = GetComponent<StorageManager>();
         if (storageManager == null) Debug.LogError("StorageManager component not found on City GameObject.");
 

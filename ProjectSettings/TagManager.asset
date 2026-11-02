@@ -44,6 +44,9 @@ TagManager:
   - name: background 1
     uniqueID: 4278886043
     locked: 0
+  - name: Buildings
+    uniqueID: 1918377791
+    locked: 0
   - name: UI
     uniqueID: 2751895987
     locked: 0

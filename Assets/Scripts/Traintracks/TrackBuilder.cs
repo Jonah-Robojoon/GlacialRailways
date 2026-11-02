@@ -9,7 +9,8 @@ public class TrackBuilder : MonoBehaviour
 {
     Vector3[] path;
 
-    public bool Active = true;
+    public bool Active = false;
+    public bool ActiveToggle = false;
 
     private bool hasStartPoint = false;
     private bool allowTrackBuilding = false;
@@ -18,6 +19,8 @@ public class TrackBuilder : MonoBehaviour
 
     [SerializeField] private float selectionRadius = 1f;
     [SerializeField] private GameObject arrowPrefab;
+    [SerializeField] private GameObject trackObject;
+    [SerializeField] private GameObject gridObject;
     private Vector2 debugMousePos;
 
     private List<Vector3Int> storedOccupiedGrids =   new List<Vector3Int>();
@@ -59,15 +62,43 @@ public class TrackBuilder : MonoBehaviour
         {
             arrowPrefab.SetActive(false);
             lineRenderer.enabled = false;
+            if (!ActiveToggle)
+            {
+                gridObject.SetActive(false);
+            }
+            ActiveToggle = true;
+
+            hasStartPoint = false;
+            allowTrackBuilding = false;
+            mousePressed = false;
+            trackBuildingInProgress = false;
+
+            hasEndSnapRotation = false;
+            hasStartSnapRotation = false;
+
+            selectedPoint = new SelectedPoint { position = Vector2.zero, rotation = 0f };
             return;
         } else
         {
+            ActiveToggle = false;
+            gridObject.SetActive(true);
             arrowPrefab.SetActive(true);
             lineRenderer.enabled = true;
         }
         Vector3 MouseScreenPos = Mouse.current.position.ReadValue();
         Vector2 MousePos = Camera.main.ScreenToWorldPoint(MouseScreenPos);
         debugMousePos = MousePos;
+
+        if (selectedPoint.position == Vector2.zero && selectedPoint.position == Vector2.zero && !hasStartSnapRotation)
+        {
+            Vector2 tilePos = GridManager.instance.grid.GetCellCenterWorld(GridManager.instance.grid.WorldToCell(MousePos));
+            trackObject.transform.position = tilePos;
+            trackObject.SetActive(true);
+        }
+        else
+        {
+            trackObject.SetActive(false);
+        }
 
 
         if (selectedPoint.position != Vector2.zero && endSelecedPoint.position != Vector2.zero)

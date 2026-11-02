@@ -120,6 +120,7 @@ public class CityBuilder : MonoBehaviour
 
     private void AddDistrictTile(Vector3Int tile, Vector3Int comingNeigbor, int tileTier)
     {
+        Debug.Log($"Adding district tile at {tile} with neighbor {comingNeigbor} and tier {tileTier}");
         if (tileDistrictMap.TryGetValue(tile, out int _))
         {
             return;
@@ -151,8 +152,16 @@ public class CityBuilder : MonoBehaviour
     private void UpdateDistrictTile(Vector3Int tile, int tileTier)
     {
         tileDistrictMap.TryGetValue(tile, out int districtId);
-        cityDistrictTileMap[districtId].Add(tile);
-        tileDistrictMap[tile] = districtId;
+        if (tileTier < 0)
+        {
+            tileDistrictMap.Remove(tile);
+            cityDistrictTileMap[districtId].Remove(tile);
+        }
+        else
+        {
+            cityDistrictTileMap[districtId].Add(tile);
+        }
+
         buildingsManager.UpdateBuildingTile(tile, tileTier, districtId);
     }
 
@@ -231,6 +240,8 @@ public class CityBuilder : MonoBehaviour
         Vector3Int tilePos = cityTileTierMap[tier][cityTileTierMap[tier].Count - 1];
         cityTileTierMap[tier].Remove(tilePos);
         expandableCityTileTierMap[tier].Remove(tilePos);
+
+        UpdateDistrictTile(tilePos, tier - 1);
 
         //if (tier > 0)
         //{

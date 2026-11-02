@@ -68,6 +68,8 @@ public class GridManager : MonoBehaviour
                 pos.x,
                 pos.y,
                 pos,
+                false,
+                false,
                 false
             );
             GridDataMap[pos] = data;
@@ -84,7 +86,9 @@ public class GridManager : MonoBehaviour
                 pos.x,
                 pos.y,
                 pos,
-                true
+                true,
+                false,
+                false
             );
             GridDataMap[pos] = data;
         }

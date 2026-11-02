@@ -17,7 +17,9 @@ public class TileData
     public int Tcost;
     public TileData parent;
     public bool occupied;
-    public TileData(bool _walkable, Vector3 _worldPos, int _gridX, int _gridY, Vector3Int _cellPos, bool _occupied)
+    public bool buildingOccupied;
+    public bool trackOccupied;
+    public TileData(bool _walkable, Vector3 _worldPos, int _gridX, int _gridY, Vector3Int _cellPos, bool _occupied, bool _buildingOccupied, bool _trackOccupied)
     {
         walkable = _walkable;
         worldPosition = _worldPos;
@@ -25,6 +27,9 @@ public class TileData
         gridY = _gridY;
         cellPosition = _cellPos;
         occupied = _occupied;
+        buildingOccupied = _buildingOccupied;
+        trackOccupied = _trackOccupied;
+
         
     }
 

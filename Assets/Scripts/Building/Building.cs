@@ -11,6 +11,7 @@ public class Building : MonoBehaviour
 
 
     [SerializeField] private GameObject _buildingBlueprint;
+    [SerializeField] private GameObject gridObject;
 
     private List<Vector2> showTiles = new List<Vector2>();
 
@@ -61,6 +62,8 @@ public class Building : MonoBehaviour
         {
             Buildings[GridManager.instance.grid.WorldToCell(tile)] = spawnedBuilding;
         }
+
+        gridObject.SetActive(false);
     }
     private void DestroyBuilding(GameObject building)
     {
@@ -69,6 +72,8 @@ public class Building : MonoBehaviour
         {
             Buildings.Remove(GridManager.instance.grid.WorldToCell(tile));
             GridManager.instance.GetTileData(GridManager.instance.grid.WorldToCell(tile)).occupied = false;
+            GridManager.instance.GetTileData(GridManager.instance.grid.WorldToCell(tile)).buildingOccupied = false;
+            GridManager.instance.GetTileData(GridManager.instance.grid.WorldToCell(tile)).trackOccupied = false;
         }
         Destroy(building);
     }
@@ -111,7 +116,7 @@ public class Building : MonoBehaviour
 
         foreach (Vector2 tile in updatedTiles)
         {
-            if (GridManager.instance.GetTileData(GridManager.instance.grid.WorldToCell(tile)).occupied)
+            if (GridManager.instance.GetTileData(GridManager.instance.grid.WorldToCell(tile)).occupied || GridManager.instance.GetTileData(GridManager.instance.grid.WorldToCell(tile)).buildingOccupied)
             {
                 return; 
             }
@@ -122,7 +127,12 @@ public class Building : MonoBehaviour
             List<Vector2> finalTilePlacements = new List<Vector2>();
             foreach (Vector2 tile in updatedTiles)
             {
-                GridManager.instance.GetTileData(GridManager.instance.grid.WorldToCell(tile)).occupied = true;
+                Debug.Log( "NAME: " + _buildingPrefab.name);
+                if (_buildingPrefab.name != "dispersePoint")
+                {
+                    GridManager.instance.GetTileData(GridManager.instance.grid.WorldToCell(tile)).occupied = true;
+                }
+                GridManager.instance.GetTileData(GridManager.instance.grid.WorldToCell(tile)).buildingOccupied = true;
                 finalTilePlacements.Add(GridManager.instance.grid.GetCellCenterWorld(GridManager.instance.grid.WorldToCell(tile)));
 
                 if (_buildingPrefab.name == "dispersePoint")
@@ -212,15 +222,18 @@ public class Building : MonoBehaviour
     }
     public void BuildModeCaller(GameObject Placing)
     {
+        Debug.Log("BuildModeCaller called with Placing: " + Placing.name);
         BluePrint.SetActive(true);
         StopDestroying();
         _buildingPrefab = Placing;
         _buildingDone = false;
+        gridObject.SetActive(true);
     }
     public void DestroyModeCaller()
     {
         StopBuilding();
         _destroyDone = false;
+        gridObject.SetActive(true);
     }
     private void Update()
     {
@@ -241,11 +254,13 @@ public class Building : MonoBehaviour
     }
     public void StopBuilding()
     {
+        gridObject.SetActive(false);
         _buildingDone = true;
         BluePrint.SetActive(false);
     }
     public void StopDestroying()
     {
+        gridObject.SetActive(false);
         _destroyDone = true;
     }
 
