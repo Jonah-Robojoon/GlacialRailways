@@ -134,16 +134,18 @@ public class RouteUIManager : MonoBehaviour
         {
             AmountOfStations.text = currentEdditedRouteData.SubRoutes.Count.ToString();
         }
-        StorageCapacityText.text = currentEdditedRouteData.StorageCapacity.ToString();
+        StorageCapacityText.text = 520.ToString();
         TrainCountText.text = currentEdditedRouteData.amountOfTrains.ToString();
         // change later
         StorageUsedSlider.value = 0.2f;
     }
     private bool IsSaved()
     {
+
         if (FirstRoute == true)
         {
             FirstRoute = false;
+            Debug.LogWarning("First route is being saved for the first time.");
             return true;
         }
 
@@ -152,29 +154,32 @@ public class RouteUIManager : MonoBehaviour
 
         if (SavedData.name != EditedData.name)
         {
+            Debug.LogWarning(SavedData.name + "+" + EditedData.name);
             return false;
         }
-        if (SavedData.StorageCapacity != EditedData.StorageCapacity)
-        {
-            return false;
-        }
+
         if (SavedData.amountOfTrains != EditedData.amountOfTrains)
         {
+            Debug.LogWarning(SavedData.amountOfTrains + "+" + EditedData.amountOfTrains);
             return false;
         }
         if (SavedData.ID != EditedData.ID)
         {
-            Debug.LogWarning("something whent very wrong");
+            Debug.LogWarning(SavedData.ID + "+" + EditedData.ID);
             return false;
         }
         if (SavedData.SubRoutes.Count != EditedData.SubRoutes.Count)
         {
+            Debug.LogWarning(SavedData.SubRoutes.Count + "+" + EditedData.SubRoutes.Count);
             return false;
         }
         if (SavedData.TrainIDs.Count != EditedData.TrainIDs.Count)
         {
+            Debug.LogWarning(SavedData.TrainIDs.Count + "+" + EditedData.TrainIDs.Count);
             return false;
         }
+
+
 
 
         for (int i = 0; i < EditedData.SubRoutes.Count; i++)
@@ -183,10 +188,27 @@ public class RouteUIManager : MonoBehaviour
             SubRouteData saved = SavedData.SubRoutes[i];
 
             if (edited.startStation != saved.startStation ||
-                edited.endStation != saved.endStation ||
                 edited.startExitAngle != saved.startExitAngle ||
                 edited.endEntryAngle != saved.endEntryAngle)
             {
+                Debug.LogWarning(
+                    $"Mismatch at {i}: " +
+                    $"StartStation: {edited.startStation} / {saved.startStation}, " +
+                    $"ExitAngle: {edited.startExitAngle} / {saved.startExitAngle}, " +
+                    $"EntryAngle: {edited.endEntryAngle} / {saved.endEntryAngle}"
+);
+                return false;
+            }
+
+            if (!ResourceListsMatch(saved.resourceTake, edited.resourceTake))
+            {
+                Debug.LogWarning("ResourceTake mismatch at index " + i);
+                return false;
+            }
+
+            if (!ResourceListsMatch(saved.resourceGive, edited.resourceGive))
+            {
+                Debug.LogWarning("ResourceGive mismatch at index " + i);
                 return false;
             }
         }
@@ -194,8 +216,42 @@ public class RouteUIManager : MonoBehaviour
         {
             if (EditedData.TrainIDs[i] != SavedData.TrainIDs[i])
             {
+                Debug.LogWarning("TrainID mismatch at index " + i);
                 return false;
             }
+        }
+
+        Debug.LogWarning("Route is saved. No changes detected.");
+        return true;
+    }
+    private bool ResourceListsMatch(List<ResourceAmount> saved, List<ResourceAmount> edited)
+    {
+        int savedCount = saved?.Count ?? 0;
+        int editedCount = edited?.Count ?? 0;
+
+        if (savedCount != editedCount)
+            return false;
+
+        bool[] matched = new bool[savedCount];
+
+        foreach (ResourceAmount editedResource in edited ?? new List<ResourceAmount>())
+        {
+            bool found = false;
+
+            for (int i = 0; i < savedCount; i++)
+            {
+                if (!matched[i] &&
+                    saved[i].resource == editedResource.resource &&
+                    saved[i].amount == editedResource.amount)
+                {
+                    matched[i] = true;
+                    found = true;
+                    break;
+                }
+            }
+
+            if (!found)
+                return false;
         }
 
         return true;
@@ -251,12 +307,19 @@ public class RouteUIManager : MonoBehaviour
     {
         int routeID = RouteManager.instance.AddRoute();
 
-        GameObject newRouteButton = Instantiate(routeButtonPrefab, routeContainer);
+        if (FirstRoute == true)
+        {
+            currentSelectedRouteID = routeID;
+            SlelectRoute(currentSelectedRouteID);
+        }
+        else
+        {
+            RouteWindow.OpenWindow(routeID);
+        }
+
+            GameObject newRouteButton = Instantiate(routeButtonPrefab, routeContainer);
         //newRouteButton.transform.SetAsLastSibling();
         newRouteButton.GetComponent<RouteButton>().UpdateData(routeID);
-
-        currentSelectedRouteID = routeID;
-        SlelectRoute(routeID);
     }
 
     public void OpenStationEditor()
@@ -411,9 +474,10 @@ public class RouteUIManager : MonoBehaviour
     {
         bool save = IsSaved();
 
+        Debug.Log("Is the current route saved? " + save);
         if (save == false)
         {
-            RouteWindow.OpenWindow(currentSelectedRouteID);
+            RouteWindow.OpenWindow(routeID);
         }
         if (save == true)
         {
@@ -433,7 +497,6 @@ public class RouteUIManager : MonoBehaviour
                 name = routeToCopy.name,
                 ID = routeToCopy.ID,
                 SubRoutes = new List<SubRouteData>(),
-                StorageCapacity = routeToCopy.StorageCapacity,
                 TrainIDs = routeToCopy.TrainIDs != null ? new List<int>(routeToCopy.TrainIDs) : new List<int>()
             };
 
@@ -458,6 +521,14 @@ public class RouteUIManager : MonoBehaviour
             UpdateStationContainer();
             SelectStation(0);
         }
+    }
+
+
+    public void SaveSelectRoute(int routeID)
+    {
+        ApplyEdits();
+        RouteManager.instance.RecalculateRoute(currentSelectedRouteID);
+        SlelectRoute(routeID);
     }
 
 
@@ -651,6 +722,7 @@ public class RouteUIManager : MonoBehaviour
 
     public void ApplyEdits()
     {
+        Debug.LogWarning("Applying edits to route ID: " + currentSelectedRouteID);
         RouteManager.instance.routes[currentSelectedRouteID] = currentEdditedRouteData;
         RouteManager.instance.RecalculateRoute(currentSelectedRouteID);
     }
@@ -680,6 +752,16 @@ public class RouteUIManager : MonoBehaviour
         }
         if (Saved == true)
         {
+            bool hasItems = currentEdditedRouteData.SubRoutes.Any(subroute =>
+            (subroute.resourceGive != null && subroute.resourceGive.Count > 0) ||
+            (subroute.resourceTake != null && subroute.resourceTake.Count > 0)
+            );
+
+            if (!hasItems)
+            {
+                Debug.LogWarning("Cannot add train to route with no import or export items.");
+                return;
+            }
             TrainManager.instance.AddTrain(currentSelectedRouteID);
             RouteData route = RouteManager.instance.routes[currentSelectedRouteID];
             route.amountOfTrains++;
@@ -692,8 +774,6 @@ public class RouteUIManager : MonoBehaviour
 
         SubRouteData takeSubroute = currentEdditedRouteData.SubRoutes[currentSelectedStationIndex];
         SubRouteData giveSubroute = currentEdditedRouteData.SubRoutes[currentSelectedGiveStationIndex];
-
-
 
 
         if (Import == false)

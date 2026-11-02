@@ -1,6 +1,6 @@
 using UnityEngine;
 using TMPro;
-using UnityEngine.UIElements;
+using UnityEngine.UI;
 
 public class BuildingButton : MonoBehaviour
 {
@@ -11,11 +11,13 @@ public class BuildingButton : MonoBehaviour
 
     [SerializeField] private TextMeshProUGUI buildingNameText;
     [SerializeField] private TextMeshProUGUI BuildingCostText;
-    [SerializeField] private Image BuildingImage;
+
+    [SerializeField]private Image BuildingImage;
 
     public void SetBuilding(GameObject Prefab)
     {
         ScriptableStationData data = Prefab.GetComponent<Station>().stationData;
+
 
         if (data == null)
         {
@@ -29,6 +31,20 @@ public class BuildingButton : MonoBehaviour
 
         buildingNameText.text = Prefab.GetComponent<Station>().name.ToString();
         BuildingCostText.text = buildingData.BuildingCost.ToString();
+        if (BuildingImage == null)
+        {
+
+            Debug.LogError("BuildingImage is not assigned!");
+            return;
+        }
+
+        if (buildingData.uiSprite == null)
+        {
+            Debug.LogError("uiSprite is not assigned in the ScriptableObject!");
+            return;
+        }
+
+        BuildingImage.sprite = buildingData.uiSprite;
     }
     public void PlaceBuilding()
     {

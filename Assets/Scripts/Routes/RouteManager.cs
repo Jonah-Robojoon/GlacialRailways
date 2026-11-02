@@ -179,7 +179,6 @@ public class RouteManager : MonoBehaviour
             ID = routeIDCounter,
             SubRoutes = new List<SubRouteData>(),
             TrainIDs = new List<int>(),
-            StorageCapacity = 520,
             amountOfTrains = 0,
         };
 

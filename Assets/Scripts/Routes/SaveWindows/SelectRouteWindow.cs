@@ -11,8 +11,7 @@ public class SelectRouteWindow : MonoBehaviour
     }
     public void Select()
     {
-        RouteUIManager.instance.ApplyEdits();
-        RouteUIManager.instance.SlelectRoute(id);
+        RouteUIManager.instance.SaveSelectRoute(id);
         CloseWindow();
     }
     public void IgnoreChanges()
