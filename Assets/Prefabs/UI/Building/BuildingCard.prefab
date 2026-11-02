@@ -443,8 +443,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 450e21aca787467408ecfead69554504, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BuildingButton
+  buildingData: {fileID: 0}
   buildingNameText: {fileID: 8489049753870534084}
   BuildingCostText: {fileID: 4075573092054204521}
+  BuildingImage: {fileID: 3001889838344915737}
 --- !u!114 &3359017309976480314
 MonoBehaviour:
   m_ObjectHideFlags: 0
