@@ -1,10 +1,6 @@
 using System.Collections.Generic;
-using Unity.Mathematics;
-using UnityEditor.Search;
 using UnityEngine;
-using UnityEngine.InputSystem;
 using UnityEngine.Tilemaps;
-using static UnityEngine.RuleTile.TilingRuleOutput;
 
 public class GridManager : MonoBehaviour
 {
