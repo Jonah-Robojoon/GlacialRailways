@@ -5,8 +5,6 @@ using UnityEngine.UI;
 
 public class DispersePoint : MonoBehaviour
 {
-    [SerializeField] private GameObject Stationbutton;
-
     public List<StorageManager> connectedStorages = new List<StorageManager>();
 
     public List<ResourceScript> totalTakeItems = new List<ResourceScript>();
@@ -25,11 +23,6 @@ public class DispersePoint : MonoBehaviour
         CheckNeighborsForStorages();
         StationManager.Instance.Stations.Add(transform.position, StationScript);
         BuildingsToOutline.Add(gameObject);
-        GameObject stationButtonInstance = Instantiate(Stationbutton, transform.position, Quaternion.identity, transform);
-        
-        Debug.LogWarning(StationScript.StationName + " button created at position: " + transform.position);
-
-        stationButtonInstance.GetComponentInChildren<RouteStationButton>().SetStation(StationScript);
     }
     public void Update()
     {
