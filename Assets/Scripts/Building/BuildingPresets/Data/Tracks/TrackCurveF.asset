@@ -1,0 +1,21 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2c3988d25cff3ed4a811d00c888ede8e, type: 3}
+  m_Name: TrackCurveF
+  m_EditorClassIdentifier: Assembly-CSharp::ScriptableStationData
+  buildingType: 3
+  BuildingCost: 0
+  uiSprite: {fileID: -4988726896748098613, guid: 0f52bac9e1056ab4991907d674456f7f, type: 3}
+  buildingSprite: {fileID: -4988726896748098613, guid: 0f52bac9e1056ab4991907d674456f7f, type: 3}
+  occupiedTiles:
+  - {x: 0, y: 0}
+  pivitPoint: {x: 0, y: 0}

@@ -108,6 +108,7 @@ GameObject:
   - component: {fileID: 5827357658018399656}
   - component: {fileID: 7864363100806741242}
   - component: {fileID: 6047733799469964055}
+  - component: {fileID: 3519699735752248679}
   m_Layer: 0
   m_Name: dispersePoint
   m_TagString: Untagged
@@ -178,7 +179,7 @@ SpriteRenderer:
   m_LightmapParameters: {fileID: 0}
   m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: 1918377791
-  m_SortingLayer: -1
+  m_SortingLayer: 2
   m_SortingOrder: 1
   m_MaskInteraction: 0
   m_Sprite: {fileID: 21300000, guid: 9c687acf266c8e9408fe3f8439aaad6f, type: 3}
@@ -221,3 +222,17 @@ MonoBehaviour:
   connectedStorages: []
   totalTakeItems: []
   totalGiveItems: []
+--- !u!114 &3519699735752248679
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8559644278514135137}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 03adee883888b3c43bcf5586d9bcf52c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SpawnTrackOnStart
+  connectionPoints: 0200000006000000
+  destroyAfterSpawn: 0

@@ -2,11 +2,14 @@
 using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.UI;
 using UnityEngine.UI;
 
 public class ClickedStorage : MonoBehaviour
 {
+    public bool active;
     [SerializeField] private GameObject storageDisplayPrefab;
     [SerializeField] private GameObject itemDisplayPrefab;
 
@@ -23,7 +26,7 @@ public class ClickedStorage : MonoBehaviour
         Vector3 MouseScreenPos = Mouse.current.position.ReadValue();
         Vector2 MousePos = Camera.main.ScreenToWorldPoint(MouseScreenPos);
 
-        if (Mouse.current.leftButton.wasPressedThisFrame)
+        if (Mouse.current.leftButton.wasPressedThisFrame && active)
         {
             InstantiateStorageDisplay(MousePos);    
         }
@@ -34,6 +37,27 @@ public class ClickedStorage : MonoBehaviour
                 UpdateItemDisplays();
             }
         }
+
+        active = !IsMouseOverUI();
+    }
+
+    private bool IsMouseOverUI()
+    {
+        // 1. Controleer of de EventSystem aanwezig is
+        if (EventSystem.current == null) return false;
+
+        // 2. Haal de nieuwe Input Module op
+        InputSystemUIInputModule uiModule = EventSystem.current.currentInputModule as InputSystemUIInputModule;
+        if (uiModule == null) return false;
+
+        // 3. Vraag de module of de laatste raycast van de muis geldig was (oftewel: heeft het UI geraakt?)
+        // Pointer.current pakt automatisch de actieve muis of touch
+        if (Pointer.current != null)
+        {
+            return uiModule.GetLastRaycastResult(Pointer.current.deviceId).isValid;
+        }
+
+        return false;
     }
 
     private void InstantiateStorageDisplay(Vector2 MousePos)
@@ -61,6 +85,8 @@ public class ClickedStorage : MonoBehaviour
 
                 GameObject storageDisplay = Instantiate(storageDisplayPrefab, building.transform.position + Vector3.up * 0.3f, new Quaternion(0f, 0f, 0f, 1f));
                 storageDisplay.transform.SetParent(building.transform, true);
+
+                storageDisplay.GetComponentInChildren<Canvas>().worldCamera = Camera.main;
 
                 StationProcesser stationProcesser = building.GetComponent<StationProcesser>();
 

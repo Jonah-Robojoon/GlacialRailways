@@ -101,7 +101,7 @@ public class Building : MonoBehaviour
         }
         if (Keyboard.current.eKey.wasPressedThisFrame)
         {
-            BluePrintRotation = Quaternion.Euler(0, 0, BluePrintRotation.eulerAngles.z + 90);
+            BluePrintRotation = Quaternion.Euler(0, 0, BluePrintRotation.eulerAngles.z - 90);
         }
 
         Vector3Int snapTile = GridManager.instance.grid.WorldToCell(updatedTiles.FirstOrDefault());
