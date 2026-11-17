@@ -9,6 +9,8 @@ public class StorageManager : MonoBehaviour
     public Storage storage;
     public Storage ghostStorage;
 
+    public List<DispersePoint> connectedDispersePoints = new List<DispersePoint>();
+
     [SerializeField] private GameObject storageDisplayPrefab;
     private GameObject storageDisplayInstance;
 
@@ -21,6 +23,7 @@ public class StorageManager : MonoBehaviour
         //ghostStorageDisplay = storageDisplayInstance.transform.Find("GhostStorage").GetComponent<TextMeshPro>();
         //storageDisplay = storageDisplayInstance.transform.Find("Storage").GetComponent<TextMeshPro>();
         MakeStorage();
+        ConnectDispersePoints();
     }
 
     private void Update()
@@ -32,6 +35,27 @@ public class StorageManager : MonoBehaviour
     {
         storage.AddWagons(1, 0, 1000);
         ghostStorage.AddWagons(1, 0, 1000);
+    }
+    private void ConnectDispersePoints()
+    {
+        List<Vector2> occupiedTiles = GetComponent<Station>().occupiedTiles;
+        foreach (Vector2 tile in occupiedTiles)
+        {
+            Vector3Int tilePos = GridManager.instance.grid.WorldToCell(new Vector3(tile.x, tile.y, 0));
+            List<Vector3Int> neigbors = GridManager.instance.GetNeighbors(tilePos);
+            for (int i = 0; i < neigbors.Count; i++)
+            {
+                if (Building.instance.Buildings.TryGetValue(neigbors[i], out GameObject neigborObject))
+                {
+                    if (neigborObject == null) continue;
+                    if (neigborObject == this.gameObject) continue;
+                    if (neigborObject.TryGetComponent<DispersePoint>(out DispersePoint displeresePointScript))
+                    {
+                        displeresePointScript.UpdateScript();
+                    }
+                }
+            }
+        }
     }
 
     void UpdateStorageDisplay()
