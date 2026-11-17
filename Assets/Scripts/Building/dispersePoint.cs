@@ -1,13 +1,22 @@
 
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.UI;
 
 public class DispersePoint : MonoBehaviour
 {
+    [SerializeField] private GameObject Stationbutton;
+
     public List<StorageManager> connectedStorages = new List<StorageManager>();
 
     public List<ResourceScript> totalTakeItems = new List<ResourceScript>();
     public List<ResourceScript> totalGiveItems = new List<ResourceScript>();
+
+    [SerializeField]Material outline;
+
+    public bool isSelected = false;
+
+    private List <GameObject> BuildingsToOutline = new List<GameObject>();
 
     private Station StationScript;
     private void Start()
@@ -15,7 +24,60 @@ public class DispersePoint : MonoBehaviour
         StationScript = GetComponent<Station>();
         CheckNeighborsForStorages();
         StationManager.Instance.Stations.Add(transform.position, StationScript);
+        BuildingsToOutline.Add(gameObject);
+        GameObject stationButtonInstance = Instantiate(Stationbutton, transform.position, Quaternion.identity, transform);
+        
+        Debug.LogWarning(StationScript.StationName + " button created at position: " + transform.position);
+
+        stationButtonInstance.GetComponentInChildren<RouteStationButton>().SetStation(StationScript);
     }
+    public void Update()
+    {
+        if (isSelected)
+        {
+            AddOutlineToBuildings();
+        }
+        else
+        {
+            foreach (GameObject building in BuildingsToOutline)
+            {
+                if (building.TryGetComponent<SpriteRenderer>(out SpriteRenderer sr))
+                {
+                    RemoveOutline(sr);
+                }
+            }
+        }
+    }
+
+    public void AddOutlineToBuildings()
+    {
+        foreach (GameObject building in BuildingsToOutline)
+        {
+            if (building.TryGetComponent<SpriteRenderer>(out SpriteRenderer sr))
+            {
+                sr.material = outline;
+
+                MaterialPropertyBlock block = new MaterialPropertyBlock();
+
+                sr.GetPropertyBlock(block);
+                block.SetFloat("_Outline", 1f);
+
+                sr.SetPropertyBlock(block);
+            }
+        }
+    }
+    public void RemoveOutline(SpriteRenderer sr)
+    {
+        MaterialPropertyBlock block = new MaterialPropertyBlock();
+
+        sr.GetPropertyBlock(block);
+        block.SetFloat("_Outline", 0f);
+
+        sr.SetPropertyBlock(block);
+    }
+
+
+
     public void UpdateScript()
     {
         Debug.Log("Updating DispersePoint script.");
@@ -33,9 +95,11 @@ public class DispersePoint : MonoBehaviour
             {
                 Debug.Log($"Checking neighbor at {pos}");
                 GameObject building = Building.instance.GetBuilding(pos);
+
                 if (building == null) continue;
                 if (building.TryGetComponent<StorageManager>(out StorageManager storage))
                 {
+                    BuildingsToOutline.Add(building);
                     if (newConnectedStorages.Contains(storage)) { continue; }
                     newConnectedStorages.Add(storage);
                 }

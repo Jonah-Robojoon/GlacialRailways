@@ -178,7 +178,7 @@ SpriteRenderer:
   m_LightmapParameters: {fileID: 0}
   m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: 1918377791
-  m_SortingLayer: -1
+  m_SortingLayer: 2
   m_SortingOrder: 1
   m_MaskInteraction: 0
   m_Sprite: {fileID: 21300000, guid: 9c687acf266c8e9408fe3f8439aaad6f, type: 3}
@@ -218,6 +218,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 05f9243301b7860428eeff2c89a1c3e4, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::dispersePoint
+  Stationbutton: {fileID: 7501158003069314848, guid: 0366c5bad20e2cc448ac7e6086a03077, type: 3}
   connectedStorages: []
   totalTakeItems: []
   totalGiveItems: []
+  outline: {fileID: 2100000, guid: 2fc2448cbd035c642af318dc1224105a, type: 2}
+  isSelected: 0
