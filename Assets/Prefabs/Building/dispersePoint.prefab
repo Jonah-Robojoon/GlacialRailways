@@ -108,6 +108,7 @@ GameObject:
   - component: {fileID: 5827357658018399656}
   - component: {fileID: 7864363100806741242}
   - component: {fileID: 6047733799469964055}
+  - component: {fileID: 3519699735752248679}
   m_Layer: 0
   m_Name: dispersePoint
   m_TagString: Untagged
