@@ -219,20 +219,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 05f9243301b7860428eeff2c89a1c3e4, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::dispersePoint
+  Stationbutton: {fileID: 7501158003069314848, guid: 0366c5bad20e2cc448ac7e6086a03077, type: 3}
   connectedStorages: []
   totalTakeItems: []
   totalGiveItems: []
---- !u!114 &3519699735752248679
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 8559644278514135137}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 03adee883888b3c43bcf5586d9bcf52c, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::SpawnTrackOnStart
-  connectionPoints: 0200000006000000
-  destroyAfterSpawn: 0
+  outline: {fileID: 2100000, guid: 2fc2448cbd035c642af318dc1224105a, type: 2}
+  isSelected: 0
