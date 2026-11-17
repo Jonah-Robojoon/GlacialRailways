@@ -4,6 +4,7 @@ using UnityEngine.InputSystem;
 
 public class TrackDeletion : MonoBehaviour
 {
+    public bool Enabled = false;
     private void Update()
     {
         if (!Building.instance._destroyDone)
@@ -21,30 +22,12 @@ public class TrackDeletion : MonoBehaviour
             }
         }
     }
+
     public void DeleteTrack(Vector2 position)
     {
         if (TrackManager.Instance.TrackDataMap.ContainsKey(position))
         {
             TrackData trackData = TrackManager.Instance.TrackDataMap[position];
-            // Remove connections from connected tracks
-            foreach (Vector2 connection in trackData.connections)
-            {
-                if (TrackManager.Instance.TrackDataMap.ContainsKey(connection))
-                {
-                    TrackData connectedTrack = TrackManager.Instance.TrackDataMap[connection];
-                    connectedTrack.connections.Remove(position);
-                    TrackManager.Instance.TrackDataMap[connection] = connectedTrack;
-                }
-            }
-            // Remove subtracks
-            foreach (var subTrack in trackData.subTracks)
-            {
-                Vector2 subTrackPosition = subTrack.Key;
-                if (TrackManager.Instance.TrackDataMap.ContainsKey(subTrackPosition))
-                {
-                    TrackManager.Instance.TrackDataMap.Remove(subTrackPosition);
-                }
-            }
 
             // check route manager for any routes that have this track then make trains stand still  || VERRY INEFFICIENT WAY OF DOING THIS, BUT IT WORKS FOR NOW
             for (int i = 0; i < RouteManager.instance.routes.Values.Count; i++)
@@ -55,7 +38,7 @@ public class TrackDeletion : MonoBehaviour
                 {
                     foreach (Vector2 waypoint in subroute.waypoints)
                     {
-                        foreach (Vector2 subpoint in trackData.subTracks.Keys)
+                        foreach (Vector2 subpoint in trackData.subPoints.Keys)
                         {
                             if (subpoint == waypoint)
                             {
@@ -74,10 +57,11 @@ public class TrackDeletion : MonoBehaviour
 
             // Finally, remove the track itself
             TrackManager.Instance.TrackDataMap.Remove(position);
-            foreach (GameObject trackObject in trackData.trackObjects)
+            foreach (GameObject trackObject in trackData.sprites)
             {
                 Destroy(trackObject);
             }
+            TrackManager.Instance.TrackDataMap.Remove(position);
         }
     }
 

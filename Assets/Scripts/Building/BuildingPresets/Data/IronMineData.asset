@@ -12,8 +12,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2c3988d25cff3ed4a811d00c888ede8e, type: 3}
   m_Name: IronMineData
   m_EditorClassIdentifier: Assembly-CSharp::ScriptableStationData
+  buildingType: 0
   BuildingCost: 0
-  uiSprite: {fileID: 21300000, guid: a98f3f8e031b78e438410795a228107c, type: 3}
+  uiSprite: {fileID: 4094737039839134665, guid: 633efa1da05600349b09aed17c0ce792, type: 3}
   buildingSprite: {fileID: 21300000, guid: a98f3f8e031b78e438410795a228107c, type: 3}
   occupiedTiles:
   - {x: 0, y: 0}

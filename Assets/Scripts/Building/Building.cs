@@ -1,16 +1,14 @@
 using System.Collections.Generic;
 using System.Linq;
-using Unity.VisualScripting;
-using UnityEditor;
 using UnityEngine;
 using UnityEngine.InputSystem;
-using static UnityEditor.FilePathAttribute;
 public class Building : MonoBehaviour
 {
     public static Building instance;
 
 
     [SerializeField] private GameObject _buildingBlueprint;
+    [SerializeField] private GameObject gridObject;
 
     private List<Vector2> showTiles = new List<Vector2>();
 
@@ -43,6 +41,7 @@ public class Building : MonoBehaviour
     private void Start()
     {
         BluePrint = Instantiate(_buildingBlueprint, Vector3.zero, Quaternion.identity);
+        BluePrint.SetActive(false);
     }
 
     private void SpawnStation(GameObject Spawning, Quaternion Rotation, Vector3 Postion, List<Vector2> tilePlacements)
@@ -59,8 +58,12 @@ public class Building : MonoBehaviour
         foreach (Vector2 tile in tilePlacements)
         {
             Buildings[GridManager.instance.grid.WorldToCell(tile)] = spawnedBuilding;
+            
         }
+
+        gridObject.SetActive(false);
     }
+
     private void DestroyBuilding(GameObject building)
     {
         List<Vector2> occupiedTiles = building.GetComponent<Station>().occupiedTiles;
@@ -68,6 +71,8 @@ public class Building : MonoBehaviour
         {
             Buildings.Remove(GridManager.instance.grid.WorldToCell(tile));
             GridManager.instance.GetTileData(GridManager.instance.grid.WorldToCell(tile)).occupied = false;
+            GridManager.instance.GetTileData(GridManager.instance.grid.WorldToCell(tile)).buildingOccupied = false;
+            GridManager.instance.GetTileData(GridManager.instance.grid.WorldToCell(tile)).trackOccupied = false;
         }
         Destroy(building);
     }
@@ -96,7 +101,7 @@ public class Building : MonoBehaviour
         }
         if (Keyboard.current.eKey.wasPressedThisFrame)
         {
-            BluePrintRotation = Quaternion.Euler(0, 0, BluePrintRotation.eulerAngles.z + 90);
+            BluePrintRotation = Quaternion.Euler(0, 0, BluePrintRotation.eulerAngles.z - 90);
         }
 
         Vector3Int snapTile = GridManager.instance.grid.WorldToCell(updatedTiles.FirstOrDefault());
@@ -110,7 +115,7 @@ public class Building : MonoBehaviour
 
         foreach (Vector2 tile in updatedTiles)
         {
-            if (GridManager.instance.GetTileData(GridManager.instance.grid.WorldToCell(tile)).occupied)
+            if (GridManager.instance.GetTileData(GridManager.instance.grid.WorldToCell(tile)).occupied || GridManager.instance.GetTileData(GridManager.instance.grid.WorldToCell(tile)).buildingOccupied)
             {
                 return; 
             }
@@ -121,7 +126,12 @@ public class Building : MonoBehaviour
             List<Vector2> finalTilePlacements = new List<Vector2>();
             foreach (Vector2 tile in updatedTiles)
             {
-                GridManager.instance.GetTileData(GridManager.instance.grid.WorldToCell(tile)).occupied = true;
+                Debug.Log( "NAME: " + _buildingPrefab.name);
+                if (_buildingPrefab.name != "dispersePoint")
+                {
+                    GridManager.instance.GetTileData(GridManager.instance.grid.WorldToCell(tile)).occupied = true;
+                }
+                GridManager.instance.GetTileData(GridManager.instance.grid.WorldToCell(tile)).buildingOccupied = true;
                 finalTilePlacements.Add(GridManager.instance.grid.GetCellCenterWorld(GridManager.instance.grid.WorldToCell(tile)));
 
                 if (_buildingPrefab.name == "dispersePoint")
@@ -129,7 +139,7 @@ public class Building : MonoBehaviour
                     Vector2 tilePos = GridManager.instance.grid.GetCellCenterWorld(GridManager.instance.grid.WorldToCell(tile));
                     if (TrackManager.Instance.TrackDataMap.TryGetValue(tilePos, out TrackData track))
                     {
-                        track.isStation = true;
+                        //track.isStation = true;
                         TrackManager.Instance.ChangeTrack(tilePos, track);
                     }
                 }
@@ -194,7 +204,6 @@ public class Building : MonoBehaviour
         {
 
             Vector3Int Tilepos = GridManager.instance.grid.WorldToCell(Mouseworldpos);
-            Debug.Log($"deleting tile pos building: {Tilepos}");
             GameObject building = GetBuilding(Tilepos);
             if (building != null)
             {
@@ -212,14 +221,18 @@ public class Building : MonoBehaviour
     }
     public void BuildModeCaller(GameObject Placing)
     {
+        Debug.Log("BuildModeCaller called with Placing: " + Placing.name);
+        BluePrint.SetActive(true);
         StopDestroying();
         _buildingPrefab = Placing;
         _buildingDone = false;
+        gridObject.SetActive(true);
     }
     public void DestroyModeCaller()
     {
         StopBuilding();
         _destroyDone = false;
+        gridObject.SetActive(true);
     }
     private void Update()
     {
@@ -240,10 +253,13 @@ public class Building : MonoBehaviour
     }
     public void StopBuilding()
     {
+        gridObject.SetActive(false);
         _buildingDone = true;
+        BluePrint.SetActive(false);
     }
     public void StopDestroying()
     {
+        gridObject.SetActive(false);
         _destroyDone = true;
     }
 

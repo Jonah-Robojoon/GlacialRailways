@@ -2,46 +2,35 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
+
 public struct TrackData
 {
     public Vector2 position;
-    public List<Vector2> connections;
-    public List<SelectedPoint> placePoints;
-    public Dictionary<Vector2, SubTrackData> subTracks; // use key as position
-    public float rotation;
-    public bool isStation;
+    public List<int> connectionPoints; // List of points where entry and exit of the track is possible 
+    public byte[] connections; // Array of 8 bytes representing the connections of each connectionPoint: 1 << 2, 1 << 4
+    public List<SelectedPoint> placePoints;  // List Of Snaping Points on tracks    ----  !!!!could be removed if trackbuilder could avrage out the 2 positions and use the middle.
+    public Dictionary<Vector2, subPointData> subPoints; // List of points needed for pathfinding for train.
+    public List<TrackCalculator.Type> types; // Type of track (straight, curve, etc.)
+    public List<GameObject> sprites; // List of sprites for the track, used for rendering and visual representation.
 
-    public Vector2 startStationpoint1;
-    public Vector2 startStationpoint2;
-
-    public List<GameObject> trackObjects;
-    public List<TrackObjectData> trackObjectData;
-
-    public TrackVariant trackVariant;
-    public int trackTier;
+    // initialize fields
+    public TrackData(Vector2 position, List<int> connectionPoints, Dictionary<Vector2, subPointData> subPoints, List<SelectedPoint> placePoints, List<TrackCalculator.Type> types, List<GameObject> sprites)
+    {
+        this.position = position;
+        this.connectionPoints = connectionPoints;
+        this.connections = new byte[8];
+        this.subPoints = subPoints;
+        this.placePoints = placePoints;
+        this.types = types;
+        this.sprites = sprites;
+    }
 }
-
-public enum TrackVariant
-{
-    blueprint,
-    normal,
-    bridge,
-    tunnel,
-}
-
-public struct SubTrackData
+public struct subPointData
 {
     public Vector2 position;
+    public int dirNumber;
     public List<Vector2> connections;
-    public float rotation;
 }
-public struct TrackObjectData
-{
-    public bool flippedCurve;
-    public float rotation;
-    public TrackCalculator.Type type;
-}
-
 public struct Tacklines
 {
     public List<Vector2> points;

@@ -3,6 +3,7 @@ using NUnit;
 using System.Collections.Generic;
 using Unity.VisualScripting;
 using UnityEngine;
+using System.Linq;
 
 public class resourceTransportManager : MonoBehaviour
 {
@@ -26,7 +27,7 @@ public class resourceTransportManager : MonoBehaviour
 
     public List<ResourceAmount> GiveResourceToStation(int routeID, int trainID, List<ResourceAmount> listOfResrourcesToGive, int SubdataIndex)
     {
-
+        Debug.Log("Giving resources to station for routeID: " + routeID + " trainID: " + trainID + " SubdataIndex: " + SubdataIndex + " resources: " + string.Join(", ", listOfResrourcesToGive.Select(r => r.resource.name + ": " + r.amount).ToArray()));
         List<ResourceAmount> givenResources = new List<ResourceAmount>();
         // use endStation of the subdata
         Vector2 endStationPos = RouteManager.instance.routes[routeID].SubRoutes[SubdataIndex].endStation;
@@ -48,8 +49,8 @@ public class resourceTransportManager : MonoBehaviour
                     {
                         int amountToGiveClampted = Mathf.Min(give.amount, resource.amount);
                         ResourceAmount amountToGiveStoage = new ResourceAmount { amount = amountToGiveClampted, resource = resource.resource };
-                        stationGameobject.GetComponent<DispersePoint>().AddResourceToStorages(amountToGiveStoage, trainID);
                         givenResources.Add(amountToGiveStoage);
+                        stationGameobject.GetComponent<DispersePoint>().AddResourceToStorages(amountToGiveStoage, trainID);
                     }
                 }
             }
@@ -72,6 +73,7 @@ public class resourceTransportManager : MonoBehaviour
                 }
             }
         }
+        Debug.Log("Given resources: " + string.Join(", ", givenResources.Select(r => r.resource.name + ": " + r.amount).ToArray()));
         return givenResources;
     }
 

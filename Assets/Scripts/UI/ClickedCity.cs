@@ -1,4 +1,4 @@
-using Mono.Cecil;
+
 using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
@@ -63,7 +63,6 @@ public class ClickedCity : MonoBehaviour
                 storageDisplay.transform.SetParent(building.transform, true);
 
                 City city = building.GetComponent<City>();
-                StorageManager storageManager = building.GetComponent<StorageManager>();
 
                 Transform requestItems = storageDisplay.transform.Find("Canvas/Input/ProgressBars");
                 if (requestItems == null)
@@ -78,13 +77,15 @@ public class ClickedCity : MonoBehaviour
                         GameObject itemDisplay = Instantiate(itemDisplayPrefab, requestItems);
                         itemDisplay.transform.SetParent(requestItems, false);
                         itemDisplay.transform.GetChild(2).GetComponent<Image>().sprite = resource.resourceUISprite;
-                        Debug.Log("storage has " + storageManager.storage.GetResourceAmount(resource) + " of " + resource.resourceName);
-                        itemDisplay.transform.GetChild(1).GetComponent<Slider>().value = storageManager.storage.GetResourceAmount(resource) / (city.requestItems[resource].amountPerMinute * city.amountToStoreMultiplier);
+                        Debug.Log("storage has " + city.resourcePoints[resource].amount + " of " + resource.resourceName);
+                        itemDisplay.transform.GetChild(1).GetComponent<Slider>().value = city.resourcePoints[resource].amount / (city.requestItems[resource].amountPerMinute * city.amountToSeeStorageMultiplier);
                         itemDisplay.transform.Find("Slider/Input/ProgressBars");
 
                         inputResources.Add(resource);
                     }
                 }
+
+                
 
                 RectTransform childRects = storageDisplay.GetComponentInChildren<RectTransform>();
                 foreach (RectTransform child in childRects)
@@ -113,15 +114,10 @@ public class ClickedCity : MonoBehaviour
     {
         GameObject building = oldStorageDisplay.transform.parent.gameObject;
         City city = building.GetComponent<City>();
-        StorageManager storageManager = building.GetComponent<StorageManager>();
 
         if (city == null)
         {
             Debug.Log("a");
-        }
-        if (storageManager == null)
-        {
-            Debug.Log("b");
         }
 
         for (int i = 0; i < inputResources.Count; i++)
@@ -131,8 +127,12 @@ public class ClickedCity : MonoBehaviour
             {
                 Debug.Log("c");
             }
-            itemDisplay.transform.GetChild(1).GetComponent<Slider>().value = storageManager.storage.GetResourceAmount(inputResources[i]) / (city.requestItems[inputResources[i]].amountPerMinute * city.amountToStoreMultiplier);
+            itemDisplay.transform.GetChild(1).GetComponent<Slider>().value = city.resourcePoints[inputResources[i]].amount / (city.requestItems[inputResources[i]].amountPerMinute * city.amountToSeeStorageMultiplier);
         }
+
+        GameObject nextLevelPercentage = oldStorageDisplay.transform.Find("Canvas/Input/UpgradeInput/Percentage").gameObject;
+        TextMeshProUGUI percentageText = nextLevelPercentage.GetComponent<TextMeshProUGUI>();
+        percentageText.text = city.percentageToNextLevel + "%";
         //updateTrainMarkers();
     }
 

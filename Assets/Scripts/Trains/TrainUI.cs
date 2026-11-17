@@ -294,6 +294,7 @@ public class TrainUI : MonoBehaviour
 public class Locomotive
 {
     public string Name;
+    public LocomotiveBluePrint LocomotiveBluePrint;
     public int Buildcost;
     public int MaintenanceCost;
     public int Workers;

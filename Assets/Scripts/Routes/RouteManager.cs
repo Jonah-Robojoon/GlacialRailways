@@ -178,7 +178,8 @@ public class RouteManager : MonoBehaviour
         {
             ID = routeIDCounter,
             SubRoutes = new List<SubRouteData>(),
-            TrainIDs = new List<int>()
+            TrainIDs = new List<int>(),
+            amountOfTrains = 0,
         };
 
         routes.Add(routeIDCounter, newRoute);
@@ -198,15 +199,15 @@ public class RouteManager : MonoBehaviour
 
     private List<Vector2> CalculateTrainPath(Vector2 startPoint, Vector2 endPoint, float startAngle, float endAngle)
     {
-        List<Vector2> subTrackPositions = CalculateTilePath(startPoint, endPoint, startAngle, endAngle);
+        List<Vector2> subTrackPositions = CalculateTilePath(startPoint, endPoint);
 
         Debug.Log($"Calculated sub-track positions from {startPoint} to {endPoint}: {string.Join(" -> ", subTrackPositions)}");
         return subTrackPositions;
     }
 
-    private List<Vector2> CalculateTilePath(Vector2 startPoint, Vector2 endPoint, float startAngle, float endAngle)
+    private List<Vector2> CalculateTilePath(Vector2 startPoint, Vector2 endPoint)
     {
-        Debug.Log($"Calculating tile path from {startPoint} to {endPoint} with start angle {startAngle} and end angle {endAngle}...");
+        Debug.Log($"Calculating tile path from {startPoint} to {endPoint}");
         List<Vector2> path = new List<Vector2>();
         float maxTurnAngle = 46f; // Max turn angle allowed (e.g., prevents sharp 180s or 90+ degree corners)
 
@@ -228,26 +229,28 @@ public class RouteManager : MonoBehaviour
             while (queue.Count > 0)
             {
                 PathNode current = queue.Dequeue();
-
-                if (current.Position == startPoint)
-                {
-                    current.EntryAngle = startAngle; // Use the provided start angle as the initial reference for turns
-                }
+                Debug.Log($"Dequeued node at position {current.Position} with entry angle {current.EntryAngle}");
 
                 if (TrackManager.Instance.TrackDataMap.TryGetValue(current.Position, out TrackData currentData))
                 {
-                    // To replicate the original intent: bypass through nodes that are other stations
-                    if (currentData.isStation && current.Position != startPoint && current.Position != endPoint)
+                    Debug.Log("a");
+
+                    //To replicate the original intent: bypass through nodes that are other stations
+                    if (current.Position == endPoint)
                     {
-                        continue;
+                        current.subPathPoints = new List<Vector2> { current.Position };
+                        endNode = current;
+                        break;
                     }
 
-                    if (currentData.connections != null)
+                    if (currentData.connectionPoints != null)
                     {
-                        foreach (Vector2 connection in currentData.connections)
+                        Debug.Log("b");
+                        foreach (int connectionPoint in currentData.connectionPoints)
                         {
-                            Debug.Log("end angle: " + endAngle);
-                            Vector2 neighbor = connection;
+                            Vector2 neighbor = TrackManager.Instance.DirNumberToTilePos(current.Position, connectionPoint);
+                            neighbor = GridManager.instance.grid.GetCellCenterWorld(GridManager.instance.grid.WorldToCell(neighbor));
+                            Debug.Log($"Evaluating from current position {current.Position}. neighbor at {neighbor} using connection point {connectionPoint}");
 
                             var edge = (current.Position, neighbor);
                             if (visitedEdges.Contains(edge))
@@ -259,8 +262,8 @@ public class RouteManager : MonoBehaviour
 
                             if (neighbor == endPoint)
                             {
-                                Debug.Log($"Reached end point {endPoint}. Using provided end angle {endAngle} for final turn evaluation.");
-                                nextAngle = endAngle;
+                                
+                                Debug.Log($"Reached end point {endPoint}");
                             }
 
                             // If we have an entering angle (meaning we aren't taking the very first move from the station)
@@ -276,9 +279,9 @@ public class RouteManager : MonoBehaviour
 
                             bool isPathValid;
                             Vector2 exitPoint;
-                            List<Vector2> subPathPoints = CalculateSubPathInTile(startPoint, currentData, current.EntryPoint, neighbor, out isPathValid, out exitPoint);
+                            List<Vector2> subPathPoints = CalculateSubPathInTile(startPoint, currentData, current.EntryPoint, connectionPoint, neighbor, out isPathValid, out exitPoint);
 
-                            
+
                             if (!isPathValid)
                             {
                                 Debug.LogWarning($"Sub-path from {current.Position} to {neighbor} is invalid. Skipping this path branch.");
@@ -298,6 +301,7 @@ public class RouteManager : MonoBehaviour
 
                             if (current.Position == endPoint)
                             {
+                                Debug.Log($"Reached end point {endPoint} at node {current.Position}. Setting endNode and breaking out of the loop.");
                                 endNode = Parent;
                                 break;
                             }
@@ -366,7 +370,7 @@ public class RouteManager : MonoBehaviour
         return path;
     }
 
-    private List<Vector2> CalculateSubPathInTile(Vector2 startPoint, TrackData currentTileData, Vector2 beginSubPoint, Vector2 neighborPos, out bool isPathValid, out Vector2 exitPoint)
+    private List<Vector2> CalculateSubPathInTile(Vector2 startPoint, TrackData currentTileData, Vector2 beginSubPoint, int neigborEntryNumber , Vector2 neighborPos, out bool isPathValid, out Vector2 exitPoint)
     {
         Vector2 startStationPoint = beginSubPoint;
         bool isEndStation = false;
@@ -384,45 +388,40 @@ public class RouteManager : MonoBehaviour
                 // train start point \/
                 startStationPoint = currentTileData.position + right * 0.2f;
 
-                if (TrackManager.Instance.TrackDataMap.TryGetValue(currentTileData.position, out TrackData currentData))
+                Vector2 closestPoint = Vector2.zero;
+                float closestDistance = Mathf.Infinity;
+                foreach (subPointData point in currentTileData.subPoints.Values)
                 {
-                    Vector2 closestPoint = Vector2.zero;
-                    float closestDistance = Mathf.Infinity;
-                    foreach (SubTrackData point in currentData.subTracks.Values)
+                    float distance = Vector2.Distance(point.position, currentTileData.position);
+                    if (distance < closestDistance)
                     {
-                        float distance = Vector2.Distance(point.position, currentData.position);
-                        if (distance < closestDistance)
-                        {
-                            //check if the angle to the connected point is close enough the the angle we want
+                        //check if the angle to the connected point is close enough the the angle we want
 
-                            float angleToPoint = Mathf.Atan2(point.position.y - point.connections.FirstOrDefault().y, point.position.x - point.connections.FirstOrDefault().x) * Mathf.Rad2Deg;
-                            float angleDiff = Mathf.Abs(Mathf.DeltaAngle(nextAngle, angleToPoint));
-                            if (angleDiff < 20) continue;
+                        float angleToPoint = Mathf.Atan2(point.position.y - point.connections.FirstOrDefault().y, point.position.x - point.connections.FirstOrDefault().x) * Mathf.Rad2Deg;
+                        float angleDiff = Mathf.Abs(Mathf.DeltaAngle(nextAngle, angleToPoint));
+                        if (angleDiff < 20) continue;
 
 
-                            closestDistance = distance;
-                            closestPoint = point.position;
-                        }
+                        closestDistance = distance;
+                        closestPoint = point.position;
                     }
-                    startStationPoint = closestPoint;
                 }
+                startStationPoint = closestPoint;
 
                 Debug.Log($"Calculated start station point for tile at {currentTileData.position}: {startStationPoint} based on next angle {nextAngle} and forward vector {forward}");
 
-                //if (TrackManager.Instance.TrackDataMap.TryGetValue(currentTileData.position, out TrackData currentData))
+                // --- useless? should not be needed because of the code up here alreaddy calculationg the startStationPoint
+                //Vector2 toStationPoint1 = (currentTileData.position - currentTileData.startStationpoint1).normalized;
+
+                //float dot = Vector2.Dot(forward, toStationPoint1);
+
+                //if (dot >= 0)
                 //{
-                //    Vector2 toStationPoint1 = (currentTileData.position - currentData.startStationpoint1).normalized;
-
-                //    float dot = Vector2.Dot(forward, toStationPoint1);
-
-                //    if (dot >= 0)
-                //    {
-                //        startStationPoint = currentData.startStationpoint2;
-                //    }
-                //    else
-                //    {
-                //        startStationPoint = currentData.startStationpoint1;
-                //    }
+                //    startStationPoint = currentTileData.startStationpoint2;
+                //}
+                //else
+                //{
+                //    startStationPoint = currentTileData.startStationpoint1;
                 //}
             }
             else
@@ -452,7 +451,7 @@ public class RouteManager : MonoBehaviour
             {
                 PathNode current = queue.Dequeue();
 
-                foreach (SubTrackData subData in neighborTileData.subTracks.Values)
+                foreach (subPointData subData in neighborTileData.subPoints.Values)
                 {
 
                     float distance = Vector2.Distance(current.Position, subData.position);
@@ -465,7 +464,7 @@ public class RouteManager : MonoBehaviour
                     }
                 }
 
-                if (currentTileData.subTracks.TryGetValue(current.Position, out SubTrackData currentData))
+                if (currentTileData.subPoints.TryGetValue(current.Position, out subPointData currentData))
                 {
                     latestNode = current;
 

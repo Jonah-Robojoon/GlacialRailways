@@ -14,6 +14,7 @@ public class buildingspawn : MonoBehaviour
         }
         else
         {
+            Debug.LogWarning("Multiple instances of buildingspawn detected. Destroying duplicate.");
             Destroy(gameObject);
         }
     }

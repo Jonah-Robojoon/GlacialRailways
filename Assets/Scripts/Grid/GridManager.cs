@@ -1,10 +1,6 @@
 using System.Collections.Generic;
-using Unity.Mathematics;
-using UnityEditor.Search;
 using UnityEngine;
-using UnityEngine.InputSystem;
 using UnityEngine.Tilemaps;
-using static UnityEngine.RuleTile.TilingRuleOutput;
 
 public class GridManager : MonoBehaviour
 {
@@ -68,6 +64,8 @@ public class GridManager : MonoBehaviour
                 pos.x,
                 pos.y,
                 pos,
+                false,
+                false,
                 false
             );
             GridDataMap[pos] = data;
@@ -84,7 +82,9 @@ public class GridManager : MonoBehaviour
                 pos.x,
                 pos.y,
                 pos,
-                true
+                true,
+                false,
+                false
             );
             GridDataMap[pos] = data;
         }

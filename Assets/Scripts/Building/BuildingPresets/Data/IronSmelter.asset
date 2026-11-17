@@ -12,8 +12,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2c3988d25cff3ed4a811d00c888ede8e, type: 3}
   m_Name: IronSmelter
   m_EditorClassIdentifier: Assembly-CSharp::ScriptableStationData
+  buildingType: 0
   BuildingCost: 42
-  uiSprite: {fileID: 21300000, guid: 1dcd82557ea1614418d74c9b21f368fd, type: 3}
+  uiSprite: {fileID: 21300000, guid: 8605dc78a1cb81146b0c772fc4dbdf65, type: 3}
   buildingSprite: {fileID: 21300000, guid: 1dcd82557ea1614418d74c9b21f368fd, type: 3}
   occupiedTiles:
   - {x: 0, y: 0}

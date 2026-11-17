@@ -1,8 +1,5 @@
-using System;
-using Unity.VisualScripting;
+
 using UnityEngine;
-using UnityEngine.InputSystem.Android;
-using static UnityEngine.ParticleSystem;
 
 public class TrainVisual : MonoBehaviour
 {

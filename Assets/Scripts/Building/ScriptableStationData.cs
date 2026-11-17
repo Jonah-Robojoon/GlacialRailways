@@ -22,5 +22,6 @@ public class ScriptableStationData : ScriptableObject
         Production,
         Storage,
         Utility,
+        Track,
         Other
     }

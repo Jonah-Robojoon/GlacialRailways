@@ -43,19 +43,18 @@ public class RouteBuilder : MonoBehaviour
         Vector2 MousePos = Camera.main.ScreenToWorldPoint(MouseScreenPos);
         debugMousePos = MousePos;
 
-        float exitAngle;
-        Station selectedStation = SelectStation(MousePos, out exitAngle);
+        Station selectedStation = SelectStation(MousePos);
 
         if (Mouse.current.leftButton.wasPressedThisFrame && selectedStation != null)
         {
             //RouteManager.instance.AddStationToRoute(currentRouteID, selectedStation, exitAngle);
             //RouteManager.instance.RecalculateRoute(currentRouteID);
             int StationID = RouteManager.instance.routes[currentRouteID].SubRoutes.Count + 1;
-            RouteUIManager.instance.Addstation(currentRouteID, selectedStation, exitAngle, StationID);
+            RouteUIManager.instance.Addstation(currentRouteID, selectedStation, 0f, StationID);
         }
     }
 
-    private Station SelectStation(Vector2 MousePos, out float exitAngle)
+    private Station SelectStation(Vector2 MousePos)
     {
         //get closest station
         Station closestStation = null;
@@ -74,15 +73,15 @@ public class RouteBuilder : MonoBehaviour
             closestDistance = Mathf.Infinity;
             Vector2 closestTrackPiece = Vector2.zero;
             TrackData stationTrack = TrackManager.Instance.TrackDataMap[closestStation.transform.position];
-            foreach (Vector2 track in stationTrack.connections)
-            {
-                float distance = Vector2.Distance(MousePos, track);
-                if (distance < closestDistance)
-                {
-                    closestDistance = distance;
-                    closestTrackPiece = track;
-                }
-            }
+            //foreach (Vector2 track in stationTrack.connections)
+            //{
+            //    float distance = Vector2.Distance(MousePos, track);
+            //    if (distance < closestDistance)
+            //    {
+            //        closestDistance = distance;
+            //        closestTrackPiece = track;
+            //    }
+            //}
 
             float angle = GetAngleBetweenPoints(closestStation.transform.position, MousePos);
             float stationAngle = GetAngleBetweenPoints(closestStation.transform.position, closestTrackPiece);
@@ -92,10 +91,8 @@ public class RouteBuilder : MonoBehaviour
                 stationAngle = (stationAngle + 180) % 360;
             }
             DrawPrefabLine(closestStation.transform.position, stationAngle);
-            exitAngle = stationAngle;
             return closestStation;
         }
-        exitAngle = 0;
         return null;
     }
 
@@ -103,6 +100,11 @@ public class RouteBuilder : MonoBehaviour
     {
         Vector2 direction = to - from;
         return Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg;
+    }
+
+    private void HightLightStation(Vector2 stationPos)
+    {
+
     }
 
     private void DrawPrefabLine(Vector2 beginPoint, float direction)

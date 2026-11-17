@@ -8,9 +8,9 @@ using UnityEngine;
 
 public class CityBuilder : MonoBehaviour
 {
+    [SerializeField] private City city;
     [SerializeField] private int wantedCityTileAmount = 0;
     [SerializeField] private int cityLevel = 1;
-    [SerializeField] private int levelPercentage = 0;
     [SerializeField] private bool spawnBuilding = false;
     [SerializeField] private bool spawnRoad = false;
 
@@ -43,6 +43,10 @@ public class CityBuilder : MonoBehaviour
 
     public Vector3Int cityTilePosition;
 
+    public void SetCityLevel(int level)
+    {
+        cityLevel = level;
+    }
     private void Start()
     {
         List<Vector2> cityWorldPositions = gameObject.GetComponent<Station>().occupiedTiles;
@@ -83,11 +87,11 @@ public class CityBuilder : MonoBehaviour
         {
             TierData currentTierData = tierDataList[cityLevel - 1];
             TierData nextTierData = cityLevel < tierDataList.Count ? tierDataList[cityLevel] : currentTierData;
-            wantedCityTierTileAmount[0] = (int)Mathf.Lerp(currentTierData.tier1TileAmount, nextTierData.tier1TileAmount, levelPercentage / 100f) + cityTileTierMap[1].Count;
-            wantedCityTierTileAmount[1] = (int)Mathf.Lerp(currentTierData.tier2TileAmount, nextTierData.tier2TileAmount, levelPercentage / 100f) + cityTileTierMap[2].Count;
-            wantedCityTierTileAmount[2] = (int)Mathf.Lerp(currentTierData.tier3TileAmount, nextTierData.tier3TileAmount, levelPercentage / 100f);
+            wantedCityTierTileAmount[0] = (int)Mathf.Lerp(currentTierData.tier1TileAmount, nextTierData.tier1TileAmount, city.percentageToNextLevel / 100f) + cityTileTierMap[1].Count;
+            wantedCityTierTileAmount[1] = (int)Mathf.Lerp(currentTierData.tier2TileAmount, nextTierData.tier2TileAmount, city.percentageToNextLevel / 100f) + cityTileTierMap[2].Count;
+            wantedCityTierTileAmount[2] = (int)Mathf.Lerp(currentTierData.tier3TileAmount, nextTierData.tier3TileAmount, city.percentageToNextLevel / 100f);
 
-            Mathf.Lerp(wantedCityTierTileAmount[0], nextTierData.tier1TileAmount, levelPercentage / 100f);
+            Mathf.Lerp(wantedCityTierTileAmount[0], nextTierData.tier1TileAmount, city.percentageToNextLevel / 100f);
         }
 
 
@@ -120,6 +124,7 @@ public class CityBuilder : MonoBehaviour
 
     private void AddDistrictTile(Vector3Int tile, Vector3Int comingNeigbor, int tileTier)
     {
+        Debug.Log($"Adding district tile at {tile} with neighbor {comingNeigbor} and tier {tileTier}");
         if (tileDistrictMap.TryGetValue(tile, out int _))
         {
             return;
@@ -151,8 +156,16 @@ public class CityBuilder : MonoBehaviour
     private void UpdateDistrictTile(Vector3Int tile, int tileTier)
     {
         tileDistrictMap.TryGetValue(tile, out int districtId);
-        cityDistrictTileMap[districtId].Add(tile);
-        tileDistrictMap[tile] = districtId;
+        if (tileTier < 0)
+        {
+            tileDistrictMap.Remove(tile);
+            cityDistrictTileMap[districtId].Remove(tile);
+        }
+        else
+        {
+            cityDistrictTileMap[districtId].Add(tile);
+        }
+
         buildingsManager.UpdateBuildingTile(tile, tileTier, districtId);
     }
 
@@ -231,6 +244,8 @@ public class CityBuilder : MonoBehaviour
         Vector3Int tilePos = cityTileTierMap[tier][cityTileTierMap[tier].Count - 1];
         cityTileTierMap[tier].Remove(tilePos);
         expandableCityTileTierMap[tier].Remove(tilePos);
+
+        UpdateDistrictTile(tilePos, tier - 1);
 
         //if (tier > 0)
         //{

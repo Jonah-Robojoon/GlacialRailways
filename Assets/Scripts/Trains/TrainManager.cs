@@ -1,9 +1,6 @@
-using Mono.Cecil;
+
 using System.Collections.Generic;
-using System.Drawing;
-using System.Linq;
 using UnityEngine;
-using UnityEngine.InputSystem;
 
 public class TrainManager : MonoBehaviour
 {
@@ -63,7 +60,7 @@ public class TrainManager : MonoBehaviour
 
 
         train.name = nextTrainId.ToString();
-        train.GetComponent<Storage>().AddWagons(3, 100, 260);
+        train.GetComponent<Storage>().AddWagons(2, 100, 260);
         newTrain.acceleration = 0.03f;
         newTrain.maxSpeed = 3f;
 

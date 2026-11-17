@@ -1,10 +1,5 @@
-using Mono.Cecil;
-using NUnit.Framework;
+
 using System.Collections.Generic;
-using System.Linq;
-using System.Runtime.CompilerServices;
-using Unity.VisualScripting;
-using UnityEditor.SceneManagement;
 using UnityEngine;
 
 public class DispersePoint : MonoBehaviour
@@ -23,6 +18,7 @@ public class DispersePoint : MonoBehaviour
     }
     public void UpdateScript()
     {
+        Debug.Log("Updating DispersePoint script.");
         CheckNeighborsForStorages();
     }
 
@@ -153,7 +149,7 @@ public class DispersePoint : MonoBehaviour
 
     public void AddResourceToStorages(ResourceAmount resourceAmount, int trainID)
     {
-        ResourceAmount amountLeftToGive = resourceAmount;
+        ResourceAmount amountLeftToGive = new ResourceAmount { resource = resourceAmount.resource, amount = resourceAmount.amount };
         for (int i = 0; i < connectedStorages.Count; i++)
         {
             connectedStorages[i].storage.RequestGive.TryGetValue(trainID, out List<ResourceAmount> ListToAdd);
@@ -450,6 +446,16 @@ public class DispersePoint : MonoBehaviour
                 foreach (ResourceAmount inputResource in processor.scriptableProcesser.inputResources)
                 {
                     if (inputResource.resource == resource)
+                    {
+                        storagesWithResource.Add(storage);
+                        break;
+                    }
+                }
+            }else if (storage.TryGetComponent<City>(out City city))
+            {
+                foreach (ResourceScript inputResource in city.allowedItemsToSell.Keys)
+                {
+                    if (inputResource == resource)
                     {
                         storagesWithResource.Add(storage);
                         break;
