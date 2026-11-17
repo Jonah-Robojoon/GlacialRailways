@@ -8,13 +8,15 @@ public class SpawnTrackOnStart : MonoBehaviour
     void Start()
     {
         float angle = transform.eulerAngles.z;
-        if (connectionPoints.Count == 0) return; // If no connection points are defined, do nothing
+        if (connectionPoints.Count == 0) return;
+        Debug.Log($"Spawning track at position: {transform.position} with rotation: {angle}");
 
-        int angleIndex = Mathf.RoundToInt(angle / 45f) % 8; // Convert angle to index (0-7)
+        int angleIndex = Mathf.RoundToInt(angle / 45f) % 8; 
         for (int i = 0; i < connectionPoints.Count; i++)
         {
-            connectionPoints[i] = (connectionPoints[i] + angleIndex) % 8;
+            connectionPoints[i] = ((connectionPoints[i] - angleIndex) % 8 + 8) % 8;
         }
+        Debug.Log($"Connection points after rotation: {string.Join(", ", connectionPoints)}");
 
         TrackData trackData = new TrackData(
             new Vector2(transform.position.x, transform.position.y),
@@ -26,9 +28,9 @@ public class SpawnTrackOnStart : MonoBehaviour
         );
 
         TrackManager.Instance.AddTrackPiece(new Vector2(transform.position.x, transform.position.y), trackData);
-        if (true)
+        if (destroyAfterSpawn)
         {
-            Destroy(gameObject); // Destroy the GameObject after adding the track piece
+            Destroy(gameObject);
         }
     }
 }

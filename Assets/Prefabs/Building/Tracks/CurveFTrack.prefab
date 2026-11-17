@@ -126,6 +126,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SpawnTrackOnStart
   connectionPoints: 0100000004000000
+  destroyAfterSpawn: 1
 --- !u!1001 &354609218810977010
 PrefabInstance:
   m_ObjectHideFlags: 0

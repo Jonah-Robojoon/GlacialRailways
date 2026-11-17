@@ -55,10 +55,13 @@ public class Building : MonoBehaviour
         Debug.Log($"Spawning building at position: {Postion} with rotation: {Rotation.eulerAngles.z}");
         //Instantiate(_buildEffect, help, Quaternion.identity);
         spawnedBuilding.GetComponent<Station>().occupiedTiles = tilePlacements;
-        foreach (Vector2 tile in tilePlacements)
+        if (_buildingPrefab.GetComponent<Station>().stationData.buildingType != BuildingType.Track)
         {
-            Buildings[GridManager.instance.grid.WorldToCell(tile)] = spawnedBuilding;
-            
+            foreach (Vector2 tile in tilePlacements)
+            {
+                Buildings[GridManager.instance.grid.WorldToCell(tile)] = spawnedBuilding;
+
+            }
         }
 
         gridObject.SetActive(false);
@@ -74,6 +77,15 @@ public class Building : MonoBehaviour
             GridManager.instance.GetTileData(GridManager.instance.grid.WorldToCell(tile)).buildingOccupied = false;
             GridManager.instance.GetTileData(GridManager.instance.grid.WorldToCell(tile)).trackOccupied = false;
         }
+
+        if (building.TryGetComponent<StorageManager>(out StorageManager storageManager))
+        {
+            foreach (DispersePoint dispersePoint in storageManager.connectedDispersePoints)
+            {
+                dispersePoint.connectedStorages.Remove(storageManager);
+            }
+        }
+
         Destroy(building);
     }
     private void Blueprint(GameObject Prefab, Quaternion Rotation, Vector3 Position)
@@ -127,11 +139,19 @@ public class Building : MonoBehaviour
             foreach (Vector2 tile in updatedTiles)
             {
                 Debug.Log( "NAME: " + _buildingPrefab.name);
-                if (_buildingPrefab.name != "dispersePoint")
+                if (_buildingPrefab.name != "dispersePoint" && _buildingPrefab.GetComponent<Station>().stationData.buildingType != BuildingType.Track)
                 {
                     GridManager.instance.GetTileData(GridManager.instance.grid.WorldToCell(tile)).occupied = true;
+                    GridManager.instance.GetTileData(GridManager.instance.grid.WorldToCell(tile)).buildingOccupied = true;
                 }
-                GridManager.instance.GetTileData(GridManager.instance.grid.WorldToCell(tile)).buildingOccupied = true;
+                if (_buildingPrefab.GetComponent<Station>().stationData.buildingType == BuildingType.Track)
+                {
+                    GridManager.instance.GetTileData(GridManager.instance.grid.WorldToCell(tile)).trackOccupied = true;
+                }
+                if (_buildingPrefab.name == "dispersePoint")
+                {
+                    GridManager.instance.GetTileData(GridManager.instance.grid.WorldToCell(tile)).buildingOccupied = true;
+                }
                 finalTilePlacements.Add(GridManager.instance.grid.GetCellCenterWorld(GridManager.instance.grid.WorldToCell(tile)));
 
                 if (_buildingPrefab.name == "dispersePoint")
